@@ -149,6 +149,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: $space3;
+
+  // Two columns don't fit the availability select on the narrowest phones
+  @media (max-width: 360px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .field {

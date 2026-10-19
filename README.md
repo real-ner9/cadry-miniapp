@@ -33,6 +33,19 @@ npm run dev
 
 The onboarding flow asks new users to send a video note to the bot; the bot stores it in MinIO and sends an inline button back into the app.
 
+## Testing
+
+```bash
+cd apps/api && npm test            # vitest: unit (initData HMAC, search scoring, profile fields, PDF cleanup,
+                                   # mappers) + bot handlers + integration flows against the running dev API
+cd apps/web && npm run test:e2e    # playwright: full user journeys with the mocked Telegram user on two
+                                   # viewports (393px / 320px), screenshots in apps/web/e2e/screenshots/
+```
+
+Both suites expect `docker compose up -d` and `npm run dev` to be running (Playwright starts the dev
+servers itself if they are not). They use throwaway accounts (`telegramId` 1 / 900001-900003) and leave
+the seeded data intact.
+
 ## Scripts
 
 ```bash

@@ -28,6 +28,13 @@ Guidance for Claude Code when working in this repository.
 - Editable profile fields are whitelisted in `apps/api/src/lib/profileFields.ts`.
 - Dev DB is local-only; `prisma migrate reset` + `npm run db:seed` is the normal reset. Seed data is in `prisma/seedData.ts`.
 
+## Testing
+
+- API: `npm test` in `apps/api` (vitest). Unit tests sit next to the code (`src/**/*.test.ts`); `test/api.test.ts` hits the running dev API and `src/bot/bot.test.ts` drives grammY with synthetic updates (Bot API stubbed via `bot.api.config.use`, file download served from `prisma/samples/`).
+- Web: `npm run test:e2e` in `apps/web` (Playwright, Chromium only). Serial, shared dev account (Savva, reset through `POST /api/onboarding/dev-reset`), projects `pixel` and `narrow` (320px); every page load asserts no horizontal overflow. Screenshots land in `e2e/screenshots/` (gitignored) — read them to review the UI.
+- Media in dev is served through Vite's `/s3` proxy; `npx tsx scripts/seedDevMedia.ts` uploads the sample video note the dev-verify shortcut points at.
+- Run `npm run check-types`, `npm test` and `npm run test:e2e` before pushing.
+
 ## Commands
 
 ```bash

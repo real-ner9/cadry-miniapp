@@ -56,7 +56,7 @@ export function VacancyDetail() {
         </div>
 
         <div className={styles.metaRow}>
-          <span>{vacancy.location}</span>
+          {vacancy.location && <span>{vacancy.location}</span>}
           <span>{timeAgo(vacancy.createdAt)}</span>
         </div>
 
