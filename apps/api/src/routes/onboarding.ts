@@ -63,17 +63,41 @@ onboardingRoutes.post("/complete", async (c) => {
   return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
 });
 
-// POST /api/onboarding/dev-verify — dev only: fake a received video note so the
-// flow can be exercised in a plain browser without Telegram.
+// ── Dev-only shortcuts (ALLOW_UNSIGNED_INIT_DATA=true) ─────────────────────
+// Let the browser + e2e tests walk the whole flow without Telegram. The
+// sample media is uploaded by `npx tsx scripts/seedDevMedia.ts`.
+
+const SAMPLE_VIDEO = `${process.env.S3_PUBLIC_URL}/samples/dev-video-note.mp4`;
+const SAMPLE_THUMB = `${process.env.S3_PUBLIC_URL}/samples/dev-video-note.jpg`;
+
+// POST /api/onboarding/dev-verify — pretend the bot received a video note
 onboardingRoutes.post("/dev-verify", async (c) => {
   if (!env.allowUnsignedInitData) return c.json<ApiResponse>({ success: false, error: "Not found" }, 404);
   const updated = await db.user.update({
     where: { id: c.get("userId") },
     data: {
       verifiedAt: new Date(),
-      videoNoteUrl: "https://videos.pexels.com/video-files/3255275/3255275-sd_640_360_25fps.mp4",
-      videoNoteThumbUrl: "https://images.pexels.com/videos/3255275/free-video-3255275.jpg?auto=compress&cs=tinysrgb&w=400",
-      videoNoteDuration: 42,
+      videoNoteUrl: SAMPLE_VIDEO,
+      videoNoteThumbUrl: SAMPLE_THUMB,
+      videoNoteDuration: 6,
+    },
+  });
+  return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
+});
+
+// POST /api/onboarding/dev-reset — back to a brand-new account (keeps vacancies/shortlist)
+onboardingRoutes.post("/dev-reset", async (c) => {
+  if (!env.allowUnsignedInitData) return c.json<ApiResponse>({ success: false, error: "Not found" }, 404);
+  const updated = await db.user.update({
+    where: { id: c.get("userId") },
+    data: {
+      onboarded: false,
+      verifiedAt: null,
+      videoNoteUrl: null,
+      videoNoteThumbUrl: null,
+      videoNoteDuration: null,
+      resumeUrl: null,
+      resumeText: null,
     },
   });
   return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
