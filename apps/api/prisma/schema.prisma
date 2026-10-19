@@ -1,0 +1,100 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+model User {
+  id         String @id @default(cuid())
+  telegramId BigInt @unique
+
+  // Snapshot of the Telegram account, refreshed on every login
+  tgUsername  String?
+  tgFirstName String
+  tgLastName  String?
+  tgPhotoUrl  String?
+
+  // "en" | "ru". Follows Telegram's language_code until the user picks
+  // one manually in Settings (languageManual = true).
+  language       String  @default("en")
+  languageManual Boolean @default(false)
+
+  onboarded  Boolean   @default(false)
+  // Set when the bot receives the user's video note (кружок)
+  verifiedAt DateTime?
+
+  videoNoteUrl      String?
+  videoNoteThumbUrl String?
+  videoNoteDuration Int?
+
+  // Profile
+  name         String?
+  email        String?
+  title        String   @default("")
+  bio          String   @default("") @db.Text
+  location     String   @default("")
+  skills       String[]
+  experience   Int      @default(0)
+  availability String   @default("immediate")
+  thumbnailUrl String?
+  resumeUrl    String?
+  resumeText   String?  @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vacancies     Vacancy[]
+  applications  VacancyApplication[]
+  shortlist     Shortlist[]          @relation("ShortlistOwner")
+  shortlistedBy Shortlist[]          @relation("ShortlistCandidate")
+}
+
+// Candidates a user has saved, with a lightweight hiring stage
+model Shortlist {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation("ShortlistOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  candidateId String
+  candidate   User     @relation("ShortlistCandidate", fields: [candidateId], references: [id], onDelete: Cascade)
+  // new | contacted | interview | offer | rejected
+  stage       String   @default("new")
+  note        String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([ownerId, candidateId])
+  @@index([ownerId, stage])
+  @@index([candidateId])
+}
+
+model Vacancy {
+  id               String               @id @default(cuid())
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  description      String               @db.Text
+  type             String               @default("fulltime")
+  location         String               @default("")
+  applicationCount Int                  @default(0)
+  createdAt        DateTime             @default(now())
+  applications     VacancyApplication[]
+
+  @@index([userId])
+}
+
+model VacancyApplication {
+  id        String   @id @default(cuid())
+  vacancyId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  vacancy Vacancy @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([vacancyId, userId])
+  @@index([vacancyId])
+  @@index([userId])
+}

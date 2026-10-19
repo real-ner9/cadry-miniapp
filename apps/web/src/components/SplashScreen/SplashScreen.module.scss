@@ -1,0 +1,59 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.splash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $bgBase;
+  z-index: 9999;
+  // Use dynamic viewport so iOS toolbars don't crop the logo
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.logo {
+  font-family: $fontPixel;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin: 0;
+
+  // Shimmer gradient: teal → purple → teal, sweeping across the text.
+  // background-clip: text + transparent fill keeps the gradient confined
+  // to the glyphs, giving a metallic "paint flowing" look.
+  background: linear-gradient(
+    90deg,
+    $accentTeal 0%,
+    $accentPurple 25%,
+    $accentTeal 50%,
+    $accentPurple 75%,
+    $accentTeal 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  // Local keyframe (defined below) — CSS Modules scope both definitions
+  // and references, so referencing the global `shine` from _animations.scss
+  // would break here.
+  animation: splashShine 3s linear infinite;
+
+  @include mobile {
+    font-size: 44px;
+    letter-spacing: 3px;
+  }
+}
+
+@keyframes splashShine {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}

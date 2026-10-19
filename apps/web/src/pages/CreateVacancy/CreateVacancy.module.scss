@@ -1,0 +1,75 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  @include container;
+  max-width: 560px;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space4);
+  padding-bottom: $space8;
+}
+
+.header {
+  margin-bottom: $space5;
+}
+
+.subtitle {
+  font-size: $fontSize14;
+  color: $textSecondary;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space5;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space3;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+}
+
+.label {
+  font-size: $fontSize14;
+  font-weight: 500;
+  color: $textSecondary;
+}
+
+.textarea {
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusSm;
+  padding: $space3 $space4;
+  font-size: $fontSize14;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 180px;
+  transition: border-color $transitionBase;
+
+  &:focus {
+    outline: none;
+    border-color: $accentPurple;
+  }
+
+  &::placeholder {
+    color: $textMuted;
+  }
+}
+
+.error {
+  font-size: $fontSize13;
+  color: $danger;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  padding-top: $space2;
+}

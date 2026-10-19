@@ -1,0 +1,112 @@
+@use "tokens";
+@use "variables" as *;
+@use "animations";
+
+@property --sweep-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --sat: 0px;
+}
+
+@media (display-mode: standalone) {
+  :root {
+    --sat: env(safe-area-inset-top, 0px);
+  }
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Kumbh Sans", "Inter", sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: $textPrimary;
+  background: $bgDeep;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+img,
+video {
+  max-width: 100%;
+  display: block;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+::selection {
+  background: color-mix(in srgb, $accentPurple 30%, transparent);
+  color: $textPrimary;
+}
+
+*:focus,
+*:focus-visible {
+  outline: none;
+}
+
+// ── Mobile browser fixes ──
+
+// Prevent iOS zoom on input focus (triggers when font-size < 16px)
+@media (max-width: $bpTablet) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+// Disable long-press callout on interactive elements
+button,
+a,
+[role="button"] {
+  -webkit-touch-callout: none;
+}
+

@@ -1,0 +1,48 @@
+// Design tokens — Dark theme with retro-tech identity
+// RemiliaNET DNA + TikTok/Reels dark UI
+
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0D0D0D;
+  --color-bg-base: #0D0D0D;
+  --color-structure: #141414;
+  --color-surface: #181818;
+
+  --color-accent: #FF8437;
+  --color-accent-light: #FFA05C;
+  --color-accent-dark: #E06B20;
+  --color-accent2: #FFD181;
+  --color-accent2-light: #FFE0A0;
+
+  --color-text: rgba(255, 255, 255, 0.92);
+  --color-text-secondary: rgba(255, 255, 255, 0.6);
+  --color-text-muted: rgba(255, 255, 255, 0.35);
+
+  --color-danger: #f87171;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+
+  --glass-bg: #111111;
+  --glass-bg-hover: #161616;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-border-hover: rgba(255, 255, 255, 0.15);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.7);
+  --shadow-glow: 0 0 20px rgba(255, 132, 55, 0.15);
+  --shadow-accent2-glow: 0 0 20px rgba(255, 209, 129, 0.15);
+
+  --header-gradient: linear-gradient(180deg, #111111, #0D0D0D);
+  --button-3d-shadow: rgba(0, 0, 0, 0.6);
+  --inset-highlight: rgba(255, 255, 255, 0.05) 1px 1px 3px inset;
+  --tab-bg: #111111;
+  --edit-btn-bg: #141414;
+
+  --filter-active-gradient: linear-gradient(90deg, #FFD181 0%, #FF5D2C 100%);
+  --filter-inactive-bg: rgba(160, 160, 160, 0.48);
+  --search-input-gradient: linear-gradient(93.88deg, #FFFFFF 36.18%, #FFD181 132.02%);
+
+  --mobile-nav-height: 56px;
+}

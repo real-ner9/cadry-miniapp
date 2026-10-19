@@ -1,0 +1,93 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import type { VacancyType } from "@cadry/types";
+
+import { Input } from "@/components/Input/Input";
+import { Button } from "@/components/Button/Button";
+import { Select } from "@/components/Select/Select";
+import { LocationInput } from "@/components/LocationInput/LocationInput";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
+import { useHeader } from "@/hooks/useHeader";
+import { useCreateVacancy } from "@/hooks/mutations/useCreateVacancy";
+import styles from "./CreateVacancy.module.scss";
+
+const TYPES: VacancyType[] = ["fulltime", "parttime", "contract", "freelance"];
+
+export function CreateVacancy() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const goBack = useBackNavigation("/profile");
+  const createVacancy = useCreateVacancy();
+
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [type, setType] = useState<VacancyType>("fulltime");
+  const [location, setLocation] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  useHeader({ title: t("jobs.postTitle"), onBack: goBack }, [goBack, t]);
+
+  const canSubmit = title.trim().length > 0 && description.trim().length > 0 && !createVacancy.isPending;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setError(null);
+    try {
+      const vacancy = await createVacancy.mutateAsync({ title: title.trim(), description: description.trim(), type, location });
+      navigate(`/vacancy/${vacancy.id}`, { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("common.error"));
+    }
+  };
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <p className={styles.subtitle}>{t("jobs.postSubtitle")}</p>
+      </div>
+
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <Input
+          label={t("jobs.vacancyTitle")}
+          placeholder={t("jobs.vacancyTitlePlaceholder")}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+
+        <div className={styles.row}>
+          <Select
+            label={t("jobs.type")}
+            value={type}
+            onChange={(v) => setType(v as VacancyType)}
+            options={TYPES.map((v) => ({ value: v, label: t(`jobs.${v}`) }))}
+          />
+          <div className={styles.field}>
+            <label className={styles.label}>{t("jobs.location")}</label>
+            <LocationInput value={location} onChange={setLocation} placeholder="Remote" />
+          </div>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label}>{t("jobs.description")}</label>
+          <textarea
+            className={styles.textarea}
+            placeholder={t("jobs.descriptionPlaceholder")}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={8}
+          />
+        </div>
+
+        {error && <p className={styles.error}>{error}</p>}
+
+        <div className={styles.actions}>
+          <Button variant="primary" size="lg" type="submit" disabled={!canSubmit}>
+            {createVacancy.isPending ? t("jobs.creating") : t("jobs.create")}
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

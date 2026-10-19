@@ -1,0 +1,48 @@
+name: cadry-miniapp
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: cadry-miniapp-db
+    environment:
+      POSTGRES_USER: cadry
+      POSTGRES_PASSWORD: cadry
+      POSTGRES_DB: cadry_miniapp
+    ports:
+      # 5432/5433/5434 are taken by other local projects
+      - "5435:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  minio:
+    # Docker Hub minio/* images are gated; quay.io mirror is public
+    image: quay.io/minio/minio:latest
+    container_name: cadry-miniapp-minio
+    environment:
+      MINIO_ROOT_USER: cadry
+      MINIO_ROOT_PASSWORD: cadrypass
+    ports:
+      - "9004:9000"
+      - "9005:9001"
+    volumes:
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+
+  minio-init:
+    image: quay.io/minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      mc alias set cadry http://minio:9000 cadry cadrypass;
+      mc mb cadry/cadry-miniapp --ignore-existing;
+      mc anonymous set download cadry/cadry-miniapp;
+      exit 0;
+      "
+
+volumes:
+  pgdata:
+  minio-data:

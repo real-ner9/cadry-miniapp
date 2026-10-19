@@ -1,0 +1,27 @@
+import { Hono } from "hono";
+import type { ApiResponse, User } from "@cadry/types";
+import { db } from "../lib/db.js";
+import { toUser } from "../lib/mappers.js";
+import { optionalUserId } from "../lib/auth.js";
+import { shortlistStagesFor } from "../lib/shortlist.js";
+
+export const userRoutes = new Hono();
+
+// GET /api/users/:id — public profile (+ viewer's shortlist stage when logged in)
+userRoutes.get("/:id", async (c) => {
+  const id = c.req.param("id");
+  const row = await db.user.findUnique({ where: { id } });
+  if (!row) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
+
+  const viewerId = optionalUserId(c.req.header("Authorization"));
+  const isOwn = viewerId === id;
+  const stages = isOwn ? new Map() : await shortlistStagesFor(viewerId, [id]);
+
+  return c.json<ApiResponse<User>>({
+    success: true,
+    data: toUser(row, {
+      includePrivate: isOwn,
+      shortlistStage: viewerId && !isOwn ? (stages.get(id) ?? null) : undefined,
+    }),
+  });
+});

@@ -1,0 +1,43 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.fullWidth {}
+
+.viewport {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+// Strip's height is driven solely by the active panel (via .panelActive
+// being the only flex-flow child). Inactive panels are absolute-positioned
+// out of flow, so their heights don't leak into the strip / viewport /
+// page — a short active tab stays short regardless of what other tabs
+// contain.
+.strip {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  will-change: transform;
+}
+
+.panel {
+  // Out-of-flow for everyone except the active panel (see .panelActive).
+  // Horizontally offset by its tab index so neighbouring tabs sit off-
+  // screen to the left/right of the viewport, ready to slide in when
+  // the strip translates during swipe.
+  position: absolute;
+  top: 0;
+  left: calc(var(--panel-index, 0) * 100%);
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.panelActive {
+  // In-flow so its natural content height drives the strip's height.
+  // `left` offset cancels out with stripX's translate(-activeIndex * 100%)
+  // — net viewport x = 0, i.e. the active panel is centred.
+  position: relative;
+  left: calc(var(--panel-index, 0) * 100%);
+}

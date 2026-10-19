@@ -1,0 +1,55 @@
+FROM node:20-slim AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json turbo.json ./
+COPY packages/ packages/
+COPY apps/web/ apps/web/
+
+RUN npm install
+RUN npx turbo run build --filter=web
+
+# Serve with nginx
+FROM nginx:alpine
+
+COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+
+# SPA + API proxy. Telegram requires HTTPS — terminate TLS in front of this
+# container (Dokploy/Traefik/Caddy) and point the bot's WEBAPP_URL at it.
+RUN cat > /etc/nginx/conf.d/default.conf <<'NGINX'
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+    client_max_body_size 20M;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+    }
+
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location /api/ {
+        proxy_pass http://BACKEND_HOST:3003;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /s3/ {
+        proxy_pass http://MINIO_HOST:9000/;
+        proxy_set_header Host $host;
+        proxy_hide_header x-amz-request-id;
+        proxy_hide_header x-amz-id-2;
+    }
+}
+NGINX
+
+EXPOSE 80
+
+CMD ["sh", "-c", "sed -i \"s|BACKEND_HOST|${BACKEND_HOST:-localhost}|g; s|MINIO_HOST|${MINIO_HOST:-localhost}|g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]

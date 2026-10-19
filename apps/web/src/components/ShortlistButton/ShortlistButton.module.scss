@@ -1,0 +1,55 @@
+@use "../../styles/variables" as *;
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: $radiusMd;
+  color: $textMuted;
+  transition: color $transitionFast, background $transitionFast;
+
+  &:hover {
+    background: $glassBgHover;
+    color: $textPrimary;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.iconSaved {
+  color: $accentPurple;
+}
+
+.full {
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  padding: 0 $space4;
+  height: 40px;
+  border-radius: $radiusMd;
+  border: $borderWidth solid $glassBorder;
+  background: $glassBg;
+  color: $textPrimary;
+  font-size: $fontSize14;
+  font-weight: 600;
+  transition: border-color $transitionFast, background $transitionFast;
+
+  &:hover {
+    border-color: $glassBorderHover;
+    background: $glassBgHover;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.fullSaved {
+  border-color: $accentPurple;
+  color: $accentPurple;
+}

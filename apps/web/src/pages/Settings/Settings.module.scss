@@ -1,0 +1,63 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  @include container;
+  max-width: 560px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $space6;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space4);
+  padding-bottom: $space6;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space4;
+  padding: $space3 $space4;
+  min-height: 56px;
+  border-bottom: $borderWidth solid $glassBorder;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  // ToggleSwitch renders its own row; let it stretch
+  > div {
+    flex: 1;
+  }
+}
+
+.rowLabel {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  font-size: $fontSize14;
+  color: $textPrimary;
+  flex: 1;
+}
+
+.about {
+  text-align: center;
+  font-size: $fontSize12;
+  color: $textMuted;
+}

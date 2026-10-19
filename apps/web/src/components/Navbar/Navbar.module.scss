@@ -1,0 +1,54 @@
+@use "../../styles/variables" as *;
+
+.bottomNav {
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  // Extend down by the safe-area-inset so the frosted glass covers the
+  // home-indicator zone.
+  height: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(13, 13, 13, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: $borderWidth solid $glassBorder;
+  z-index: 100;
+}
+
+.bottomTab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottomTabInner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radiusMd;
+  color: $textMuted;
+  transition: color $transitionFast;
+}
+
+.bottomActive {
+  color: $textPrimary;
+}
+
+.avatarWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  padding: 2px;
+  border: 2px solid transparent;
+  transition: border-color $transitionFast;
+}
+
+.activeAvatar {
+  border-color: $accentPurple;
+}

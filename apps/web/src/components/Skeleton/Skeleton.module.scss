@@ -1,0 +1,42 @@
+@use "@/styles/variables" as *;
+
+.skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    $glassBg 25%,
+    $bgSurface 50%,
+    $glassBg 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.radius_sm {
+  border-radius: $radiusSm;
+}
+
+.radius_md {
+  border-radius: $radiusMd;
+}
+
+.radius_lg {
+  border-radius: $radiusLg;
+}
+
+.radius_full {
+  border-radius: $radiusFull;
+}
+
+.radius_circle {
+  border-radius: 50%;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

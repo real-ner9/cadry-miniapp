@@ -1,0 +1,55 @@
+@use "@/styles/variables" as *;
+
+.filters {
+  display: flex;
+  gap: $space2;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: $space1;
+  padding: $space1 $space3;
+  background: $filterInactiveBg;
+  border: none;
+  border-radius: $radiusFull;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: $fontSize12;
+  font-weight: 500;
+  font-family: $fontFamily;
+  cursor: pointer;
+  transition: all $transitionFast;
+  white-space: nowrap;
+
+  &:hover {
+    background: $glassBgHover;
+    color: $textPrimary;
+  }
+}
+
+.chipActive {
+  background: $filterActiveGradient;
+  border: none;
+  color: white;
+
+  &:hover,
+  &:focus,
+  &:active {
+    background: $filterActiveGradient;
+    color: white;
+    opacity: 0.9;
+  }
+}
+
+.badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: inherit;
+  font-size: $fontSize12;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: $radiusFull;
+  min-width: 18px;
+  text-align: center;
+  line-height: 18px;
+}

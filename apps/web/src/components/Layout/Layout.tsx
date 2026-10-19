@@ -1,0 +1,29 @@
+import { Outlet, useLocation } from "react-router-dom";
+import { Navbar } from "@/components/Navbar/Navbar";
+import { MobileHeader } from "@/components/MobileHeader/MobileHeader";
+import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
+import styles from "./Layout.module.scss";
+
+/**
+ * App shell: optional page header (driven by useHeader), the routed page,
+ * and the bottom tab bar. Pages own their top padding — the header is
+ * fixed and every page knows whether it renders one.
+ */
+export function Layout() {
+  const location = useLocation();
+  const isOnboarding = location.pathname.startsWith("/onboarding");
+
+  return (
+    <div className={styles.layout}>
+      <MobileHeader />
+      <div className={`${styles.body} ${isOnboarding ? styles.bodyNoNav : ""}`}>
+        <main className={styles.main}>
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
+        </main>
+      </div>
+      {!isOnboarding && <Navbar />}
+    </div>
+  );
+}

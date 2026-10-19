@@ -1,0 +1,12 @@
+{
+  "name": "@cadry/types",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@cadry/tsconfig": "*",
+    "typescript": "5.9.2"
+  }
+}

@@ -1,0 +1,53 @@
+@use "../../styles/variables" as *;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+}
+
+.hidden {
+  display: none;
+}
+
+.dropzone {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space3 $space4;
+  border: $borderWidth dashed $glassBorder;
+  border-radius: $radiusMd;
+  background: $glassBg;
+  transition: border-color $transitionBase;
+
+  &:hover:not(:disabled) {
+    border-color: $accentPurple;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  font-size: $fontSize13;
+  color: $textSecondary;
+}
+
+.pdfIcon {
+  color: $danger;
+}
+
+.replace {
+  color: $accentPurple;
+  font-weight: 600;
+}
+
+.error {
+  font-size: $fontSize12;
+  color: $danger;
+}

@@ -1,0 +1,120 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.peopleTab {
+  max-width: 900px;
+  margin: 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.filtersWrap {
+  padding: $space4 $space4 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space3;
+  padding: $space16 0;
+  color: $textMuted;
+
+  p {
+    font-size: $fontSize14;
+  }
+}
+
+.sentinel {
+  height: 1px;
+}
+
+.loadingMore {
+  display: flex;
+  justify-content: center;
+  padding: $space6 0;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+  color: $textMuted;
+}
+
+.skeletonRow {
+  height: 72px;
+  border-bottom: $borderWidth solid $glassBorder;
+  background: linear-gradient(90deg, $bgSurface 25%, $bgElevated 50%, $bgSurface 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.statsBar {
+  font-size: $fontSize13;
+  color: $textSecondary;
+  margin: $space6 0 $space4;
+}
+
+.aiList {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.aiEmpty {
+  text-align: center;
+  padding: $space16 0;
+  color: $textMuted;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space3;
+
+  h3 {
+    font-size: $fontSize18;
+    font-weight: 600;
+    color: $textSecondary;
+  }
+
+  p {
+    font-size: $fontSize13;
+  }
+}
+
+.skeletonRowAi {
+  height: 80px;
+  border-bottom: $borderWidth solid $glassBorder;
+  background: linear-gradient(90deg, $bgSurface 25%, $bgElevated 50%, $bgSurface 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

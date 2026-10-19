@@ -1,0 +1,67 @@
+@use "../../styles/variables" as *;
+
+.circle {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: $bgSurface;
+  border: 2px solid $accentPurple;
+  box-shadow: $shadowGlow;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sm {
+  width: 56px;
+  height: 56px;
+}
+
+.md {
+  width: 96px;
+  height: 96px;
+}
+
+.lg {
+  width: 160px;
+  height: 160px;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.badge {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+  color: $textPrimary;
+  border: $borderWidth solid $glassBorder;
+  transition: background $transitionFast, color $transitionFast;
+
+  .sm & {
+    width: 18px;
+    height: 18px;
+
+    svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+}
+
+.badgeActive {
+  background: $accentPurple;
+  color: #fff;
+}

@@ -1,0 +1,155 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.card {
+  background: transparent;
+  border: none;
+  border-bottom: $borderWidth solid $glassBorder;
+  border-radius: 0;
+  padding: $space5 $space4;
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space3;
+
+  @include mobile {
+    flex-direction: column;
+  }
+}
+
+.title {
+  font-size: $fontSize16;
+  font-weight: 600;
+  color: $textPrimary;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: $space1 $space2;
+  font-size: $fontSize12;
+  font-weight: 500;
+  border-radius: $radiusSm;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fulltime {
+  background: rgba(0, 128, 0, 0.08);
+  color: $success;
+  border: 1px solid rgba(0, 128, 0, 0.2);
+}
+
+.parttime {
+  background: rgba(0, 100, 200, 0.08);
+  color: $accentPurple;
+  border: 1px solid rgba(0, 100, 200, 0.2);
+}
+
+.contract {
+  background: rgba(200, 150, 0, 0.08);
+  color: $warning;
+  border: 1px solid rgba(200, 150, 0, 0.2);
+}
+
+.freelance {
+  background: rgba(128, 0, 200, 0.08);
+  color: $accentPurple;
+  border: 1px solid rgba(128, 0, 200, 0.2);
+}
+
+.description {
+  font-size: $fontSize14;
+  line-height: 1.6;
+  color: $textSecondary;
+}
+
+.meta {
+  display: flex;
+  gap: $space4;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  gap: $space1;
+  font-size: $fontSize13;
+  color: $textMuted;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.applicants {
+  display: flex;
+  align-items: center;
+  gap: $space1;
+  font-size: $fontSize13;
+  color: $textMuted;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.clickable {
+  cursor: pointer;
+  transition: background-color $transitionFast;
+
+  &:hover {
+    background-color: $glassBgHover;
+  }
+}
+
+.authorRow {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  margin-bottom: $space1;
+}
+
+.authorAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: $bgSurface;
+}
+
+.authorInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.authorName {
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $textPrimary;
+  @include truncate(1);
+}
+
+.authorTitle {
+  font-size: $fontSize12;
+  color: $textMuted;
+  @include truncate(1);
+}
+
+.descriptionClamped {
+  font-size: $fontSize14;
+  line-height: 1.6;
+  color: $textSecondary;
+  @include truncate(3);
+}
+

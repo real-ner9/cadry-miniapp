@@ -1,0 +1,39 @@
+@use "../../styles/variables" as *;
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px $space2;
+  border-radius: $radiusFull;
+  font-size: $fontSize12;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: $borderWidth solid transparent;
+}
+
+.new {
+  color: $textSecondary;
+  background: $glassBg;
+  border-color: $glassBorder;
+}
+
+.contacted {
+  color: #7dd3fc;
+  background: rgba(125, 211, 252, 0.12);
+}
+
+.interview {
+  color: $accentTeal;
+  background: rgba(255, 209, 129, 0.14);
+}
+
+.offer {
+  color: $success;
+  background: rgba(52, 211, 153, 0.14);
+}
+
+.rejected {
+  color: $danger;
+  background: rgba(248, 113, 113, 0.12);
+}

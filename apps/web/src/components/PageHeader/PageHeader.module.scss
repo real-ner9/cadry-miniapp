@@ -1,0 +1,189 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: $bgBase;
+  border-bottom: none;
+  // Smoothly animate hide-on-scroll (transform for fixed, max-height+opacity for sticky).
+  transition: transform 0.3s cubic-bezier(0.25, 0.1, 0.25, 1),
+              max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.3s ease;
+  will-change: transform;
+}
+
+// Main row — slots + center (tabs/title). Kept as its own flex row so
+// an optional `.bottomRow` can sit flush underneath inside the same
+// header chrome (shared background + single border-bottom).
+.row {
+  display: flex;
+  // Stretch slots to the full row height so a full-bleed center
+  // (e.g. Search's TabBar) can pin its active-tab indicator flush to
+  // the row's bottom edge. Individual slots still center their
+  // own icon buttons via .slot { align-items: center }.
+  align-items: stretch;
+  gap: $space2;
+  height: $mobileNavHeight;
+  padding: 0 $space3;
+}
+
+// ── Positioning modifiers ────────────────────────────────────────────────
+.fixed {
+  position: fixed;
+  top: 0;
+  padding-top: var(--sat);
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  padding-top: var(--sat);
+  // Explicit max-height so CSS can animate the collapse to 0.
+  // 300px is generous — actual height varies with bottom slot content.
+  max-height: 300px;
+}
+
+// Fixed headers: slid off-screen via translate (notch-aware).
+.hidden {
+  transform: translateY(-100%);
+}
+
+// Sticky headers: collapsed out of flow via max-height so content
+// below naturally moves up (no dead space). Pure CSS, no JS measurement.
+.stickyHidden {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+// ── Desktop overrides ────────────────────────────────────────────────────
+@include tabletUp {
+  .fixed {
+    left: $sideNavWidth;
+    right: 0;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+
+  .desktopHidden {
+    display: none;
+  }
+
+  .desktopInline {
+    // Drop the bar chrome so the header sits inline in the page flow —
+    // useful for pages like Search where the tab bar should flow naturally
+    // on desktop (no fixed positioning, no background, no border).
+    position: static;
+    top: auto;
+    background: transparent;
+    border-bottom: none;
+
+    .row {
+      height: auto;
+      padding: 0;
+      gap: 0;
+    }
+  }
+}
+
+// When used without left/right slots, drop the horizontal padding so the
+// center content (e.g. a full-width TabBar) can fill the bar edge-to-edge.
+.noSlots .row {
+  padding: 0;
+}
+
+// ── Slots ────────────────────────────────────────────────────────────────
+.slot {
+  display: flex;
+  align-items: center;
+  min-width: 40px;
+  flex-shrink: 0;
+}
+
+.center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  // Stretch the single center child (title span, TabBar, etc.) to
+  // fill the slot in BOTH axes — horizontally so TabBar's flex:1 tabs
+  // spread across the row, vertically so a TabBar's active-tab indicator
+  // lands flush with the row's border-bottom (no gap underneath).
+  align-items: stretch;
+
+  > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.title {
+  // Because .center now stretches children vertically, the title has
+  // to center its own text via flex instead of relying on the parent.
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $fontSize14;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: $textPrimary;
+  @include truncate(1);
+  text-align: center;
+  padding: 0 $space2;
+}
+
+// ── Bottom strip ─────────────────────────────────────────────────────────
+// Optional row under the main one — e.g. a SearchBar that should sit
+// flush against the tabs with zero gap. No padding of its own — the
+// child controls its own inset so the row reads as a natural extension
+// of the header chrome.
+.bottomRow {
+  display: flex;
+  align-items: center;
+
+  > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// ── Slot buttons ─────────────────────────────────────────────────────────
+.iconBtn {
+  @include headerIconBtn;
+  position: relative;
+}
+
+.textBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 $space2;
+  font-size: $fontSize14;
+  font-weight: 600;
+  font-family: $fontFamily;
+  color: $accentPurple;
+  background: none;
+  border: none;
+  border-radius: $radiusMd;
+  cursor: pointer;
+  transition: background $transitionFast;
+  white-space: nowrap;
+
+  &:hover {
+    background: $glassBgHover;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}

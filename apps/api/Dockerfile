@@ -1,0 +1,26 @@
+FROM node:20-slim AS base
+RUN apt-get update && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Root workspace files
+COPY package.json package-lock.json turbo.json ./
+
+# Shared packages
+COPY packages/ packages/
+
+# API app
+COPY apps/api/ apps/api/
+
+RUN npm install
+
+# Generate Prisma client (needs a dummy DATABASE_URL at build time)
+RUN cd apps/api && DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" npx prisma generate
+
+RUN npx turbo run build --filter=api
+
+EXPOSE 3003
+
+WORKDIR /app/apps/api
+
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]

@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { ArrowsClockwise, FileText, GearSix, PaperPlaneTilt, Plus } from "@phosphor-icons/react";
+import type { ApiResponse, User, Vacancy } from "@cadry/types";
+
+import { Avatar } from "@/components/Avatar/Avatar";
+import { Button } from "@/components/Button/Button";
+import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { ShortlistButton } from "@/components/ShortlistButton/ShortlistButton";
+import { Skeleton } from "@/components/Skeleton/Skeleton";
+import { SkillTag } from "@/components/SkillTag/SkillTag";
+import { VacancyCard } from "@/components/VacancyCard/VacancyCard";
+import { VacancyListSkeleton } from "@/components/VacancyCard/VacancyCardSkeleton";
+import { VideoNoteCircle } from "@/components/VideoNoteCircle/VideoNoteCircle";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
+import { useHeader } from "@/hooks/useHeader";
+import { apiFetch } from "@/lib/api";
+import { queryKeys } from "@/lib/queryKeys";
+import { openTelegramLink } from "@/telegram/init";
+import { useAuthStore } from "@/stores/authStore";
+import styles from "./Profile.module.scss";
+
+export function Profile() {
+  const { t } = useTranslation();
+  const { id: paramId } = useParams<{ id?: string }>();
+  const navigate = useNavigate();
+  const goBack = useBackNavigation("/");
+  const authUser = useAuthStore((s) => s.user);
+
+  const isOwn = !paramId || paramId === authUser?.id;
+  const apiUrl = isOwn ? "/me/profile" : `/users/${paramId}`;
+
+  const { data: profile, isLoading, error } = useApiQuery<User>(
+    isOwn ? queryKeys.profile.me() : queryKeys.profile.byId(paramId!),
+    apiUrl,
+  );
+
+  const userId = profile?.id ?? (isOwn ? authUser?.id : paramId);
+  const { data: vacancies, isLoading: vacanciesLoading } = useApiQuery<Vacancy[]>(
+    queryKeys.vacancies.byUser(userId ?? ""),
+    `/vacancies?userId=${userId}`,
+    { enabled: !!userId },
+  );
+
+  const settingsBtn = useMemo(
+    () => (
+      <PageHeader.IconButton onClick={() => navigate("/profile/settings")} aria-label={t("profile.settings")}>
+        <GearSix size={22} />
+      </PageHeader.IconButton>
+    ),
+    [navigate, t],
+  );
+
+  useHeader(
+    isOwn
+      ? { title: t("nav.profile"), right: settingsBtn }
+      : { title: profile?.name || profile?.tgUsername || t("nav.profile"), onBack: goBack },
+    [isOwn, profile?.name, profile?.tgUsername, goBack, settingsBtn],
+  );
+
+  if (isLoading) return <ProfileSkeleton />;
+
+  if (error || !profile) {
+    return (
+      <div className={styles.error}>
+        <h2>{t("profile.notFound")}</h2>
+        <p>{t("profile.notFoundText")}</p>
+        <Button variant="secondary" onClick={() => navigate("/")}>
+          {t("profile.backToSearch")}
+        </Button>
+      </div>
+    );
+  }
+
+  const displayName = profile.name || profile.tgUsername || t("common.unknown");
+  const metaItems = [
+    profile.title,
+    profile.location,
+    profile.experience ? t("common.yearsExp", { count: profile.experience }) : null,
+  ].filter(Boolean) as string[];
+  const hasResume = !!(profile.resumeText || profile.resumeUrl);
+
+  return (
+    <div className={styles.profile}>
+      <div className={styles.hero}>
+        {profile.videoNoteUrl ? (
+          <VideoNoteCircle src={profile.videoNoteUrl} poster={profile.videoNoteThumbUrl} size="lg" />
+        ) : (
+          <div className={styles.avatarFallback}>
+            <Avatar src={profile.thumbnailUrl ?? profile.tgPhotoUrl} name={displayName} className={styles.avatarImg} />
+          </div>
+        )}
+        <h1 className={styles.name}>{displayName}</h1>
+        {profile.tgUsername && <span className={styles.handle}>@{profile.tgUsername}</span>}
+        {metaItems.length > 0 && (
+          <div className={styles.meta}>
+            {metaItems.map((item, i) => (
+              <span key={i}>
+                {i > 0 && <span className={styles.dot} />}
+                {item}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
+
+      {profile.skills.length > 0 && (
+        <div className={styles.skills}>
+          {profile.skills.map((skill) => (
+            <SkillTag key={skill} skill={skill} size="sm" />
+          ))}
+        </div>
+      )}
+
+      <div className={styles.actions}>
+        {isOwn ? (
+          <>
+            <Button variant="primary" size="md" onClick={() => navigate("/profile/edit")}>
+              {t("profile.edit")}
+            </Button>
+            {hasResume && (
+              <Link to={`/user/${profile.id}/resume`} className={styles.secondaryLink}>
+                <FileText size={16} />
+                {t("profile.resume")}
+              </Link>
+            )}
+            <RerecordButton />
+          </>
+        ) : (
+          <>
+            <Button
+              variant="primary"
+              size="md"
+              disabled={!profile.tgUsername}
+              onClick={() => profile.tgUsername && openTelegramLink(`https://t.me/${profile.tgUsername}`)}
+            >
+              <PaperPlaneTilt size={16} weight="fill" /> {t("profile.writeInTelegram")}
+            </Button>
+            <ShortlistButton candidateId={profile.id} stage={profile.shortlist?.stage} variant="full" />
+            {hasResume && (
+              <Link to={`/user/${profile.id}/resume`} className={styles.secondaryLink}>
+                <FileText size={16} />
+                {t("profile.resume")}
+              </Link>
+            )}
+          </>
+        )}
+      </div>
+      {!isOwn && !profile.tgUsername && <p className={styles.hint}>{t("profile.noUsername")}</p>}
+
+      {(isOwn || (vacancies && vacancies.length > 0)) && (
+        <section className={styles.section}>
+          <div className={styles.sectionHeader}>
+            <h2 className={styles.sectionTitle}>{isOwn ? t("profile.myVacancies") : t("profile.vacancies")}</h2>
+            {isOwn && (
+              <button type="button" className={styles.sectionAction} onClick={() => navigate("/vacancy/new")}>
+                <Plus size={16} weight="bold" />
+                {t("profile.postVacancy")}
+              </button>
+            )}
+          </div>
+          <div className={styles.vacancyList}>
+            {vacanciesLoading ? (
+              <VacancyListSkeleton />
+            ) : vacancies && vacancies.length > 0 ? (
+              vacancies.map((v) => (
+                <VacancyCard key={v.id} vacancy={v} onClick={() => navigate(`/vacancy/${v.id}`)} showActions={isOwn} />
+              ))
+            ) : (
+              <div className={styles.empty}>{t("profile.noVacancies")}</div>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Own profile: ask the bot for a new video note and jump to the chat. */
+function RerecordButton() {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+
+  const handleClick = async () => {
+    setBusy(true);
+    try {
+      const res = await apiFetch<ApiResponse<{ botUrl: string | null }>>("/onboarding/request-video-note", {
+        method: "POST",
+      });
+      if (res.data?.botUrl) openTelegramLink(res.data.botUrl);
+    } catch {
+      /* bot may be disabled in dev */
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <button type="button" className={styles.secondaryLink} onClick={handleClick} disabled={busy}>
+      <ArrowsClockwise size={16} />
+      {t("profile.rerecord")}
+    </button>
+  );
+}
+
+function ProfileSkeleton() {
+  // Keep hooks-free so the parent can early-return before its own hooks settle
+  useEffect(() => {}, []);
+  return (
+    <div className={styles.profile}>
+      <div className={styles.hero}>
+        <Skeleton width={160} height={160} radius="circle" />
+        <Skeleton width={180} height={24} />
+        <Skeleton width={220} height={14} />
+      </div>
+      <div className={styles.skills}>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} width={64 + ((i * 13) % 40)} height={24} radius="full" />
+        ))}
+      </div>
+      <div className={styles.actions}>
+        <Skeleton width={140} height={40} radius="md" />
+        <Skeleton width={100} height={40} radius="md" />
+      </div>
+    </div>
+  );
+}

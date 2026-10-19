@@ -1,0 +1,77 @@
+@use "../../styles/variables" as *;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space2;
+  padding: $space2 $space3;
+  min-height: 48px;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusMd;
+  transition: border-color $transitionFast;
+
+  &:focus-within {
+    border-color: $accentPurple;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  padding: $space1 $space2 $space1 $space3;
+  background: $bgSurface;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusFull;
+  color: $textPrimary;
+  font-size: $fontSize13;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: $textMuted;
+
+  &:hover {
+    color: $danger;
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 140px;
+  padding: $space1 0;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: $fontSize14;
+  color: $textPrimary;
+
+  &::placeholder {
+    color: $textMuted;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.count {
+  align-self: flex-end;
+  font-size: $fontSize12;
+  color: $textMuted;
+}
