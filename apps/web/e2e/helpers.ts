@@ -42,14 +42,50 @@ export async function resetDevUser(request: APIRequestContext): Promise<string> 
   return token;
 }
 
+/** Fails when the page scrolls horizontally — the classic mobile layout bug. */
+export async function expectNoHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(() => {
+    const d = document.documentElement;
+    return Math.max(d.scrollWidth, document.body.scrollWidth) - d.clientWidth;
+  });
+  expect(overflow, "page overflows horizontally").toBeLessThanOrEqual(0);
+}
+
 export async function shot(page: Page, name: string) {
   // Let enter animations settle, then capture the viewport (fixed header/nav
   // render once per capture, so a full-page shot would float them mid-page).
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `e2e/screenshots/${name}.png`, fullPage: false });
+  const width = page.viewportSize()?.width ?? 0;
+  const suffix = width && width < 390 ? `-${width}` : "";
+  await page.screenshot({ path: `e2e/screenshots/${name}${suffix}.png`, fullPage: false });
+  await expectNoHorizontalOverflow(page);
 }
 
 /** The pre-React splash is removed once auth settles. */
 export async function waitForApp(page: Page) {
   await expect(page.locator("#__splash__")).toHaveCount(0, { timeout: 15_000 });
+  await expectNoHorizontalOverflow(page);
+}
+
+/** Minimal single-page PDF with a text layer, for upload tests. */
+export function tinyPdf(text: string): Buffer {
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    "",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  const stream = `BT /F1 14 Tf 20 150 Td (${text}) Tj ET`;
+  objs[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+  let out = "%PDF-1.4\n";
+  const offs: number[] = [];
+  objs.forEach((o, i) => {
+    offs.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(out, "latin1");
 }

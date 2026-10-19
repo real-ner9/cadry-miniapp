@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { t, SEED, resetDevUser, waitForApp, shot, apiLogin, api } from "./helpers";
+import { t, SEED, resetDevUser, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -108,6 +108,22 @@ test("own profile: edit bio and skills", async ({ page }) => {
   await expect(page).toHaveURL(/\/profile$/);
   await expect(page.getByText("Frontend engineer who ships.")).toBeVisible();
   await expect(page.getByText("Vite", { exact: true })).toBeVisible();
+});
+
+test("resume upload: PDF text shows up on the resume page", async ({ page }) => {
+  await page.goto("/profile/edit");
+  await waitForApp(page);
+  await page.locator('input[type=file][accept*="pdf"]').setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: tinyPdf("Savva Playwright QA Resume"),
+  });
+  await expect(page.getByText(t.edit.currentResume)).toBeVisible();
+  await page.goto("/profile");
+  await waitForApp(page);
+  await page.getByRole("link", { name: t.profile.resume }).click();
+  await expect(page.getByText("Savva Playwright QA Resume")).toBeVisible();
+  await shot(page, "09b-resume-own");
 });
 
 test("jobs: filter, detail, apply toggle", async ({ page }) => {

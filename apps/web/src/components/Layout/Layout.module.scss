@@ -22,3 +22,26 @@
   min-width: 0;
   overflow-x: hidden;
 }
+
+.errorFallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space4;
+  padding: calc($mobileNavHeight + var(--sat) + $space16) $space6 $space10;
+  text-align: center;
+
+  h2 {
+    font-size: $fontSize18;
+    color: $textSecondary;
+  }
+
+  button {
+    padding: $space2 $space5;
+    border-radius: $radiusMd;
+    border: $borderWidth solid $glassBorder;
+    background: $glassBg;
+    color: $accentPurple;
+    font-weight: 600;
+  }
+}
