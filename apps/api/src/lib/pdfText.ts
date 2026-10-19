@@ -20,10 +20,10 @@ const PRIVATE_USE = /[-]/g;
 const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏﻿]/g;
 const NBSP = / /g;
 const SOFT_HYPHEN_BREAK = /­\n/g;
-// "S U M M A R Y" — letter-spaced section headings
-const SPACED_CAPS_LINE = /^(?:[A-ZА-ЯЁ]\s){2,}[A-ZА-ЯЁ]\s*$/gm;
+// "S U M M A R Y" — letter-spaced section headings (single line only)
+const SPACED_CAPS_LINE = /^(?:[A-ZА-ЯЁ][ \t]){2,}[A-ZА-ЯЁ][ \t]*$/gm;
 // a bullet glyph alone on a line belongs to the next line
-const LONELY_BULLET = /^\s*•\s*\n\s*/gm;
+const LONELY_BULLET = /^[ \t]*•[ \t]*\n[ \t]*/gm;
 
 /**
  * Resume PDFs come out of pdf.js with icon-font glyphs, non-breaking spaces,
@@ -39,7 +39,7 @@ export function cleanPdfText(raw: string): string {
     .replace(SOFT_HYPHEN_BREAK, "")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/[ \t]{2,}/g, " ")
-    .replace(SPACED_CAPS_LINE, (m) => m.replace(/\s+/g, ""))
+    .replace(SPACED_CAPS_LINE, (m) => m.replace(/[ \t]+/g, ""))
     .replace(LONELY_BULLET, "• ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

@@ -1,0 +1,267 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+/**
+ * Integration tests against the running dev API (npm run dev) with
+ * ALLOW_UNSIGNED_INIT_DATA=true. They use two throwaway Telegram ids (900001,
+ * 900002) so the seeded accounts stay untouched, and clean up what they create.
+ */
+const API = process.env.API_URL ?? "http://localhost:3003";
+const SAVVA = { id: 1, first_name: "Savva", username: "savva", language_code: "ru" };
+const ANN = { id: 900001, first_name: "Ann", last_name: "Tester", username: "ann_test", language_code: "ru" };
+const BOB = { id: 900002, first_name: "Bob", username: "bob_test", language_code: "de" };
+const SARAH_ID = "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d";
+
+type Json = { success: boolean; data?: any; error?: string };
+
+function initData(user: object) {
+  return new URLSearchParams([
+    ["user", JSON.stringify(user)],
+    ["auth_date", String(Math.floor(Date.now() / 1000))],
+    ["hash", "dev"],
+  ]).toString();
+}
+
+async function call(method: string, path: string, body?: unknown, token?: string): Promise<{ status: number; json: Json }> {
+  const res = await fetch(`${API}/api${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  return { status: res.status, json: (await res.json().catch(() => ({ success: false }))) as Json };
+}
+
+async function login(user: object) {
+  const r = await call("POST", "/auth/telegram", { initData: initData(user) });
+  expect(r.status).toBe(200);
+  return { token: r.json.data.token as string, user: r.json.data.user };
+}
+
+let ann: { token: string; user: any };
+let bob: { token: string; user: any };
+let savva: { token: string; user: any };
+const createdVacancies: string[] = [];
+
+beforeAll(async () => {
+  const health = await fetch(`${API}/health`).catch(() => null);
+  if (!health?.ok) throw new Error(`API not reachable at ${API} — start it with npm run dev`);
+  ann = await login(ANN);
+  bob = await login(BOB);
+  savva = await login(SAVVA);
+  // Re-runs reuse the same throwaway accounts — start every run from "just signed up"
+  await call("POST", "/onboarding/dev-reset", undefined, ann.token);
+  await call("POST", "/onboarding/dev-reset", undefined, bob.token);
+});
+
+afterAll(async () => {
+  for (const id of createdVacancies) await call("DELETE", `/vacancies/${id}`, undefined, ann.token);
+  await call("DELETE", `/shortlist/${SARAH_ID}`, undefined, ann.token);
+});
+
+describe("auth", () => {
+  it("rejects empty or user-less initData", async () => {
+    expect((await call("POST", "/auth/telegram", { initData: "" })).status).toBe(400);
+    expect((await call("POST", "/auth/telegram", { initData: "auth_date=1&hash=x" })).status).toBe(400);
+  });
+
+  it("creates the account from Telegram fields and detects language", async () => {
+    expect(ann.user).toMatchObject({ telegramId: "900001", tgUsername: "ann_test", tgFirstName: "Ann", language: "ru" });
+    const fresh = await call("GET", "/auth/me", undefined, ann.token);
+    expect(fresh.json.data).toMatchObject({ onboarded: false, verifiedAt: null });
+    expect(bob.user.language).toBe("en");
+  });
+
+  it("requires a token for protected routes", async () => {
+    expect((await call("GET", "/auth/me")).status).toBe(401);
+    expect((await call("GET", "/auth/me", undefined, "nope")).status).toBe(401);
+    expect((await call("GET", "/auth/me", undefined, ann.token)).json.data.id).toBe(ann.user.id);
+  });
+});
+
+describe("onboarding", () => {
+  it("blocks completion until the video note arrived", async () => {
+    await call("POST", "/onboarding/dev-reset", undefined, ann.token);
+    const r = await call("POST", "/onboarding/complete", { name: "Ann", title: "QA" }, ann.token);
+    expect(r.status).toBe(400);
+    expect(r.json.error).toBe("video_note_required");
+  });
+
+  it("requires name and title, then marks the user onboarded", async () => {
+    const v = await call("POST", "/onboarding/dev-verify", undefined, ann.token);
+    expect(v.json.data.verifiedAt).toBeTruthy();
+    expect(v.json.data.videoNoteUrl).toMatch(/^\/s3\//);
+
+    const bad = await call("POST", "/onboarding/complete", { name: "", title: "QA" }, ann.token);
+    expect(bad.json.error).toBe("profile_incomplete");
+
+    const ok = await call("POST", "/onboarding/complete", { name: "Ann", title: "QA Engineer", skills: ["Playwright", "playwright", "TypeScript"], experience: 4 }, ann.token);
+    expect(ok.status).toBe(200);
+    expect(ok.json.data).toMatchObject({ onboarded: true, title: "QA Engineer", skills: ["Playwright", "TypeScript"], experience: 4 });
+  });
+
+  it("hidden from the public before onboarding completes", async () => {
+    const people = await call("GET", "/search/people?q=bob_test", undefined, ann.token);
+    expect(people.json.data.users.map((u: any) => u.tgUsername)).not.toContain("bob_test");
+  });
+});
+
+describe("profiles & privacy", () => {
+  it("shows email only to the owner", async () => {
+    const own = await call("GET", "/me/profile", undefined, ann.token);
+    expect("email" in own.json.data).toBe(true);
+    const other = await call("GET", `/users/${ann.user.id}`, undefined, bob.token);
+    expect("email" in other.json.data).toBe(false);
+    expect(other.json.data.telegramId).toBe("900001");
+  });
+
+  it("whitelists profile updates and stores a manual language override", async () => {
+    const r = await call("PUT", "/me/profile", { bio: "  ships  ", onboarded: false, language: "en" }, ann.token);
+    expect(r.json.data).toMatchObject({ bio: "ships", onboarded: true, language: "en" });
+    // re-login with language_code=ru must keep the manual override
+    const again = await login(ANN);
+    expect(again.user.language).toBe("en");
+    await call("PUT", "/me/profile", { language: "ru" }, ann.token);
+  });
+});
+
+describe("search", () => {
+  it("AI match returns scored results, never the viewer, with shortlist state", async () => {
+    const r = await call("POST", "/search", { query: "senior react typescript" }, ann.token);
+    expect(r.status).toBe(200);
+    const results = r.json.data.results as any[];
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0].score).toBeGreaterThanOrEqual(results[results.length - 1].score);
+    expect(results.some((x) => x.userId === ann.user.id)).toBe(false);
+    expect(results[0].user).toHaveProperty("shortlist");
+    expect("email" in results[0].user).toBe(false);
+  });
+
+  it("vacancy-scoped AI match folds the vacancy text into the query", async () => {
+    const r = await call("POST", "/search", { query: "", vacancyId: "savva-vacancy-004" }, ann.token);
+    expect(r.json.data.query).toContain("DevOps");
+  });
+
+  it("people search matches name, username, title and skills", async () => {
+    const byName = await call("GET", "/search/people?q=Emily");
+    expect(byName.json.data.users[0].name).toBe("Emily Rodriguez");
+    const bySkill = await call("GET", "/search/people?q=Kubernetes");
+    expect(bySkill.json.data.total).toBeGreaterThan(0);
+  });
+
+  it("vacancy search filters by type and keyword", async () => {
+    const r = await call("GET", "/search/vacancies?q=python&type=contract");
+    expect(r.json.data.vacancies.every((v: any) => v.type === "contract")).toBe(true);
+    expect(r.json.data.vacancies.some((v: any) => /python/i.test(v.title + v.description))).toBe(true);
+  });
+});
+
+describe("shortlist", () => {
+  it("upserts with a stage and note, is visible on the candidate, then removes", async () => {
+    const add = await call("PUT", `/shortlist/${SARAH_ID}`, { note: "strong" }, ann.token);
+    expect(add.json.data).toMatchObject({ candidateId: SARAH_ID, stage: "new", note: "strong" });
+
+    const stage = await call("PUT", `/shortlist/${SARAH_ID}`, { stage: "interview" }, ann.token);
+    expect(stage.json.data.stage).toBe("interview");
+    expect(stage.json.data.note).toBe("strong");
+
+    const profile = await call("GET", `/users/${SARAH_ID}`, undefined, ann.token);
+    expect(profile.json.data.shortlist).toEqual({ stage: "interview" });
+    const otherView = await call("GET", `/users/${SARAH_ID}`, undefined, bob.token);
+    expect(otherView.json.data.shortlist).toBeNull();
+
+    const list = await call("GET", "/shortlist?stage=interview", undefined, ann.token);
+    expect(list.json.data.map((e: any) => e.candidateId)).toContain(SARAH_ID);
+
+    expect((await call("DELETE", `/shortlist/${SARAH_ID}`, undefined, ann.token)).status).toBe(200);
+    expect((await call("GET", "/shortlist", undefined, ann.token)).json.data).toHaveLength(0);
+  });
+
+  it("rejects self, unknown users and invalid stages", async () => {
+    expect((await call("PUT", `/shortlist/${ann.user.id}`, {}, ann.token)).status).toBe(400);
+    expect((await call("PUT", `/shortlist/does-not-exist`, {}, ann.token)).status).toBe(404);
+    expect((await call("PUT", `/shortlist/${SARAH_ID}`, { stage: "hired" }, ann.token)).status).toBe(400);
+  });
+});
+
+describe("vacancies & applications", () => {
+  let vacancyId: string;
+
+  it("validates and creates a vacancy", async () => {
+    expect((await call("POST", "/vacancies", { title: "x" }, ann.token)).status).toBe(400);
+    const r = await call("POST", "/vacancies", { title: "Test QA", description: "Playwright + CI", type: "nonsense", location: "Remote" }, ann.token);
+    expect(r.status).toBe(201);
+    expect(r.json.data.type).toBe("fulltime");
+    vacancyId = r.json.data.id;
+    createdVacancies.push(vacancyId);
+  });
+
+  it("owner cannot apply; others toggle apply and the count follows", async () => {
+    expect((await call("POST", `/vacancies/${vacancyId}/apply`, undefined, ann.token)).status).toBe(400);
+    const a = await call("POST", `/vacancies/${vacancyId}/apply`, undefined, bob.token);
+    expect(a.json.data).toEqual({ applied: true, applicationCount: 1 });
+    expect((await call("GET", `/vacancies/${vacancyId}`, undefined, bob.token)).json.data.applied).toBe(true);
+    const b = await call("POST", `/vacancies/${vacancyId}/apply`, undefined, bob.token);
+    expect(b.json.data).toEqual({ applied: false, applicationCount: 0 });
+  });
+
+  it("applicants are owner-only and scored against the vacancy", async () => {
+    expect((await call("GET", `/vacancies/savva-vacancy-001/applicants`, undefined, ann.token)).status).toBe(403);
+    const r = await call("GET", `/vacancies/savva-vacancy-001/applicants`, undefined, savva.token);
+    expect(r.status).toBe(200);
+    const apps = r.json.data.applicants as any[];
+    expect(apps.length).toBeGreaterThan(0);
+    expect(apps[0].score).toBeGreaterThanOrEqual(apps[apps.length - 1].score);
+    expect(apps[0].user).toHaveProperty("shortlist");
+  });
+
+  it("only the owner can delete", async () => {
+    expect((await call("DELETE", `/vacancies/${vacancyId}`, undefined, bob.token)).status).toBe(403);
+    expect((await call("DELETE", `/vacancies/${vacancyId}`, undefined, ann.token)).status).toBe(200);
+    createdVacancies.splice(createdVacancies.indexOf(vacancyId), 1);
+    expect((await call("GET", `/vacancies/${vacancyId}`)).status).toBe(404);
+  });
+});
+
+describe("uploads", () => {
+  function tinyPdf(text: string): Buffer {
+    const objs = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+      "",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ];
+    const stream = `BT /F1 14 Tf 20 150 Td (${text}) Tj ET`;
+    objs[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+    let out = "%PDF-1.4\n";
+    const offs: number[] = [];
+    objs.forEach((o, i) => {
+      offs.push(out.length);
+      out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+    });
+    const xref = out.length;
+    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
+    out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return Buffer.from(out, "latin1");
+  }
+
+  async function upload(path: string, file: Blob, name: string, token: string) {
+    const form = new FormData();
+    form.append("file", file, name);
+    const res = await fetch(`${API}/api${path}`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+    return { status: res.status, json: (await res.json()) as Json };
+  }
+
+  it("stores a PDF resume, extracts its text and serves it from /s3", async () => {
+    const r = await upload("/upload/resume", new Blob([tinyPdf("Ann Tester QA Engineer")], { type: "application/pdf" }), "cv.pdf", ann.token);
+    expect(r.status).toBe(200);
+    expect(r.json.data.resumeUrl).toMatch(/^\/s3\/.*\.pdf$/);
+    expect(r.json.data.resumeText).toContain("Ann Tester QA Engineer");
+  });
+
+  it("rejects non-PDF resumes and non-image avatars", async () => {
+    const pdfAsPng = await upload("/upload/resume", new Blob([tinyPdf("x")], { type: "image/png" }), "cv.png", ann.token);
+    expect(pdfAsPng.status).toBe(400);
+    const txt = await upload("/upload", new Blob(["hello"], { type: "text/plain" }), "a.txt", ann.token);
+    expect(txt.status).toBe(400);
+  });
+});

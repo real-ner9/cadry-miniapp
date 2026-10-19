@@ -11,14 +11,16 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:seed-embeddings": "tsx prisma/seedEmbeddings.ts",
     "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1016.0",
+    "@cadry/types": "*",
     "@hono/node-server": "^1.14.1",
     "@prisma/adapter-pg": "^7.5.0",
     "@prisma/client": "^7.5.0",
-    "@cadry/types": "*",
     "dotenv": "^16.5.0",
     "grammy": "^1.46.0",
     "hono": "^4.7.10",
@@ -37,6 +39,7 @@
     "@types/pg": "^8.11.11",
     "prisma": "^7.5.0",
     "tsx": "^4.19.4",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "vitest": "^5.0.5"
   }
 }

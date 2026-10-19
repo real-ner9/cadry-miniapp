@@ -17,6 +17,16 @@ export interface ScoredUser<T extends ScorableUser = ScorableUser> {
   matchReason: string;
 }
 
+const SENIORITY_WEIGHT = 20;
+
+function seniorityAdjustment(queryLower: string, experience: number): number {
+  let adj = 0;
+  if (queryLower.includes("senior")) adj += experience >= 5 ? SENIORITY_WEIGHT : experience <= 2 ? -SENIORITY_WEIGHT : 0;
+  if (queryLower.includes("lead")) adj += experience >= 8 ? SENIORITY_WEIGHT : experience < 4 ? -SENIORITY_WEIGHT : 0;
+  if (queryLower.includes("junior")) adj += experience <= 3 ? SENIORITY_WEIGHT : experience >= 6 ? -SENIORITY_WEIGHT : 0;
+  return adj;
+}
+
 export function searchUsers<T extends ScorableUser>(
   users: T[],
   query: string,
@@ -73,12 +83,14 @@ export function searchUsers<T extends ScorableUser>(
       const bioMatches = tokens.filter((token) => bioLower.includes(token));
       if (bioMatches.length > 0) totalScore += bioMatches.length * 5;
 
-      if (queryLower.includes("senior") && user.experience >= 5) totalScore += 10;
-      if (queryLower.includes("junior") && user.experience <= 3) totalScore += 10;
-      if (queryLower.includes("lead") && user.experience >= 8) totalScore += 10;
+      // Seniority words in the query are a strong signal: reward a matching
+      // experience band and push clearly mismatched candidates down, so
+      // "senior react" doesn't rank a 1-year "Junior React Developer" first
+      // just because the word "react" sits in their title.
+      totalScore += seniorityAdjustment(queryLower, user.experience);
 
       // Normalize to 0-100 against the best possible score for this query
-      const maxPossibleScore = tokens.length * (25 + 20 + 15 + 5) + 10;
+      const maxPossibleScore = tokens.length * (25 + 20 + 15 + 5) + SENIORITY_WEIGHT;
       const normalizedScore =
         maxPossibleScore > 0 ? Math.min(100, Math.round((totalScore / maxPossibleScore) * 100)) : 0;
 
