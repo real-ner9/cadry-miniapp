@@ -13,7 +13,11 @@ type AuthEnv = { Variables: { userId: string } };
 export const authRoutes = new Hono<AuthEnv>();
 
 // POST /api/auth/telegram — exchange Telegram initData for a JWT
-authRoutes.post("/telegram", rateLimit({ windowMs: 60_000, maxRequests: 30 }), async (c) => {
+// Per-IP limit must survive carrier-grade NAT (many Telegram users share one
+// IP); in dev the browser + test suites hammer it from localhost, so lift it.
+const authLimit = rateLimit({ windowMs: 60_000, maxRequests: env.allowUnsignedInitData ? 10_000 : 120 });
+
+authRoutes.post("/telegram", authLimit, async (c) => {
   const { initData } = await c.req.json<TelegramAuthPayload>().catch(() => ({ initData: "" }));
   if (!initData || typeof initData !== "string") {
     return c.json<ApiResponse>({ success: false, error: "initData is required" }, 400);

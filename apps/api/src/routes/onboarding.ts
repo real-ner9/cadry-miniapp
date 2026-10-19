@@ -15,7 +15,8 @@ export const onboardingRoutes = new Hono<AuthEnv>();
 onboardingRoutes.use("*", authMiddleware);
 
 // POST /api/onboarding/request-video-note — bot DMs the user instructions
-onboardingRoutes.post("/request-video-note", rateLimit({ windowMs: 60_000, maxRequests: 5 }), async (c) => {
+// Keyed by user (auth runs first), not by IP — one bot DM per user per 10 s is plenty
+onboardingRoutes.post("/request-video-note", rateLimit({ windowMs: 60_000, maxRequests: 6, keyExtractor: (c) => c.get("userId") ?? "anon" }), async (c) => {
   const user = await db.user.findUnique({ where: { id: c.get("userId") } });
   if (!user) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
   if (!getBot()) return c.json<ApiResponse>({ success: false, error: "bot_unavailable" }, 503);
