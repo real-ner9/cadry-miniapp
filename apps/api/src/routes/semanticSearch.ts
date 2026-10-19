@@ -40,7 +40,7 @@ semanticSearchRoutes.post("/", async (c) => {
       vacancyIds.length > 0
         ? db.vacancy.findMany({
             where: { id: { in: vacancyIds } },
-            include: { user: { select: { id: true, name: true, tgUsername: true, thumbnailUrl: true, title: true } } },
+            include: { user: { select: { id: true, name: true, tgUsername: true, thumbnailUrl: true, videoNoteThumbUrl: true, title: true } } },
           })
         : [],
     ]);

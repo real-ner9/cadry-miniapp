@@ -72,7 +72,7 @@ export function VacancyDetail() {
           role="button"
           tabIndex={0}
         >
-          <Avatar src={vacancy.author.thumbnailUrl} name={authorName} size="md" className={styles.authorAvatar} />
+          <Avatar src={vacancy.author.thumbnailUrl ?? vacancy.author.videoNoteThumbUrl} name={authorName} size="md" className={styles.authorAvatar} />
           <div className={styles.authorInfo}>
             <span className={styles.authorName}>{authorName}</span>
             {vacancy.author.title && <span className={styles.authorTitle}>{vacancy.author.title}</span>}

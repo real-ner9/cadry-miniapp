@@ -172,7 +172,7 @@ export function EditProfile() {
               }}
             />
             <div className={styles.avatar}>
-              <Avatar src={avatarPreview || thumbnailUrl} name={displayName} size="lg" />
+              <Avatar src={avatarPreview || thumbnailUrl || profile?.videoNoteThumbUrl} name={displayName} size="lg" />
             </div>
             <div className={styles.avatarOverlay}>
               {avatarUpload.uploading ? (
@@ -226,12 +226,14 @@ export function EditProfile() {
             <label className={styles.label}>{t("edit.experience")}</label>
             <input className={styles.input} type="number" inputMode="numeric" min={0} max={50} value={form.experience} onChange={updateField("experience")} placeholder="5" />
           </div>
-          <Select
-            label={t("edit.availability")}
-            value={form.availability}
-            onChange={(v) => setForm((prev) => ({ ...prev, availability: v }))}
-            options={AVAILABILITY_OPTIONS.map((v) => ({ value: v, label: t(`availability.${v}`) }))}
-          />
+          <div className={styles.field}>
+            <label className={styles.label}>{t("edit.availability")}</label>
+            <Select
+              value={form.availability}
+              onChange={(v) => setForm((prev) => ({ ...prev, availability: v }))}
+              options={AVAILABILITY_OPTIONS.map((v) => ({ value: v, label: t(`availability.${v}`) }))}
+            />
+          </div>
         </div>
 
         <div className={styles.field}>

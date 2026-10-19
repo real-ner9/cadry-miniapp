@@ -10,7 +10,7 @@ type AuthEnv = { Variables: { userId: string } };
 export const vacancyRoutes = new Hono<AuthEnv>();
 
 const VACANCY_TYPES = new Set<VacancyType>(["fulltime", "parttime", "contract", "freelance"]);
-export const vacancyAuthorSelect = { id: true, name: true, tgUsername: true, thumbnailUrl: true, title: true } as const;
+export const vacancyAuthorSelect = { id: true, name: true, tgUsername: true, thumbnailUrl: true, videoNoteThumbUrl: true, title: true } as const;
 
 export function toVacancy(row: any): Vacancy {
   return {

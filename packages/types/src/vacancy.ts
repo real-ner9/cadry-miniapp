@@ -18,6 +18,7 @@ export interface VacancyAuthor {
   name: string | null;
   tgUsername: string | null;
   thumbnailUrl: string | null;
+  videoNoteThumbUrl: string | null;
   title: string;
 }
 

@@ -1,0 +1,179 @@
+import { test, expect } from "@playwright/test";
+import { t, SEED, resetDevUser, waitForApp, shot, apiLogin, api } from "./helpers";
+
+test.describe.configure({ mode: "serial" });
+
+test.beforeAll(async ({ request }) => {
+  await resetDevUser(request);
+});
+
+test("onboarding: video note gate → mini form → home", async ({ page }) => {
+  await page.goto("/");
+  await waitForApp(page);
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page.getByRole("heading", { name: t.onboarding.videoTitle })).toBeVisible();
+  await expect(page.getByRole("button", { name: t.onboarding.openBot })).toBeVisible();
+  await shot(page, "01-onboarding-video");
+
+  // Dev shortcut stands in for the bot receiving the video note
+  await page.getByRole("button", { name: t.onboarding.devVerify }).click();
+  await expect(page.getByRole("heading", { name: t.onboarding.formTitle })).toBeVisible();
+  await expect(page.locator("video")).toHaveCount(1);
+  await expect(page.getByText(t.onboarding.verified)).toBeVisible();
+
+  const name = page.getByPlaceholder(t.edit.namePlaceholder);
+  await expect(name).toHaveValue("Savva");
+  await page.getByPlaceholder(t.edit.jobTitlePlaceholder).fill("Frontend Developer");
+  await page.getByPlaceholder("San Francisco, CA").fill("Bangkok");
+  await page.getByPlaceholder("3").fill("3");
+  const skills = page.getByPlaceholder(t.edit.skillPlaceholder);
+  await skills.fill("React");
+  await skills.press("Enter");
+  await skills.fill("TypeScript");
+  await skills.press("Enter");
+  await expect(page.getByText("React", { exact: true })).toBeVisible();
+  await shot(page, "02-onboarding-form");
+
+  await page.getByRole("button", { name: t.onboarding.finish }).click();
+  await expect(page).toHaveURL(/\/\?tab=ai|\/$/);
+  await expect(page.getByRole("button", { name: t.search.tabAi })).toBeVisible();
+  await shot(page, "03-home-ai");
+});
+
+test("AI match: results with score, expand, shortlist bookmark", async ({ page }) => {
+  await page.goto("/");
+  await waitForApp(page);
+  const box = page.getByPlaceholder(t.search.aiPlaceholder);
+  await box.fill("senior react typescript");
+  await box.press("Enter");
+
+  const row = page.locator("[data-user-id]").first();
+  await expect(row).toBeVisible();
+  await expect(row.getByText(/% match/)).toBeVisible();
+  await row.click();
+  await expect(row.getByRole("button", { name: t.common.viewProfile })).toBeVisible();
+  await shot(page, "04-ai-results");
+
+  const bookmark = row.getByRole("button", { name: t.shortlist.add });
+  if (await bookmark.count()) {
+    await bookmark.click();
+    await expect(row.getByRole("button", { name: t.shortlist.remove })).toBeVisible();
+  } else {
+    await expect(row.getByRole("button", { name: t.shortlist.remove })).toBeVisible();
+  }
+});
+
+test("people tab: keyword search", async ({ page }) => {
+  await page.goto("/?tab=people");
+  await waitForApp(page);
+  await expect(page.locator("[data-user-id]").first()).toBeVisible();
+  const input = page.locator("input[type=text]").first();
+  await input.fill("Emily");
+  await expect(page.getByText(SEED.emilyName)).toBeVisible();
+  await shot(page, "05-people");
+  await page.getByText(SEED.emilyName).click();
+  await expect(page).toHaveURL(/\/user\//);
+});
+
+test("other user's profile: video intro, telegram button, resume", async ({ page }) => {
+  await page.goto(`/user/${SEED.sarahId}`);
+  await waitForApp(page);
+  await expect(page.getByRole("heading", { name: SEED.sarahName })).toBeVisible();
+  await expect(page.locator("video")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: new RegExp(t.profile.writeInTelegram) })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /Избранное|В избранное|Интервью|Новый|Оффер|Связались|Отказ/ })).toBeVisible();
+  await shot(page, "06-profile-other");
+
+  await page.getByRole("link", { name: t.profile.resume }).click();
+  await expect(page).toHaveURL(/\/resume$/);
+  await expect(page.getByText("PROFESSIONAL SUMMARY")).toBeVisible();
+  await shot(page, "07-resume");
+});
+
+test("own profile: edit bio and skills", async ({ page }) => {
+  await page.goto("/profile");
+  await waitForApp(page);
+  await expect(page.getByRole("heading", { name: "Savva" })).toBeVisible();
+  await expect(page.locator("video")).toHaveCount(1);
+  await shot(page, "08-profile-own");
+
+  await page.getByRole("button", { name: t.profile.edit }).click();
+  await expect(page).toHaveURL(/\/profile\/edit$/);
+  await page.getByPlaceholder(t.edit.bioPlaceholder).fill("Frontend engineer who ships.");
+  const skills = page.getByPlaceholder(t.edit.skillPlaceholder);
+  await skills.fill("Vite");
+  await skills.press("Enter");
+  await shot(page, "09-profile-edit");
+  await page.getByRole("button", { name: t.common.save }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByText("Frontend engineer who ships.")).toBeVisible();
+  await expect(page.getByText("Vite", { exact: true })).toBeVisible();
+});
+
+test("jobs: filter, detail, apply toggle", async ({ page }) => {
+  await page.goto("/jobs");
+  await waitForApp(page);
+  await expect(page.getByRole("heading", { name: "Senior React Developer" }).first()).toBeVisible();
+  await page.getByRole("button", { name: t.jobs.contract, exact: true }).click();
+  await expect(page.getByText(t.jobs.contract).nth(1)).toBeVisible();
+  await shot(page, "10-jobs");
+
+  await page.getByRole("button").filter({ hasText: "Python Backend Engineer" }).first().click();
+  await expect(page).toHaveURL(/\/vacancy\//);
+  const apply = page.getByRole("button", { name: t.jobs.apply, exact: true });
+  await apply.click();
+  await expect(page.getByRole("button", { name: t.jobs.applied })).toBeVisible();
+  await shot(page, "11-vacancy-applied");
+  await page.getByRole("button", { name: t.jobs.applied }).click();
+  await expect(apply).toBeVisible();
+});
+
+test("create vacancy → owner actions → applicants list", async ({ page, request }) => {
+  await page.goto("/vacancy/new");
+  await waitForApp(page);
+  await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("QA Automation Engineer");
+  await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Playwright, TypeScript, CI pipelines. Remote-first team.");
+  await page.getByRole("button", { name: t.jobs.create }).click();
+  await expect(page).toHaveURL(/\/vacancy\/[a-z0-9]+$/);
+  await expect(page.getByRole("heading", { name: "QA Automation Engineer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(t.jobs.applicants) })).toBeVisible();
+  await shot(page, "12-vacancy-own");
+
+  // Applicants of a seeded vacancy with real applications
+  await page.goto(`/?tab=people&vacancy=savva-vacancy-001`);
+  await waitForApp(page);
+  await expect(page.locator("[data-user-id]").first()).toBeVisible();
+  await expect(page.getByText(SEED.sarahName)).toBeVisible();
+  await shot(page, "13-applicants");
+
+  // cleanup the vacancy we created
+  const token = await apiLogin(request);
+  const list = await api(request, token, "get", `/vacancies?userId=${SEED.savvaId}`);
+  const mine = (list.json.data as { id: string; title: string }[]).find((v) => v.title === "QA Automation Engineer");
+  if (mine) expect((await api(request, token, "delete", `/vacancies/${mine.id}`)).status).toBe(200);
+});
+
+test("shortlist: stages and removal", async ({ page }) => {
+  await page.goto("/shortlist");
+  await waitForApp(page);
+  await expect(page.locator("header").getByText(t.shortlist.title)).toBeVisible();
+  const selects = page.locator("select");
+  await expect(selects.first()).toBeVisible();
+  const before = await selects.count();
+  await selects.first().selectOption("offer");
+  await expect(selects.first()).toHaveValue("offer");
+  await shot(page, "14-shortlist");
+  await page.getByRole("button", { name: t.shortlist.remove }).first().click();
+  await expect(selects).toHaveCount(before - 1);
+});
+
+test("settings: switch language to English and back", async ({ page }) => {
+  await page.goto("/profile/settings");
+  await waitForApp(page);
+  await expect(page.locator("header").getByText(t.settings.title)).toBeVisible();
+  await page.locator("select").first().selectOption("en");
+  await expect(page.getByText("Language")).toBeVisible();
+  await shot(page, "15-settings-en");
+  await page.locator("select").first().selectOption("ru");
+  await expect(page.getByText(t.settings.language)).toBeVisible();
+});

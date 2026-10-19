@@ -34,7 +34,7 @@ export function VacancyCard({ vacancy, author, onClick, showActions }: VacancyCa
     >
       {author && (
         <div className={styles.authorRow}>
-          <Avatar src={author.thumbnailUrl} name={authorName} size="md" className={styles.authorAvatar} />
+          <Avatar src={author.thumbnailUrl ?? author.videoNoteThumbUrl} name={authorName} size="md" className={styles.authorAvatar} />
           <div className={styles.authorInfo}>
             <span className={styles.authorName}>{authorName}</span>
             {author.title && <span className={styles.authorTitle}>{author.title}</span>}

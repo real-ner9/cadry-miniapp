@@ -158,15 +158,12 @@
 }
 
 .label {
-  font-size: $fontSize13;
-  font-weight: 600;
-  color: $textSecondary;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  font-size: $fontSize14;
+  font-weight: 500;
+  color: $textPrimary;
 }
 
 .optional {
-  text-transform: none;
   font-weight: 400;
   color: $textMuted;
 }

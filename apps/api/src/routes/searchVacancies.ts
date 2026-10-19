@@ -94,6 +94,7 @@ searchVacanciesRoutes.get("/", async (c) => {
               name: true,
               tgUsername: true,
               thumbnailUrl: true,
+              videoNoteThumbUrl: true,
               title: true,
             },
           },

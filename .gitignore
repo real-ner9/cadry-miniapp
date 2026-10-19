@@ -72,3 +72,8 @@ deploy/.env
 *.pem
 nul
 *.log
+
+# Playwright
+apps/web/e2e/test-results/
+apps/web/e2e/report/
+apps/web/e2e/screenshots/
