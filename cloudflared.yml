@@ -1,0 +1,10 @@
+# Cadry Mini App local dev tunnel: https://cadry-local.ner9.com -> Vite (:3002), which proxies /api to the API (:3003).
+# Run with: npm run tunnel (credentials live in ~/.cloudflared, created by 'cloudflared tunnel create cadry-local').
+tunnel: b795936f-d634-4ff8-a481-5dfdde60ec87
+credentials-file: C:/Users/Playboi/.cloudflared/b795936f-d634-4ff8-a481-5dfdde60ec87.json
+no-autoupdate: true
+
+ingress:
+  - hostname: cadry-local.ner9.com
+    service: http://localhost:3002
+  - service: http_status:404

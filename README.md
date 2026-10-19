@@ -27,8 +27,8 @@ npm run dev
 ## Running inside Telegram
 
 1. Create a bot in [@BotFather](https://t.me/BotFather), put `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` into `apps/api/.env`.
-2. Expose the web app over HTTPS: `cloudflared tunnel --url http://localhost:3002` and copy the `https://*.trycloudflare.com` URL into `WEBAPP_URL`.
-3. In BotFather: `/newapp` (or *Bot Settings → Menu Button*) with that URL.
+2. Expose the web app over HTTPS: `npm run tunnel` runs the named Cloudflare tunnel `cadry-local` (`cloudflared.yml`) → https://cadry-local.ner9.com → Vite :3002. DNS: proxied CNAME `cadry-local` → `b795936f-d634-4ff8-a481-5dfdde60ec87.cfargotunnel.com` in the ner9.com zone (added in the dashboard — `~/.cloudflared/cert.pem` is scoped to another zone, so don't use `cloudflared tunnel route dns`).
+3. The bot's menu button already opens that URL (`setChatMenuButton`); for a `t.me/<bot>/<app>` link also register it in BotFather with `/newapp`.
 4. Restart the API — the bot starts in long-polling mode. Open the mini app from the bot chat.
 
 The onboarding flow asks new users to send a video note to the bot; the bot stores it in MinIO and sends an inline button back into the app.
