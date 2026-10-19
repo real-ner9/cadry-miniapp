@@ -15,7 +15,7 @@ import { ResumeUpload } from "@/components/ResumeUpload/ResumeUpload";
 import { useAuthStore } from "@/stores/authStore";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { openTelegramLink } from "@/telegram/init";
+import { goToBotChat } from "@/telegram/init";
 import { AVAILABILITY_OPTIONS } from "@/data/availability";
 import styles from "./Onboarding.module.scss";
 
@@ -55,7 +55,7 @@ function VideoNoteStep() {
         method: "POST",
       });
       setWaiting(true);
-      if (res.data?.botUrl) openTelegramLink(res.data.botUrl);
+      if (res.data?.botUrl) goToBotChat(res.data.botUrl);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
       setError(msg === "bot_unavailable" ? t("onboarding.botUnavailable") : msg || t("common.error"));

@@ -18,7 +18,7 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { openTelegramLink } from "@/telegram/init";
+import { goToBotChat, openTelegramLink } from "@/telegram/init";
 import { useAuthStore } from "@/stores/authStore";
 import styles from "./Profile.module.scss";
 
@@ -191,7 +191,7 @@ function RerecordButton() {
       const res = await apiFetch<ApiResponse<{ botUrl: string | null }>>("/onboarding/request-video-note", {
         method: "POST",
       });
-      if (res.data?.botUrl) openTelegramLink(res.data.botUrl);
+      if (res.data?.botUrl) goToBotChat(res.data.botUrl);
     } catch {
       /* bot may be disabled in dev */
     } finally {

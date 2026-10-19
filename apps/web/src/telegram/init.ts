@@ -184,3 +184,29 @@ export function openTelegramLink(url: string): void {
 
   window.location.href = `https://telegram.me${pathFull}`;
 }
+
+/**
+ * Hand the user over to the bot chat to record a video note. Opening a
+ * t.me link to the *same* chat the mini app was launched from doesn't
+ * reliably bring that chat forward on mobile (the mini app stays on top),
+ * so after a best-effort link open we close the mini app: the bot chat —
+ * with the instructions already delivered — is what sits underneath.
+ */
+export function goToBotChat(botUrl: string): void {
+  if (!isInTelegram()) {
+    window.open(botUrl, "_blank", "noopener");
+    return;
+  }
+  openTelegramLink(botUrl);
+  setTimeout(() => {
+    try {
+      miniApp.close();
+    } catch {
+      try {
+        postEvent("web_app_close");
+      } catch {
+        /* nothing more we can do */
+      }
+    }
+  }, 300);
+}
