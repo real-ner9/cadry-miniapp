@@ -6,6 +6,7 @@ import {
   miniApp,
   mockTelegramEnv,
   openTelegramLink as sdkOpenTelegramLink,
+  postEvent,
   retrieveRawInitData,
   viewport,
 } from "@tma.js/sdk-react";
@@ -13,7 +14,6 @@ import type { Language } from "@cadry/types";
 
 const BG = "#0D0D0D";
 
-let inTelegram = false;
 let mocked = false;
 
 // Matches the seeded main dev account (telegramId 1 → Savva). The API
@@ -86,7 +86,6 @@ export function initTelegram(): void {
 
   try {
     init();
-    inTelegram = true;
   } catch (err) {
     console.warn("[telegram] init failed:", err);
     return;
@@ -122,7 +121,11 @@ export function initTelegram(): void {
 
 /** True when running inside a real Telegram client (not the dev mock). */
 export function isInTelegram(): boolean {
-  return inTelegram && !mocked;
+  try {
+    return isTMA() && !mocked;
+  } catch {
+    return false;
+  }
 }
 
 export function getInitDataRaw(): string | null {
@@ -147,15 +150,37 @@ export function getTelegramLanguage(): Language {
   return code?.toLowerCase().startsWith("ru") ? "ru" : "en";
 }
 
-/** Open a t.me link natively inside Telegram, or in a new tab elsewhere. */
+/**
+ * Open a t.me link natively inside Telegram (closes the mini app and shows
+ * the chat), or in a new tab elsewhere. Tries the SDK wrapper first, then
+ * the raw bridge event, then Telegram's own URL-scheme fallback — the SDK
+ * wrapper returns an Either instead of throwing, so a silent Left used to
+ * leave the user on the same screen.
+ */
 export function openTelegramLink(url: string): void {
-  if (isInTelegram()) {
-    try {
-      sdkOpenTelegramLink(url);
-      return;
-    } catch {
-      /* fall back to a plain link */
-    }
+  if (!isInTelegram()) {
+    window.open(url, "_blank", "noopener");
+    return;
   }
-  window.open(url, "_blank", "noopener");
+
+  const parsed = new URL(url);
+  const pathFull = parsed.pathname + parsed.search;
+
+  try {
+    const result = sdkOpenTelegramLink(url) as unknown;
+    const failed = typeof result === "object" && result !== null && (result as { _tag?: string })._tag === "Left";
+    if (!failed) return;
+    console.warn("[telegram] openTelegramLink returned Left:", result);
+  } catch (err) {
+    console.warn("[telegram] openTelegramLink threw:", err);
+  }
+
+  try {
+    postEvent("web_app_open_tg_link", { path_full: pathFull });
+    return;
+  } catch (err) {
+    console.warn("[telegram] web_app_open_tg_link failed:", err);
+  }
+
+  window.location.href = `https://telegram.me${pathFull}`;
 }
