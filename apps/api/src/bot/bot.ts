@@ -26,7 +26,7 @@ async function downloadTelegramFile(b: Bot, fileId: string): Promise<Buffer> {
   return Buffer.from(await res.arrayBuffer());
 }
 
-function createBot(token: string): Bot {
+export function createBot(token: string): Bot {
   const b = new Bot(token);
 
   b.command("start", async (ctx) => {
