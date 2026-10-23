@@ -136,5 +136,7 @@ export async function stopBot(): Promise<void> {
 export async function sendVideoNoteRequest(user: { telegramId: bigint; language: string }): Promise<void> {
   if (!bot) throw new Error("bot_unavailable");
   const lang = user.language === "ru" ? "ru" : "en";
-  await bot.api.sendMessage(Number(user.telegramId), botMessages[lang].requestVideoNote);
+  await bot.api.sendMessage(Number(user.telegramId), botMessages[lang].requestVideoNote, {
+    reply_markup: openAppKeyboard(lang, "openApp"),
+  });
 }

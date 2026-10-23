@@ -71,7 +71,7 @@
   color: white;
   font-weight: 600;
   font-size: $fontSize16;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
 }
 
 .info {
@@ -103,7 +103,7 @@
   color: $textPrimary;
   font-weight: 600;
   font-size: $fontSize14;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
 
   .expandable & {
     font-size: $fontSize16;
@@ -123,7 +123,7 @@
 .title {
   color: $textSecondary;
   font-size: $fontSize14;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
 }
 
 .scoreBadge {
@@ -156,7 +156,7 @@
   border-radius: $radiusSm;
   color: $textSecondary;
   font-size: $fontSize12;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
   white-space: nowrap;
 }
 
@@ -191,7 +191,7 @@
   color: $textSecondary;
   font-size: $fontSize14;
   line-height: 1.5;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
 
   strong {
     color: $accentTeal;
@@ -203,7 +203,7 @@
   color: $textSecondary;
   font-size: $fontSize14;
   line-height: 1.5;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
 
   strong {
     color: $textPrimary;
@@ -218,7 +218,7 @@
   flex-wrap: wrap;
   color: $textSecondary;
   font-size: $fontSize13;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
 
   strong {
     color: $textPrimary;
@@ -248,7 +248,7 @@
   background-color: $glassBg;
   border: $borderWidth solid $glassBorder;
   border-radius: $radiusSm;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
 
   strong {
     color: $textPrimary;
@@ -267,7 +267,7 @@
   border-radius: $radiusMd;
   font-size: $fontSize14;
   font-weight: 600;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: $fontFamily;
   cursor: pointer;
   transition: all $transitionFast;
 
