@@ -105,7 +105,7 @@ export function searchUsers<T extends ScorableUser>(
     .sort((a, b) => b.score - a.score);
 }
 
-function applyFilters(user: ScorableUser, filters?: SearchFilters): boolean {
+export function applyFilters(user: ScorableUser, filters?: SearchFilters): boolean {
   if (!filters) return true;
 
   if (filters.skills && filters.skills.length > 0) {

@@ -7,7 +7,6 @@ import { authMiddleware } from "../middleware/auth.js";
 import { rateLimit } from "../lib/rateLimit.js";
 import { extractPdfText } from "../lib/pdfText.js";
 import { toUser } from "../lib/mappers.js";
-import { getEmbeddingStore } from "../lib/embeddings/index.js";
 
 type AuthEnv = { Variables: { userId: string } };
 
@@ -82,11 +81,6 @@ uploadRoutes.post("/resume", async (c) => {
       where: { id: userId },
       data: { resumeUrl, resumeText: resumeText || null },
     });
-
-    const store = getEmbeddingStore();
-    if (store && updated.onboarded) {
-      store.upsert("user", updated.id, updated).catch((e) => console.error("User embedding upsert error:", e));
-    }
 
     return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
   } catch (err) {

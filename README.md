@@ -53,5 +53,4 @@ npm run dev               # web + api
 npm run check-types
 npm run build
 cd apps/api && npm run db:seed              # reseed fixtures (36 users, vacancies, shortlist)
-cd apps/api && npm run db:seed-embeddings   # requires OPENAI_API_KEY
 ```

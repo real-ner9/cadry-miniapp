@@ -2,7 +2,6 @@ import { Hono } from "hono";
 import type { ApiResponse, CreateVacancyPayload, Vacancy, VacancyDetail, VacancyType } from "@cadry/types";
 import { db } from "../lib/db.js";
 import { authMiddleware } from "../middleware/auth.js";
-import { getEmbeddingStore } from "../lib/embeddings/index.js";
 import { optionalUserId } from "../lib/auth.js";
 
 type AuthEnv = { Variables: { userId: string } };
@@ -83,11 +82,6 @@ vacancyRoutes.post("/", authMiddleware, async (c) => {
     },
   });
 
-  const store = getEmbeddingStore();
-  if (store) {
-    store.upsert("vacancy", row.id, row).catch((err) => console.error("Vacancy embedding upsert error:", err));
-  }
-
   return c.json<ApiResponse<Vacancy>>({ success: true, data: toVacancy(row) }, 201);
 });
 
@@ -99,6 +93,5 @@ vacancyRoutes.delete("/:id", authMiddleware, async (c) => {
   if (row.userId !== c.get("userId")) return c.json<ApiResponse>({ success: false, error: "Forbidden" }, 403);
 
   await db.vacancy.delete({ where: { id } });
-  getEmbeddingStore()?.delete("vacancy", id).catch(() => {});
   return c.json<ApiResponse<null>>({ success: true, data: null });
 });

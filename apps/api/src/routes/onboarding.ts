@@ -5,7 +5,6 @@ import { env } from "../lib/env.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { toUser } from "../lib/mappers.js";
 import { pickProfileFields } from "../lib/profileFields.js";
-import { getEmbeddingStore } from "../lib/embeddings/index.js";
 import { getBot, sendVideoNoteRequest } from "../bot/bot.js";
 import { rateLimit } from "../lib/rateLimit.js";
 
@@ -55,11 +54,6 @@ onboardingRoutes.post("/complete", async (c) => {
     where: { id: userId },
     data: { ...fields, name, title, onboarded: true },
   });
-
-  const store = getEmbeddingStore();
-  if (store) {
-    store.upsert("user", updated.id, updated).catch((err) => console.error("User embedding upsert error:", err));
-  }
 
   return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
 });

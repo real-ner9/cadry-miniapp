@@ -1,17 +1,17 @@
 import { Hono } from "hono";
 import type { ApiResponse, SearchQuery, SearchResponse, SearchResult } from "@cadry/types";
 import { db } from "../lib/db.js";
-import { searchUsers } from "../lib/searchEngine.js";
+import { applyFilters, searchUsers } from "../lib/searchEngine.js";
 import { toUser } from "../lib/mappers.js";
 import { optionalUserId } from "../lib/auth.js";
 import { shortlistStagesFor } from "../lib/shortlist.js";
-import { getEmbeddingStore } from "../lib/embeddings/index.js";
+import { AI_POOL_SIZE, isAiMatchEnabled, rankCandidates } from "../lib/aiMatch.js";
 
 export const searchRoutes = new Hono();
 
 const MIN_SCORE = 25;
 
-// POST /api/search — AI candidate match (keyword scoring + semantic fallback)
+// POST /api/search — AI candidate match (Claude ranking, keyword scoring as fallback)
 searchRoutes.post("/", async (c) => {
   try {
     const body = (await c.req.json()) as SearchQuery;
@@ -38,27 +38,28 @@ searchRoutes.post("/", async (c) => {
     const rows = await db.user.findMany({ where: { onboarded: true } });
     const users = rows.map((r) => toUser(r));
 
-    let scoredUsers = searchUsers(users, effectiveQuery, filters).filter((su) => su.score >= MIN_SCORE);
+    const keywordScored = searchUsers(users, effectiveQuery, filters);
+    let scoredUsers = keywordScored.filter((su) => su.score >= MIN_SCORE);
 
-    // Semantic fallback: if keyword search yields few results, try embeddings
-    const store = getEmbeddingStore();
-    if (store && effectiveQuery && scoredUsers.length < 3) {
+    if (isAiMatchEnabled() && effectiveQuery.trim()) {
       try {
-        const semanticResults = await store.search(effectiveQuery, {
-          sourceTypes: ["user"],
-          limit: 20,
-          minSimilarity: 0.3,
-        });
-        if (semanticResults.length > 0) {
-          const existingIds = new Set(scoredUsers.map((su) => su.user.id));
-          const simMap = new Map(semanticResults.map((r) => [r.sourceId, r.similarity]));
-          const additional = users
-            .filter((u) => simMap.has(u.id) && !existingIds.has(u.id))
-            .map((u) => ({ user: u, score: (simMap.get(u.id) ?? 0) * 100, matchReason: "Semantic match" }));
-          scoredUsers = [...scoredUsers, ...additional];
+        // Keyword score decides who reaches Claude when there are more
+        // candidates than fit in one request; zero-score users still qualify.
+        const keywordScore = new Map(keywordScored.map((su) => [su.user.id, su.score]));
+        const pool = users
+          .filter((u) => u.id !== viewerId && applyFilters(u, filters))
+          .sort((a, b) => (keywordScore.get(b.id) ?? 0) - (keywordScore.get(a.id) ?? 0))
+          .slice(0, AI_POOL_SIZE);
+        const viewer = viewerId ? await db.user.findUnique({ where: { id: viewerId }, select: { language: true } }) : null;
+        const matches = await rankCandidates(effectiveQuery, pool, viewer?.language === "ru" ? "ru" : "en");
+        if (matches) {
+          const byId = new Map(pool.map((u) => [u.id, u]));
+          scoredUsers = matches
+            .filter((m) => m.score >= MIN_SCORE)
+            .map((m) => ({ user: byId.get(m.id)!, score: m.score, matchReason: m.reason }));
         }
       } catch (err) {
-        console.error("Semantic search fallback error:", err);
+        console.error("AI match error, using keyword ranking:", err);
       }
     }
 

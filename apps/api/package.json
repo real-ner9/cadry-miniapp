@@ -9,13 +9,13 @@
     "start": "node dist/index.js",
     "check-types": "tsc --noEmit",
     "db:seed": "tsx prisma/seed.ts",
-    "db:seed-embeddings": "tsx prisma/seedEmbeddings.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.1.0",
     "@aws-sdk/client-s3": "^3.1016.0",
     "@cadry/types": "*",
     "@hono/node-server": "^1.14.1",
@@ -25,9 +25,9 @@
     "grammy": "^1.46.0",
     "hono": "^4.7.10",
     "jsonwebtoken": "^9.0.3",
-    "openai": "^6.33.0",
     "pdf-parse": "^2.4.5",
-    "pg": "^8.20.0"
+    "pg": "^8.20.0",
+    "zod": "^4.6.7"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

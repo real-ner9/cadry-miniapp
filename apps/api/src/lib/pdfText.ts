@@ -1,7 +1,7 @@
 import { PDFParse } from "pdf-parse";
 
 /**
- * Extracts plain text from a PDF resume for display, search and embeddings.
+ * Extracts plain text from a PDF resume for display and search.
  * Returns "" for scanned PDFs without a text layer.
  */
 export async function extractPdfText(buffer: Buffer, maxChars = 20_000): Promise<string> {

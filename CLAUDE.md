@@ -9,7 +9,7 @@ Guidance for Claude Code when working in this repository.
 ## Workspace
 
 - `apps/web` — Vite + React 19 mini app (port **3002**). `@tma.js/sdk-react` for Telegram, `react-i18next` (EN/RU), Zustand, TanStack Query, SCSS Modules, Motion v12.
-- `apps/api` — Hono + Node (port **3003**). Prisma 7 + `@prisma/adapter-pg`, grammY bot running **inside the API process**, MinIO via `@aws-sdk/client-s3`, `pdf-parse` for resume text, optional OpenAI embeddings.
+- `apps/api` — Hono + Node (port **3003**). Prisma 7 + `@prisma/adapter-pg`, grammY bot running **inside the API process**, MinIO via `@aws-sdk/client-s3`, `pdf-parse` for resume text, `@anthropic-ai/sdk` for AI candidate ranking (optional).
 - `packages/types` — shared types, raw `.ts` (`@cadry/types`).
 - `packages/tsconfig` — shared tsconfigs.
 
@@ -17,7 +17,7 @@ Guidance for Claude Code when working in this repository.
 
 - **Auth**: `POST /api/auth/telegram { initData }` → `lib/telegramInitData.ts` verifies the HMAC → upsert `User` by `telegramId` → JWT. Web: `telegram/init.ts` boots the SDK (mocks the env in dev), `stores/authStore.ts` keeps the token in memory only.
 - **Onboarding** (`RequireOnboarded` gate): `POST /api/onboarding/request-video-note` → bot DMs instructions → user sends a video note → `bot/bot.ts` `message:video_note` downloads it to MinIO and sets `verifiedAt` → web polls `/api/auth/me` → `POST /api/onboarding/complete` with the mini form. `POST /api/onboarding/dev-verify` fakes the note when `ALLOW_UNSIGNED_INIT_DATA=true`.
-- **Search**: `POST /api/search` (keyword scoring in `lib/searchEngine.ts` + semantic fallback), `GET /api/search/people`, `GET /api/search/vacancies`.
+- **Search**: `POST /api/search` (Claude ranks up to 40 candidates in `lib/aiMatch.ts` when `ANTHROPIC_API_KEY` is set; keyword scoring in `lib/searchEngine.ts` picks the pool and is the fallback), `GET /api/search/people`, `GET /api/search/vacancies`.
 - **Shortlist**: `routes/shortlist.ts`, stages `new | contacted | interview | offer | rejected`. Lists attach `shortlist: { stage } | null` for the viewer via `lib/shortlist.ts`.
 - **Messaging**: no in-app chat — `openTelegramLink("https://t.me/<tgUsername>")`.
 

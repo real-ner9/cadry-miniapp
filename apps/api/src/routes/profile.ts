@@ -4,7 +4,6 @@ import { db } from "../lib/db.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { toUser } from "../lib/mappers.js";
 import { pickProfileFields } from "../lib/profileFields.js";
-import { getEmbeddingStore } from "../lib/embeddings/index.js";
 
 type AuthEnv = { Variables: { userId: string } };
 
@@ -30,11 +29,6 @@ profileRoutes.put("/", async (c) => {
     where: { id: userId },
     data: { ...fields, ...(language ? { language, languageManual: true } : {}) },
   });
-
-  const store = getEmbeddingStore();
-  if (store && updated.onboarded) {
-    store.upsert("user", updated.id, updated).catch((err) => console.error("User embedding upsert error:", err));
-  }
 
   return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
 });

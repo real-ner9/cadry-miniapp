@@ -5,7 +5,6 @@ import type {
   VacancySearchResult,
 } from "@cadry/types";
 import { db } from "../lib/db.js";
-import { getEmbeddingStore } from "../lib/embeddings/index.js";
 
 export const searchVacanciesRoutes = new Hono();
 
@@ -18,7 +17,7 @@ searchVacanciesRoutes.get("/", async (c) => {
     const limit = Math.min(Number(c.req.query("limit")) || 20, 60);
     const offset = Math.max(Number(c.req.query("offset")) || 0, 0);
 
-    let where: any = {};
+    const where: any = {};
 
     // Keyword search on title and description
     if (query && query.trim()) {
@@ -50,37 +49,6 @@ searchVacanciesRoutes.get("/", async (c) => {
         contains: locationFilter.trim(),
         mode: "insensitive" as const,
       };
-    }
-
-    // Semantic fallback: augment with semantic IDs
-    const store = getEmbeddingStore();
-    if (store && query && query.trim()) {
-      try {
-        const semanticResults = await store.search(query.trim(), {
-          sourceTypes: ["vacancy"],
-          limit: 30,
-          minSimilarity: 0.3,
-        });
-        const semanticIds = semanticResults.map((r) => r.sourceId);
-        if (semanticIds.length > 0) {
-          const textConditions = where.OR ?? [];
-          where = {
-            OR: [
-              ...textConditions,
-              { id: { in: semanticIds } },
-            ].filter((w: any) => Object.keys(w).length > 0),
-          };
-          if (typeFilter) where.type = typeFilter;
-          if (locationFilter && locationFilter.trim()) {
-            where.location = {
-              contains: locationFilter.trim(),
-              mode: "insensitive" as const,
-            };
-          }
-        }
-      } catch (err) {
-        console.error("Vacancy semantic fallback error:", err);
-      }
     }
 
     // Parallel execution: fetch vacancies and count total
