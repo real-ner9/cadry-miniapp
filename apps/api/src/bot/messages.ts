@@ -10,6 +10,16 @@ interface BotStrings {
   needApp: string;
   processingFailed: string;
   fallback: string;
+  invoiceTitle: Record<"pro" | "max", string>;
+  invoiceDescription: Record<"pro" | "max", string>;
+  planActivated: (plan: string, until: string) => string;
+  planRenewed: (plan: string, until: string) => string;
+  paySupport: (contact: string) => string;
+  newApplicant: (name: string, vacancy: string) => string;
+  newApplicantScored: (name: string, vacancy: string, score: number, reason: string) => string;
+  savedSearchMatches: (query: string, lines: string[]) => string;
+  openApplicants: string;
+  openSearch: string;
 }
 
 export const botMessages: Record<Language, BotStrings> = {
@@ -26,6 +36,21 @@ export const botMessages: Record<Language, BotStrings> = {
     needApp: "Open Cadry first so I know who you are, then send your video note.",
     processingFailed: "Couldn't save the video note, please try sending it again.",
     fallback: "Send a video note to update your intro, or open Cadry.",
+    invoiceTitle: { pro: "Cadry Pro — 30 days", max: "Cadry Max — 30 days" },
+    invoiceDescription: {
+      pro: "Sharper AI matching, applicant scoring, saved searches with alerts, who viewed your profile. Renews monthly, cancel any time in Telegram settings.",
+      max: "Everything in Pro plus deep candidate analysis, side-by-side comparison, AI vacancy writer and the strongest model. Renews monthly, cancel any time in Telegram settings.",
+    },
+    planActivated: (plan, until) => `Cadry ${plan} is on ✨ Active until ${until}.`,
+    planRenewed: (plan, until) => `Cadry ${plan} renewed, active until ${until}. Thanks for staying!`,
+    paySupport: (contact) =>
+      `Payment questions: write to ${contact} with your payment date. Refunds are possible within 7 days if you didn't use the paid features. Subscriptions can be cancelled any time in Telegram → Settings → My Stars.`,
+    newApplicant: (name, vacancy) => `New applicant for «${vacancy}»: ${name}.`,
+    newApplicantScored: (name, vacancy, score, reason) =>
+      `New applicant for «${vacancy}»: ${name} — ${score}% match.\n\n${reason}`,
+    savedSearchMatches: (query, lines) => `New candidates for your search «${query}»:\n\n${lines.join("\n")}`,
+    openApplicants: "Open applicants",
+    openSearch: "Open search",
   },
   ru: {
     welcome:
@@ -40,5 +65,20 @@ export const botMessages: Record<Language, BotStrings> = {
     needApp: "Сначала открой Cadry, чтобы я понял, кто ты, а потом отправь кружок.",
     processingFailed: "Не удалось сохранить кружок, попробуй отправить ещё раз.",
     fallback: "Отправь кружок, чтобы обновить визитку, или открой Cadry.",
+    invoiceTitle: { pro: "Cadry Pro — 30 дней", max: "Cadry Max — 30 дней" },
+    invoiceDescription: {
+      pro: "Точнее AI-подбор, авторазбор откликов, сохранённые поиски с уведомлениями, кто смотрел профиль. Продлевается раз в месяц, отменить можно в настройках Telegram.",
+      max: "Всё из Pro, плюс глубокий разбор кандидата, сравнение, AI-вакансия и самая сильная модель. Продлевается раз в месяц, отменить можно в настройках Telegram.",
+    },
+    planActivated: (plan, until) => `Cadry ${plan} подключён ✨ Действует до ${until}.`,
+    planRenewed: (plan, until) => `Cadry ${plan} продлён до ${until}. Спасибо, что остаёшься!`,
+    paySupport: (contact) =>
+      `Вопросы по оплате: напиши ${contact} и укажи дату платежа. Вернём звёзды в течение 7 дней, если платными функциями не пользовались. Подписку можно отменить в любой момент: Telegram → Настройки → Мои звёзды.`,
+    newApplicant: (name, vacancy) => `Новый отклик на «${vacancy}»: ${name}.`,
+    newApplicantScored: (name, vacancy, score, reason) =>
+      `Новый отклик на «${vacancy}»: ${name} — совпадение ${score}%.\n\n${reason}`,
+    savedSearchMatches: (query, lines) => `Новые кандидаты по поиску «${query}»:\n\n${lines.join("\n")}`,
+    openApplicants: "Открыть отклики",
+    openSearch: "Открыть поиск",
   },
 };

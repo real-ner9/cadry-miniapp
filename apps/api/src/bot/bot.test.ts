@@ -5,6 +5,8 @@ import type { Bot } from "grammy";
 import { createBot } from "./bot.js";
 import { botMessages } from "./messages.js";
 import { db, shutdown } from "../lib/db.js";
+import { encodeInvoicePayload } from "../lib/billing.js";
+import { PLAN_LIMITS } from "@cadry/types";
 
 /**
  * Drives the bot with synthetic Telegram updates. Bot API calls are
@@ -80,6 +82,7 @@ afterEach(() => {
 
 afterAll(async () => {
   globalThis.fetch = realFetch;
+  await db.payment.deleteMany({ where: { telegramChargeId: { startsWith: "test-charge-" } } });
   await db.user.deleteMany({ where: { telegramId: BigInt(TG_ID) } });
   await shutdown();
 });
@@ -135,5 +138,78 @@ describe("bot", () => {
   it("falls back to a hint with the open-app button for other messages", async () => {
     await bot.handleUpdate(update({ text: "hello" }));
     expect(sent()[0].text).toBe(botMessages.ru.fallback);
+  });
+
+  describe("Stars payments", () => {
+    const payer = () => db.user.findUniqueOrThrow({ where: { telegramId: BigInt(TG_ID) } });
+    const from = { id: TG_ID, is_bot: false, first_name: "Note", language_code: "en" };
+
+    function preCheckout(payload: string, amount: number, currency = "XTR") {
+      return {
+        update_id: Math.floor(Math.random() * 1e9),
+        pre_checkout_query: { id: "pcq1", from, currency, total_amount: amount, invoice_payload: payload },
+      } as never;
+    }
+
+    function paid(payload: string, chargeId: string, extra: Record<string, unknown> = {}) {
+      return update({
+        successful_payment: {
+          currency: "XTR",
+          total_amount: PLAN_LIMITS.pro.priceStars,
+          invoice_payload: payload,
+          telegram_payment_charge_id: chargeId,
+          provider_payment_charge_id: "",
+          ...extra,
+        },
+      });
+    }
+
+    const answer = () => calls.find((c) => c.method === "answerPreCheckoutQuery")?.payload;
+
+    it("approves a checkout only for the payer, the right plan price and Stars", async () => {
+      const user = await payer();
+      const payload = encodeInvoicePayload(user.id, "pro");
+
+      await bot.handleUpdate(preCheckout(payload, PLAN_LIMITS.pro.priceStars));
+      expect(answer()).toMatchObject({ ok: true });
+
+      calls.length = 0;
+      await bot.handleUpdate(preCheckout(payload, 1));
+      expect(answer()).toMatchObject({ ok: false });
+
+      calls.length = 0;
+      await bot.handleUpdate(preCheckout(encodeInvoicePayload("someone-else", "pro"), PLAN_LIMITS.pro.priceStars));
+      expect(answer()).toMatchObject({ ok: false });
+    });
+
+    it("activates the plan once per charge and extends it on renewal", async () => {
+      const user = await payer();
+      await db.user.update({ where: { id: user.id }, data: { plan: "free", planUntil: null } });
+      const payload = encodeInvoicePayload(user.id, "pro");
+
+      await bot.handleUpdate(paid(payload, "test-charge-1"));
+      const first = await payer();
+      expect(first.plan).toBe("pro");
+      const days = (first.planUntil!.getTime() - Date.now()) / 86_400_000;
+      expect(days).toBeGreaterThan(29.9);
+      expect(sent()[0].text).toContain("Pro");
+
+      // Telegram may redeliver the same update: no double extension
+      await bot.handleUpdate(paid(payload, "test-charge-1"));
+      expect((await payer()).planUntil!.getTime()).toBe(first.planUntil!.getTime());
+
+      // A renewal carries Telegram's own expiry date, which wins
+      const expires = Math.floor(Date.now() / 1000) + 60 * 86_400;
+      await bot.handleUpdate(
+        paid(payload, "test-charge-2", { subscription_expiration_date: expires, is_recurring: true }),
+      );
+      expect((await payer()).planUntil!.getTime()).toBe(expires * 1000);
+      expect(await db.payment.count({ where: { userId: user.id } })).toBe(2);
+    });
+
+    it("answers /paysupport", async () => {
+      await bot.handleUpdate(update({ text: "/paysupport", entities: [{ type: "bot_command", offset: 0, length: 11 }] }));
+      expect(String(sent()[0].text)).toContain("@");
+    });
   });
 });

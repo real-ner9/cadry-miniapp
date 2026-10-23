@@ -52,6 +52,8 @@ export const env = {
   /** Public HTTPS URL of the mini app, used for web_app inline buttons */
   webAppUrl: process.env.WEBAPP_URL || null,
   botMode: botMode as "polling" | "webhook",
+  /** Who answers /paysupport (Telegram requires it for bots that sell digital goods) */
+  supportContact: process.env.SUPPORT_CONTACT || "@ner9",
   webhookUrl: process.env.TELEGRAM_WEBHOOK_URL || null,
   webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET || null,
   /** Dev only: accept initData without HMAC check (browser + mocked Telegram env) */

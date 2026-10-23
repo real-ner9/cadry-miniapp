@@ -3,6 +3,8 @@ import type { ApiResponse, CreateVacancyPayload, Vacancy, VacancyDetail, Vacancy
 import { db } from "../lib/db.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { optionalUserId } from "../lib/auth.js";
+import { PLAN_LIMITS } from "@cadry/types";
+import { getUserPlan, planLimitResponse } from "../lib/plans.js";
 
 type AuthEnv = { Variables: { userId: string } };
 
@@ -70,6 +72,11 @@ vacancyRoutes.post("/", authMiddleware, async (c) => {
   const description = body?.description?.trim();
   if (!title || !description) {
     return c.json<ApiResponse>({ success: false, error: "title and description are required" }, 400);
+  }
+
+  const plan = await getUserPlan(userId);
+  if ((await db.vacancy.count({ where: { userId } })) >= PLAN_LIMITS[plan].vacancies) {
+    return planLimitResponse(c, "Vacancy limit reached for your plan");
   }
 
   const row = await db.vacancy.create({

@@ -80,7 +80,7 @@ onboardingRoutes.post("/dev-verify", async (c) => {
   return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
 });
 
-// POST /api/onboarding/dev-reset — back to a brand-new account (keeps vacancies/shortlist)
+// POST /api/onboarding/dev-reset — back to a brand-new free account (keeps vacancies/shortlist)
 onboardingRoutes.post("/dev-reset", async (c) => {
   if (!env.allowUnsignedInitData) return c.json<ApiResponse>({ success: false, error: "Not found" }, 404);
   const updated = await db.user.update({
@@ -93,7 +93,11 @@ onboardingRoutes.post("/dev-reset", async (c) => {
       videoNoteDuration: null,
       resumeUrl: null,
       resumeText: null,
+      plan: "free",
+      planUntil: null,
     },
   });
+  await db.aiUsage.deleteMany({ where: { userId: updated.id } });
+  await db.savedSearch.deleteMany({ where: { userId: updated.id } });
   return c.json<ApiResponse<User>>({ success: true, data: toUser(updated, { includePrivate: true }) });
 });

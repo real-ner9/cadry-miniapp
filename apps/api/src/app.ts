@@ -15,6 +15,10 @@ import { searchVacanciesRoutes } from "./routes/searchVacancies.js";
 import { vacancyRoutes } from "./routes/vacancies.js";
 import { applicationRoutes } from "./routes/applications.js";
 import { shortlistRoutes } from "./routes/shortlist.js";
+import { billingRoutes } from "./routes/billing.js";
+import { aiRoutes } from "./routes/ai.js";
+import { savedSearchRoutes } from "./routes/savedSearches.js";
+import { profileViewRoutes } from "./routes/profileViews.js";
 
 export const app = new Hono();
 
@@ -55,6 +59,10 @@ app.route("/api/search", searchRoutes);
 app.route("/api/vacancies/:id", applicationRoutes);
 app.route("/api/vacancies", vacancyRoutes);
 app.route("/api/shortlist", shortlistRoutes);
+app.route("/api/billing", billingRoutes);
+app.route("/api/ai", aiRoutes);
+app.route("/api/saved-searches", savedSearchRoutes);
+app.route("/api/me/views", profileViewRoutes);
 
 app.notFound((c) => c.json<ApiResponse>({ success: false, error: "Not found" }, 404));
 

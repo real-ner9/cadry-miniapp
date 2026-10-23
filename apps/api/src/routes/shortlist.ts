@@ -4,6 +4,8 @@ import { db } from "../lib/db.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { toUserSummary, userSummarySelect } from "../lib/mappers.js";
 import { isShortlistStage } from "../lib/shortlist.js";
+import { PLAN_LIMITS } from "@cadry/types";
+import { getUserPlan, planLimitResponse } from "../lib/plans.js";
 
 type AuthEnv = { Variables: { userId: string } };
 
@@ -49,6 +51,15 @@ shortlistRoutes.put("/:userId", async (c) => {
 
   const candidate = await db.user.findUnique({ where: { id: candidateId }, select: { id: true } });
   if (!candidate) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
+
+  // Only adding counts against the cap; moving an existing entry between stages never does
+  const cap = PLAN_LIMITS[await getUserPlan(ownerId)].shortlist;
+  if (cap !== null) {
+    const exists = await db.shortlist.findUnique({ where: { ownerId_candidateId: { ownerId, candidateId } }, select: { id: true } });
+    if (!exists && (await db.shortlist.count({ where: { ownerId } })) >= cap) {
+      return planLimitResponse(c, "Shortlist limit reached for your plan");
+    }
+  }
 
   const row = await db.shortlist.upsert({
     where: { ownerId_candidateId: { ownerId, candidateId } },

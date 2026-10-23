@@ -24,7 +24,12 @@ function initData(user: object) {
 async function call(method: string, path: string, body?: unknown, token?: string): Promise<{ status: number; json: Json }> {
   const res = await fetch(`${API}/api${path}`, {
     method,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: {
+      "Content-Type": "application/json",
+      // Dev API skips Claude for test traffic: keyword ranking, no cost, deterministic
+      "X-Cadry-No-AI": "1",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: res.status, json: (await res.json().catch(() => ({ success: false }))) as Json };
@@ -247,7 +252,7 @@ describe("uploads", () => {
   async function upload(path: string, file: Blob, name: string, token: string) {
     const form = new FormData();
     form.append("file", file, name);
-    const res = await fetch(`${API}/api${path}`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+    const res = await fetch(`${API}/api${path}`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "X-Cadry-No-AI": "1" }, body: form });
     return { status: res.status, json: (await res.json()) as Json };
   }
 
@@ -263,5 +268,76 @@ describe("uploads", () => {
     expect(pdfAsPng.status).toBe(400);
     const txt = await upload("/upload", new Blob(["hello"], { type: "text/plain" }), "a.txt", ann.token);
     expect(txt.status).toBe(400);
+  });
+});
+
+describe("plans, limits and AI gates", () => {
+  const setPlan = (plan: string, token = ann.token) => call("POST", "/billing/dev-activate", { plan }, token);
+
+  afterAll(async () => {
+    await setPlan("free");
+  });
+
+  it("reports the free plan with its limits", async () => {
+    const r = await call("GET", "/billing", undefined, ann.token);
+    expect(r.status).toBe(200);
+    expect(r.json.data).toMatchObject({ plan: "free", planUntil: null, limits: { vacancies: 1, shortlist: 20 } });
+    expect(r.json.data.usage.search).toBe(0);
+  });
+
+  it("caps vacancies on free with a plan_limit error", async () => {
+    const first = await call("POST", "/vacancies", { title: "Cap 1", description: "first one" }, ann.token);
+    expect(first.status).toBe(201);
+    createdVacancies.push(first.json.data.id);
+    const second = await call("POST", "/vacancies", { title: "Cap 2", description: "over the limit" }, ann.token);
+    expect(second.status).toBe(403);
+    expect(second.json.code).toBe("plan_limit");
+  });
+
+  it("locks paid AI features by plan before anything else", async () => {
+    for (const [path, body] of [
+      ["/ai/analysis", { candidateId: SARAH_ID }],
+      ["/ai/compare", { userIds: [SARAH_ID, bob.user.id] }],
+      ["/ai/vacancy-draft", { brief: "Senior Go developer, remote" }],
+      ["/saved-searches", { query: "go" }],
+    ] as const) {
+      const r = await call("POST", path, body, ann.token);
+      expect(r.status, path).toBe(403);
+      expect(r.json.code).toBe("plan_limit");
+    }
+  });
+
+  it("unlocks them on a paid plan (AI itself is off for test traffic)", async () => {
+    await setPlan("max");
+    expect((await call("GET", "/billing", undefined, ann.token)).json.data.plan).toBe("max");
+    expect((await call("POST", "/ai/analysis", { candidateId: SARAH_ID }, ann.token)).status).toBe(503);
+
+    const saved = await call("POST", "/saved-searches", { query: "Senior Go developer" }, ann.token);
+    expect(saved.status).toBe(201);
+    const list = await call("GET", "/saved-searches", undefined, ann.token);
+    expect(list.json.data.map((s: any) => s.query)).toContain("Senior Go developer");
+    expect((await call("DELETE", `/saved-searches/${saved.json.data.id}`, undefined, ann.token)).status).toBe(200);
+  });
+
+  it("search without AI says it ranked by keywords", async () => {
+    const r = await call("POST", "/search", { query: "react" }, ann.token);
+    expect(r.status).toBe(200);
+    expect(r.json.data.ranking).toBe("keyword");
+  });
+
+  it("rejects invoices for unknown plans", async () => {
+    expect((await call("POST", "/billing/invoice", { plan: "gold" }, ann.token)).status).toBe(400);
+  });
+
+  it("counts profile views; the viewer list needs a paid plan", async () => {
+    await setPlan("free");
+    await call("GET", `/users/${ann.user.id}`, undefined, bob.token);
+    const free = await call("GET", "/me/views", undefined, ann.token);
+    expect(free.json.data.views30d).toBeGreaterThanOrEqual(1);
+    expect(free.json.data.viewers).toBeNull();
+
+    await setPlan("pro");
+    const pro = await call("GET", "/me/views", undefined, ann.token);
+    expect(pro.json.data.viewers.map((v: any) => v.id)).toContain(bob.user.id);
   });
 });

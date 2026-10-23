@@ -4,6 +4,7 @@ import { db } from "../lib/db.js";
 import { toUser } from "../lib/mappers.js";
 import { optionalUserId } from "../lib/auth.js";
 import { shortlistStagesFor } from "../lib/shortlist.js";
+import { recordProfileView } from "./profileViews.js";
 
 export const userRoutes = new Hono();
 
@@ -16,6 +17,9 @@ userRoutes.get("/:id", async (c) => {
   const viewerId = optionalUserId(c.req.header("Authorization"));
   const isOwn = viewerId === id;
   const stages = isOwn ? new Map() : await shortlistStagesFor(viewerId, [id]);
+  if (viewerId && !isOwn) {
+    void recordProfileView(viewerId, id).catch((err) => console.error("Profile view record failed:", err));
+  }
 
   return c.json<ApiResponse<User>>({
     success: true,

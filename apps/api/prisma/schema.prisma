@@ -43,6 +43,11 @@ model User {
   resumeUrl    String?
   resumeText   String?  @db.Text
 
+  // Subscription: "free" | "pro" | "max". A paid plan is only in effect
+  // while planUntil is in the future (see lib/plans.ts)
+  plan      String    @default("free")
+  planUntil DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -50,6 +55,65 @@ model User {
   applications  VacancyApplication[]
   shortlist     Shortlist[]          @relation("ShortlistOwner")
   shortlistedBy Shortlist[]          @relation("ShortlistCandidate")
+  payments      Payment[]
+  aiUsage       AiUsage[]
+  savedSearches SavedSearch[]
+  viewsGiven    ProfileView[]        @relation("ProfileViewer")
+  viewsReceived ProfileView[]        @relation("ProfileViewed")
+}
+
+// Telegram Stars payments, one row per successful_payment update
+model Payment {
+  id               String   @id @default(cuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan             String
+  stars            Int
+  // telegram_payment_charge_id: unique per charge, also used for refunds
+  telegramChargeId String   @unique
+  recurring        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Metered AI actions per user per UTC day (kind: search | analysis | ...)
+model AiUsage {
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    DateTime @db.Date
+  kind   String
+  count  Int      @default(0)
+
+  @@id([userId, day, kind])
+}
+
+// A recruiter's saved AI search; the bot reports new matching candidates
+model SavedSearch {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query           String   @db.Text
+  vacancyId       String?
+  vacancy         Vacancy? @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  // Candidates already reported, so each is sent once
+  notifiedUserIds String[]
+  lastCheckedAt   DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Latest view of a profile per viewer
+model ProfileView {
+  viewerId String
+  viewer   User     @relation("ProfileViewer", fields: [viewerId], references: [id], onDelete: Cascade)
+  viewedId String
+  viewed   User     @relation("ProfileViewed", fields: [viewedId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
+
+  @@id([viewerId, viewedId])
+  @@index([viewedId, viewedAt])
 }
 
 // Candidates a user has saved, with a lightweight hiring stage
@@ -81,6 +145,7 @@ model Vacancy {
   applicationCount Int                  @default(0)
   createdAt        DateTime             @default(now())
   applications     VacancyApplication[]
+  savedSearches    SavedSearch[]
 
   @@index([userId])
 }
@@ -90,6 +155,9 @@ model VacancyApplication {
   vacancyId String
   userId    String
   createdAt DateTime @default(now())
+  // Claude's score for this applicant against the vacancy (applicant scoring)
+  aiScore   Int?
+  aiReason  String?  @db.Text
 
   vacancy Vacancy @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)

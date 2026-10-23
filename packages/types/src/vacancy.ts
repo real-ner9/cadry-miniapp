@@ -31,6 +31,8 @@ export interface VacancyApplicant {
   userId: string;
   score: number;
   matchReason: string;
+  /** True when Claude scored this applicant (applicant scoring feature) */
+  aiScored: boolean;
   appliedAt: string;
   user: UserSummary & { experience: number; availability: string };
 }

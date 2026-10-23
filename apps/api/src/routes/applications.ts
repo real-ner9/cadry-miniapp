@@ -5,6 +5,8 @@ import { authMiddleware } from "../middleware/auth.js";
 import { searchUsers } from "../lib/searchEngine.js";
 import { toUserSummary, userSummarySelect } from "../lib/mappers.js";
 import { shortlistStagesFor } from "../lib/shortlist.js";
+import { isAiEnabled } from "../lib/ai/client.js";
+import { onNewApplication, scoreUnscoredApplicants } from "../lib/applicantScoring.js";
 
 type AuthEnv = { Variables: { userId: string } };
 
@@ -42,6 +44,12 @@ applicationRoutes.post("/apply", authMiddleware, async (c) => {
     return { applied: true, applicationCount: v.applicationCount };
   });
 
+  if (result.applied) {
+    // Scoring and the owner's bot message run after the response; applying stays instant
+    const aiAllowed = isAiEnabled(c);
+    void onNewApplication(vacancyId, userId, aiAllowed).catch((err) => console.error("New application follow-up failed:", err));
+  }
+
   return c.json<ApiResponse<{ applied: boolean; applicationCount: number }>>({ success: true, data: result });
 });
 
@@ -53,10 +61,15 @@ applicationRoutes.get("/applicants", authMiddleware, async (c) => {
 
   const vacancy = await db.vacancy.findUnique({
     where: { id: vacancyId },
-    select: { userId: true, title: true, description: true },
+    select: { id: true, userId: true, title: true, description: true },
   });
   if (!vacancy) return c.json<ApiResponse>({ success: false, error: "Vacancy not found" }, 404);
   if (vacancy.userId !== userId) return c.json<ApiResponse>({ success: false, error: "Forbidden" }, 403);
+
+  // Applicants from before the owner upgraded (or whose scoring failed) get scored on first open
+  if (isAiEnabled(c)) {
+    await scoreUnscoredApplicants(vacancy).catch((err) => console.error("Applicant scoring failed:", err));
+  }
 
   const applications = await db.vacancyApplication.findMany({
     where: { vacancyId },
@@ -84,11 +97,13 @@ applicationRoutes.get("/applicants", authMiddleware, async (c) => {
   const applicants: VacancyApplicant[] = applications
     .map((app) => {
       const s = scoreMap.get(app.userId);
+      const aiScored = app.aiScore !== null;
       return {
         userId: app.userId,
         appliedAt: app.createdAt.toISOString(),
-        score: s?.score ?? 0,
-        matchReason: s?.matchReason ?? "",
+        score: aiScored ? app.aiScore! : (s?.score ?? 0),
+        matchReason: aiScored ? (app.aiReason ?? "") : (s?.matchReason ?? ""),
+        aiScored,
         user: {
           ...toUserSummary(app.user, stages.get(app.userId) ?? null),
           experience: app.user.experience,
