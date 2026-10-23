@@ -173,7 +173,8 @@
     "soundHint": "Tactile clicks on buttons",
     "english": "English",
     "russian": "Русский",
-    "about": "Cadry Mini App"
+    "about": "Cadry Mini App",
+    "plan": "Plan"
   },
   "resume": {
     "title": "Resume",
@@ -190,5 +191,125 @@
     "location": "Location",
     "availability": "Availability",
     "resume": "Resume"
+  },
+  "plans": {
+    "title": "Plans",
+    "subtitle": "Cadry for recruiters: pick how far the AI goes for you.",
+    "current": "Current plan",
+    "until": "Active until {{date}}",
+    "perMonth": "{{stars}} ⭐ / 30 days",
+    "free": "Free",
+    "buy": "Get {{plan}}",
+    "switch": "Switch to {{plan}}",
+    "renewHint": "Renews monthly in Telegram Stars. Cancel any time in Telegram → Settings → My Stars.",
+    "paid": "Payment received, {{plan}} is on ✨",
+    "cancelled": "Payment cancelled",
+    "failed": "Payment failed, try again",
+    "devActivate": "Activate (dev)",
+    "unavailable": "Payments open inside Telegram",
+    "usageToday": "Today: {{used}} of {{limit}} AI searches",
+    "tiers": {
+      "free": {
+        "name": "Free",
+        "tagline": "Try AI matching"
+      },
+      "pro": {
+        "name": "Pro",
+        "tagline": "For active hiring"
+      },
+      "max": {
+        "name": "Max",
+        "tagline": "Deep analysis, the strongest model"
+      }
+    },
+    "feature": {
+      "searches": "{{count}} AI searches a day",
+      "vacancies_one": "{{count}} vacancy",
+      "vacancies_other": "Up to {{count}} vacancies",
+      "shortlist": "Shortlist up to {{count}}",
+      "shortlistUnlimited": "Unlimited shortlist",
+      "detailedReasons": "Risks and what to ask, for every match",
+      "applicantScoring": "Applicants scored by AI automatically",
+      "savedSearches": "Saved searches with alerts in the bot",
+      "profileViewers": "See who viewed your profile",
+      "deepAnalysis": "Deep candidate analysis + interview questions",
+      "compare": "Compare 2–4 candidates side by side",
+      "vacancyWriter": "AI writes your vacancy from a brief"
+    },
+    "model": {
+      "free": "Fast model",
+      "pro": "Smarter model",
+      "max": "Our strongest model"
+    }
+  },
+  "upgrade": {
+    "title": "Available on {{plan}}",
+    "cta": "See plans",
+    "limit": "You've reached your plan's limit",
+    "searchLimit": "Today's AI searches are used up — showing keyword matches. More on Pro."
+  },
+  "ai": {
+    "thinking": "Matching candidates…",
+    "thinkingHint": "AI reads every profile, takes a few seconds",
+    "risks": "Risks",
+    "askAbout": "Ask about",
+    "analyze": "AI analysis",
+    "analysisTitle": "AI analysis",
+    "analyzing": "Analysing the profile…",
+    "fit": "Fit",
+    "summary": "Summary",
+    "strengths": "Strengths",
+    "inconsistencies": "Inconsistencies",
+    "questions": "Interview questions",
+    "verdict": "Verdict",
+    "noRole": "Assessed for their own title and seniority",
+    "forRole": "Assessed for: {{role}}",
+    "error": "AI couldn't answer, try again",
+    "compareTitle": "Comparison",
+    "comparing": "Comparing candidates…",
+    "recommendation": "Recommendation"
+  },
+  "savedSearches": {
+    "title": "Saved searches",
+    "save": "Save search",
+    "saved": "Saved — new matches will come to the bot",
+    "empty": "No saved searches yet",
+    "emptyHint": "Run an AI search and tap “Save search”: the bot will message you when a strong new candidate appears.",
+    "notified_one": "{{count}} candidate sent",
+    "notified_other": "{{count}} candidates sent",
+    "remove": "Delete",
+    "forVacancy": "Vacancy: {{title}}"
+  },
+  "review": {
+    "title": "Profile review",
+    "cta": "AI profile review",
+    "ctaHint": "How recruiters see you and what to improve",
+    "loading": "Reviewing your profile…",
+    "score": "Profile strength",
+    "strengths": "What works",
+    "improvements": "What to improve",
+    "edit": "Edit profile"
+  },
+  "views": {
+    "views30d_one": "{{count}} view in 30 days",
+    "views30d_other": "{{count}} views in 30 days",
+    "shortlisted_one": "In {{count}} shortlist",
+    "shortlisted_other": "In {{count}} shortlists",
+    "whoViewed": "Who viewed",
+    "locked": "See who viewed you on Pro",
+    "none": "No views yet"
+  },
+  "compare": {
+    "start": "Compare",
+    "cancel": "Cancel",
+    "pick": "Pick 2–4 candidates",
+    "run": "Compare ({{count}})"
+  },
+  "draft": {
+    "title": "Write with AI",
+    "placeholder": "Describe the role in your own words: who you need, stack, format, level…",
+    "run": "Write the vacancy",
+    "running": "Writing…",
+    "hint": "AI fills in the form below, then edit as you like."
   }
 }

@@ -1,0 +1,155 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  @include container;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: $space4;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space4);
+  padding-bottom: $space8;
+}
+
+.subtitle {
+  font-size: $fontSize14;
+  color: $textSecondary;
+  line-height: 1.5;
+}
+
+.limitBanner,
+.notice {
+  font-size: $fontSize13;
+  line-height: 1.4;
+  padding: $space3 $space4;
+  border-radius: $radiusMd;
+}
+
+.limitBanner {
+  color: $warning;
+  border: $borderWidth solid $warning;
+}
+
+.notice {
+  color: $textPrimary;
+  background: $bgSurface;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space4;
+  padding: $space5 $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusXl;
+  min-width: 0;
+}
+
+.max {
+  border-color: $accentPurple;
+}
+
+.current {
+  box-shadow: $shadowGlow;
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $space2;
+}
+
+.name {
+  font-size: $fontSize24;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.pro .name {
+  color: $accentTeal;
+}
+
+.max .name {
+  color: $accentPurple;
+}
+
+.currentBadge {
+  font-size: $fontSize12;
+  font-weight: 600;
+  color: $textSecondary;
+  padding: 2px $space2;
+  border-radius: $radiusFull;
+  background: $bgSurface;
+}
+
+.tagline {
+  font-size: $fontSize14;
+  color: $textSecondary;
+}
+
+.price {
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+  margin-top: $space1;
+}
+
+.until {
+  font-size: $fontSize12;
+  color: $textMuted;
+}
+
+.features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  font-size: $fontSize14;
+  color: $textPrimary;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: $space2;
+    line-height: 1.4;
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+  }
+}
+
+.on {
+  color: $success;
+}
+
+.off {
+  color: $textMuted;
+}
+
+.buy {
+  width: 100%;
+}
+
+.hint {
+  font-size: $fontSize12;
+  color: $textMuted;
+  text-align: center;
+  line-height: 1.5;
+}

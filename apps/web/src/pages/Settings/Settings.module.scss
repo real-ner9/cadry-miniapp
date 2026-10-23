@@ -61,3 +61,26 @@
   font-size: $fontSize12;
   color: $textMuted;
 }
+
+.linkRow {
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: $fontFamily;
+  cursor: pointer;
+  text-align: left;
+}
+
+.rowValue {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $accentPurple;
+}
+
+.rowCaret {
+  color: $textMuted;
+  flex-shrink: 0;
+}

@@ -1,0 +1,103 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  @include container;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: $space4;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space4);
+  padding-bottom: $space8;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  border-bottom: $borderWidth solid $glassBorder;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: $space3 $space4;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: $fontFamily;
+  color: inherit;
+}
+
+.query {
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $textPrimary;
+  @include truncate(2);
+}
+
+.meta {
+  font-size: $fontSize12;
+  color: $textMuted;
+  @include truncate(1);
+}
+
+.remove {
+  flex-shrink: 0;
+  margin-right: $space2;
+  padding: $space2;
+  background: none;
+  border: none;
+  color: $textMuted;
+  cursor: pointer;
+  border-radius: $radiusMd;
+
+  &:hover {
+    color: $danger;
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space3;
+  padding: $space12 $space4;
+  text-align: center;
+  color: $textMuted;
+
+  h3 {
+    font-size: $fontSize18;
+    color: $textSecondary;
+  }
+
+  p {
+    font-size: $fontSize13;
+    line-height: 1.5;
+    max-width: 360px;
+  }
+}

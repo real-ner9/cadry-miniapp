@@ -21,4 +21,7 @@ export const queryKeys = {
   shortlist: {
     all: ["shortlist"] as const,
   },
+  billing: ["billing"] as const,
+  savedSearches: ["savedSearches"] as const,
+  profileViews: ["profileViews"] as const,
 } as const;

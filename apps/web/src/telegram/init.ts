@@ -2,6 +2,7 @@ import {
   backButton,
   emitEvent,
   init,
+  invoice,
   isTMA,
   miniApp,
   mockTelegramEnv,
@@ -209,4 +210,16 @@ export function goToBotChat(botUrl: string): void {
       }
     }
   }, 300);
+}
+
+export type InvoiceResult = "paid" | "cancelled" | "failed" | "pending";
+
+/** Open a Telegram Stars invoice link inside the mini app and wait for the outcome. */
+export async function openInvoice(url: string): Promise<InvoiceResult> {
+  try {
+    return (await invoice.openUrl(url)) as InvoiceResult;
+  } catch (err) {
+    console.warn("[telegram] invoice failed:", err);
+    return "failed";
+  }
 }

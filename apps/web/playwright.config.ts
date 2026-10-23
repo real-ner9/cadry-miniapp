@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
  * E2E against the dev servers (web :3002 proxies /api → :3003 and /s3 → MinIO).
  * The web app runs with its mocked Telegram user (Savva, telegramId=1) and the
  * API accepts that unsigned initData because ALLOW_UNSIGNED_INIT_DATA=true.
+ * Requests carry X-Cadry-No-AI, so AI features answer from the keyword fallback
+ * (search) or with their "AI unavailable" state (analysis, compare, review).
  * Tests share one account and mutate it, so they run serially; the "narrow"
  * project repeats the suite at 320px to catch layout overflow.
  */
@@ -19,6 +21,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3002",
     locale: "ru-RU",
+    // Keep runs free and deterministic: the dev API skips Claude and ranks by keywords
+    extraHTTPHeaders: { "X-Cadry-No-AI": "1" },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },

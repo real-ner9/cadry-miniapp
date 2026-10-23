@@ -73,3 +73,39 @@
   flex-direction: column;
   padding-top: $space2;
 }
+
+.aiDraft {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space4;
+  margin-bottom: $space5;
+  background: $glassBg;
+  border: $borderWidth solid $accentPurple;
+  border-radius: $radiusLg;
+  min-width: 0;
+}
+
+.aiDraftHead {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $accentPurple;
+}
+
+.aiDraftFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $space3;
+}
+
+.aiDraftHint {
+  flex: 1;
+  min-width: 160px;
+  font-size: $fontSize12;
+  color: $textMuted;
+}

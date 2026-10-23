@@ -2,6 +2,21 @@ import { useAuthStore } from "@/stores/authStore";
 
 const API_BASE = "/api";
 
+/** API error with the HTTP status and the server's machine-readable code (e.g. "plan_limit") */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
+export function isPlanLimitError(err: unknown): boolean {
+  return err instanceof ApiError && err.code === "plan_limit";
+}
+
 async function request(path: string, options?: RequestInit): Promise<Response> {
   const token = useAuthStore.getState().token;
   const headers: Record<string, string> = {
@@ -24,13 +39,15 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
 
   if (!res.ok) {
     let errorMessage = `API Error: ${res.status}`;
+    let code: string | undefined;
     try {
       const body = await res.json();
       if (body?.error) errorMessage = body.error;
+      if (typeof body?.code === "string") code = body.code;
     } catch {
       // Non-JSON response, keep the default message
     }
-    throw new Error(errorMessage);
+    throw new ApiError(errorMessage, res.status, code);
   }
 
   try {

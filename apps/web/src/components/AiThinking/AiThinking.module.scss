@@ -1,0 +1,71 @@
+@use "../../styles/variables" as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space2;
+  padding: $space8 $space4 $space6;
+  text-align: center;
+}
+
+.icon {
+  color: $accentPurple;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.title {
+  font-size: $fontSize16;
+  font-weight: 600;
+  color: $textPrimary;
+}
+
+.hint {
+  font-size: $fontSize13;
+  color: $textMuted;
+}
+
+.bar {
+  width: min(220px, 70%);
+  height: 4px;
+  margin-top: $space2;
+  border-radius: $radiusFull;
+  background: $bgSurface;
+  overflow: hidden;
+}
+
+.fill {
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: $accentPurple;
+  animation: slide 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon,
+  .fill {
+    animation: none;
+  }
+}

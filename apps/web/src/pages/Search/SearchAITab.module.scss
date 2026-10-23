@@ -47,6 +47,50 @@
   }
 }
 
+.banner {
+  padding: 0 $space4 $space3;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  padding: 0 $space4 $space3;
+}
+
+.toolbarBtn,
+.toolbarIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  color: $textSecondary;
+  background: $bgSurface;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusFull;
+  padding: $space1 $space3;
+  min-height: 32px;
+  cursor: pointer;
+  min-width: 0;
+
+  &:disabled {
+    cursor: default;
+    color: $accentTeal;
+  }
+}
+
+.toolbarBtn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbarIcon {
+  flex-shrink: 0;
+  padding: $space1 $space2;
+}
+
 .aiList {
   display: flex;
   flex-direction: column;

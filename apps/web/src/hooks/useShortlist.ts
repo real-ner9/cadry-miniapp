@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ShortlistEntry, ShortlistStage, ShortlistUpsertPayload } from "@cadry/types";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
+import { useUpgradeRedirect } from "./useUpgradeRedirect";
 
 export function useShortlist() {
   return useQuery({
@@ -13,6 +14,7 @@ export function useShortlist() {
 /** Add/update/remove a candidate; every list that shows a stage badge is refreshed. */
 export function useShortlistMutations() {
   const qc = useQueryClient();
+  const upgradeOnLimit = useUpgradeRedirect();
   const invalidate = () => {
     qc.invalidateQueries({ queryKey: queryKeys.shortlist.all });
     qc.invalidateQueries({ queryKey: queryKeys.search.all });
@@ -27,6 +29,7 @@ export function useShortlistMutations() {
         body: JSON.stringify(payload),
       }).then((r) => r.data),
     onSuccess: invalidate,
+    onError: upgradeOnLimit,
   });
 
   const remove = useMutation({

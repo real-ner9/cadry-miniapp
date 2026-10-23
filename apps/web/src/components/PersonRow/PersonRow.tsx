@@ -1,7 +1,9 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
-import type { ShortlistStage } from "@cadry/types";
+import { useNavigate } from "react-router-dom";
+import { LockSimple, Sparkle } from "@phosphor-icons/react";
+import type { MatchDetails, ShortlistStage } from "@cadry/types";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { ScoreBadge } from "@/components/ScoreBadge/ScoreBadge";
 import { ShortlistButton } from "@/components/ShortlistButton/ShortlistButton";
@@ -36,6 +38,13 @@ interface PersonRowProps {
   };
   /** Hide the bookmark (e.g. inside the shortlist page itself) */
   hideShortlist?: boolean;
+  /** Risks / what to ask, on plans with detailed reasons */
+  details?: MatchDetails;
+  /** Where the "AI analysis" button leads (analysis page, or /plans when locked) */
+  analysisLink?: string;
+  analysisLocked?: boolean;
+  /** One-line note under the title in non-expandable rows (e.g. applicant's AI reason) */
+  note?: string;
 }
 
 export function PersonRow({
@@ -48,8 +57,13 @@ export function PersonRow({
   onExpandChange,
   fullUser,
   hideShortlist = false,
+  details,
+  analysisLink,
+  analysisLocked = false,
+  note,
 }: PersonRowProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const viewerId = useAuthStore((s) => s.user?.id);
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   // Skip entry animation only on first mount when restored from session.
@@ -114,7 +128,8 @@ export function PersonRow({
               ))}
             </div>
           )}
-          {!expandable && user.location && <span className={styles.locationInline}>{user.location}</span>}
+          {!expandable && note && <span className={styles.note}>{note}</span>}
+          {!expandable && !note && user.location && <span className={styles.locationInline}>{user.location}</span>}
         </div>
 
         {showShortlist && <ShortlistButton candidateId={user.id} stage={user.shortlist?.stage} />}
@@ -152,6 +167,17 @@ export function PersonRow({
                 </div>
               )}
 
+              {details?.risks && (
+                <div className={styles.matchReason}>
+                  <strong className={styles.risk}>{t("ai.risks")}:</strong> {details.risks}
+                </div>
+              )}
+              {details?.askAbout && (
+                <div className={styles.matchReason}>
+                  <strong>{t("ai.askAbout")}:</strong> {details.askAbout}
+                </div>
+              )}
+
               {fullUser.bio && (
                 <div className={styles.bio}>
                   <strong>{t("person.bio")}:</strong> {fullUser.bio}
@@ -178,9 +204,23 @@ export function PersonRow({
                 </div>
               )}
 
-              <button className={styles.viewProfileBtn} onClick={handleViewProfile}>
-                {t("common.viewProfile")}
-              </button>
+              <div className={styles.expandedActions}>
+                <button className={styles.viewProfileBtn} onClick={handleViewProfile}>
+                  {t("common.viewProfile")}
+                </button>
+                {analysisLink && (
+                  <button
+                    className={styles.analyzeBtn}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(analysisLink);
+                    }}
+                  >
+                    {analysisLocked ? <LockSimple size={14} weight="bold" /> : <Sparkle size={14} weight="fill" />}
+                    {t("ai.analyze")}
+                  </button>
+                )}
+              </div>
             </div>
           </motion.div>
         )}

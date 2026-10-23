@@ -180,3 +180,108 @@
     color: $textSecondary;
   }
 }
+
+.insights {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  margin-top: $space6;
+}
+
+.insightBlock {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space3 $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+}
+
+.insightRow,
+.insightRowStatic {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  min-width: 0;
+  color: $textMuted;
+}
+
+.insightRow {
+  width: 100%;
+  padding: $space3 $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  font-family: $fontFamily;
+  text-align: left;
+  cursor: pointer;
+}
+
+.insightIcon {
+  flex-shrink: 0;
+  color: $accentPurple;
+}
+
+.insightText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: $fontSize12;
+  color: $textSecondary;
+
+  strong {
+    font-size: $fontSize14;
+    color: $textPrimary;
+  }
+}
+
+.insightLock {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  color: $accentTeal;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.viewers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space2;
+  align-items: center;
+}
+
+.viewersLabel {
+  width: 100%;
+  font-size: $fontSize12;
+  color: $textMuted;
+}
+
+.viewer {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  max-width: 100%;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  color: $textPrimary;
+  background: $bgSurface;
+  border: none;
+  border-radius: $radiusFull;
+  padding: 2px $space2 2px 2px;
+  cursor: pointer;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -166,3 +166,54 @@
     background-position: -200% 0;
   }
 }
+
+.compareBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $space2;
+  padding: 0 $space4 $space3;
+}
+
+.compareHint {
+  flex: 1;
+  min-width: 0;
+  font-size: $fontSize13;
+  color: $textMuted;
+}
+
+.compareBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  color: $textSecondary;
+  background: $bgSurface;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusFull;
+  padding: $space1 $space3;
+  min-height: 32px;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.compareRun {
+  color: #fff;
+  background: $accentPurple;
+  border-color: $accentPurple;
+}
+
+.pickOn {
+  flex-shrink: 0;
+  color: $accentPurple;
+}
+
+.pickOff {
+  flex-shrink: 0;
+  color: $textMuted;
+}

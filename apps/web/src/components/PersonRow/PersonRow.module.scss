@@ -284,3 +284,35 @@
     align-self: stretch;
   }
 }
+
+.note {
+  color: $textSecondary;
+  font-size: $fontSize12;
+  line-height: 1.4;
+  @include truncate(2);
+}
+
+.risk {
+  color: $warning !important;
+}
+
+.expandedActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space2;
+}
+
+.analyzeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  padding: $space2 $space4;
+  background: none;
+  color: $accentPurple;
+  border: $borderWidth solid $accentPurple;
+  border-radius: $radiusMd;
+  font-size: $fontSize14;
+  font-weight: 600;
+  font-family: $fontFamily;
+  cursor: pointer;
+}

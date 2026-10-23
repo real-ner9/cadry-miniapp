@@ -1,20 +1,37 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookmarkSimple, X } from "@phosphor-icons/react";
+import { BookmarkSimple, CheckSquare, LockSimple, Scales, Square, X } from "@phosphor-icons/react";
 import type { ShortlistEntry, ShortlistStage } from "@cadry/types";
 import { SHORTLIST_STAGES } from "@cadry/types";
 
 import { Avatar } from "@/components/Avatar/Avatar";
 import { FilterChips, type FilterChipItem } from "@/components/FilterChips/FilterChips";
 import { useHeader } from "@/hooks/useHeader";
+import { usePlan } from "@/hooks/useBilling";
 import { useShortlist, useShortlistMutations } from "@/hooks/useShortlist";
 import styles from "./Shortlist.module.scss";
 
+const COMPARE_MAX = 4;
+
 export function Shortlist() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [stage, setStage] = useState<string | null>(null);
   const { data: entries, isLoading } = useShortlist();
+  const { has } = usePlan();
+  // null = normal list; a Set = picking candidates to compare
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+
+  const startCompare = () => (has("compare") ? setPicked(new Set()) : navigate("/plans"));
+  const togglePick = (id: string) =>
+    setPicked((prev) => {
+      if (!prev) return prev;
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else if (next.size < COMPARE_MAX) next.add(id);
+      return next;
+    });
 
   useHeader({ title: t("shortlist.title") }, [t]);
 
@@ -37,6 +54,32 @@ export function Shortlist() {
         <FilterChips items={filters} activeId={stage} onSelect={setStage} />
       </div>
 
+      {(entries?.length ?? 0) >= 2 && (
+        <div className={styles.compareBar}>
+          {picked ? (
+            <>
+              <span className={styles.compareHint}>{t("compare.pick")}</span>
+              <button type="button" className={styles.compareBtn} onClick={() => setPicked(null)}>
+                {t("compare.cancel")}
+              </button>
+              <button
+                type="button"
+                className={`${styles.compareBtn} ${styles.compareRun}`}
+                disabled={picked.size < 2}
+                onClick={() => navigate(`/compare?ids=${[...picked].join(",")}`)}
+              >
+                {t("compare.run", { count: picked.size })}
+              </button>
+            </>
+          ) : (
+            <button type="button" className={styles.compareBtn} onClick={startCompare}>
+              {has("compare") ? <Scales size={16} /> : <LockSimple size={16} />}
+              {t("compare.start")}
+            </button>
+          )}
+        </div>
+      )}
+
       {isLoading ? (
         <div className={styles.list}>
           {Array.from({ length: 5 }).map((_, i) => (
@@ -52,7 +95,13 @@ export function Shortlist() {
       ) : (
         <div className={styles.list}>
           {visible.map((entry) => (
-            <ShortlistRow key={entry.candidateId} entry={entry} />
+            <ShortlistRow
+              key={entry.candidateId}
+              entry={entry}
+              picking={!!picked}
+              picked={!!picked?.has(entry.candidateId)}
+              onPick={() => togglePick(entry.candidateId)}
+            />
           ))}
         </div>
       )}
@@ -60,7 +109,17 @@ export function Shortlist() {
   );
 }
 
-function ShortlistRow({ entry }: { entry: ShortlistEntry }) {
+function ShortlistRow({
+  entry,
+  picking,
+  picked,
+  onPick,
+}: {
+  entry: ShortlistEntry;
+  picking: boolean;
+  picked: boolean;
+  onPick: () => void;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { upsert, remove } = useShortlistMutations();
@@ -69,7 +128,18 @@ function ShortlistRow({ entry }: { entry: ShortlistEntry }) {
 
   return (
     <div className={styles.row}>
-      <button type="button" className={styles.person} onClick={() => navigate(`/user/${user.id}`)}>
+      <button
+        type="button"
+        className={styles.person}
+        onClick={() => (picking ? onPick() : navigate(`/user/${user.id}`))}
+        aria-pressed={picking ? picked : undefined}
+      >
+        {picking &&
+          (picked ? (
+            <CheckSquare size={22} weight="fill" className={styles.pickOn} />
+          ) : (
+            <Square size={22} className={styles.pickOff} />
+          ))}
         <Avatar src={user.thumbnailUrl ?? user.videoNoteThumbUrl} name={displayName} size="lg" />
         <div className={styles.info}>
           <span className={styles.name}>{displayName}</span>
@@ -78,28 +148,30 @@ function ShortlistRow({ entry }: { entry: ShortlistEntry }) {
         </div>
       </button>
 
-      <div className={styles.controls}>
-        <select
-          className={`${styles.stageSelect} ${styles[entry.stage]}`}
-          value={entry.stage}
-          onChange={(e) => upsert.mutate({ candidateId: entry.candidateId, stage: e.target.value as ShortlistStage })}
-          aria-label={t("shortlist.stage")}
-        >
-          {SHORTLIST_STAGES.map((s) => (
-            <option key={s} value={s}>
-              {t(`shortlist.stages.${s}`)}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className={styles.removeBtn}
-          onClick={() => remove.mutate(entry.candidateId)}
-          aria-label={t("shortlist.remove")}
-        >
-          <X size={16} weight="bold" />
-        </button>
-      </div>
+      {!picking && (
+        <div className={styles.controls}>
+          <select
+            className={`${styles.stageSelect} ${styles[entry.stage]}`}
+            value={entry.stage}
+            onChange={(e) => upsert.mutate({ candidateId: entry.candidateId, stage: e.target.value as ShortlistStage })}
+            aria-label={t("shortlist.stage")}
+          >
+            {SHORTLIST_STAGES.map((s) => (
+              <option key={s} value={s}>
+                {t(`shortlist.stages.${s}`)}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className={styles.removeBtn}
+            onClick={() => remove.mutate(entry.candidateId)}
+            aria-label={t("shortlist.remove")}
+          >
+            <X size={16} weight="bold" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

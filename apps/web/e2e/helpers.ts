@@ -42,6 +42,13 @@ export async function resetDevUser(request: APIRequestContext): Promise<string> 
   return token;
 }
 
+/** Switch the dev account's plan without paying (dev-only endpoint); also clears today's AI usage. */
+export async function setDevPlan(request: APIRequestContext, plan: "free" | "pro" | "max"): Promise<void> {
+  const token = await apiLogin(request);
+  const r = await api(request, token, "post", "/billing/dev-activate", { plan });
+  expect(r.status).toBe(200);
+}
+
 /** Fails when the page scrolls horizontally — the classic mobile layout bug. */
 export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {

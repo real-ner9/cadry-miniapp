@@ -1,0 +1,60 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  padding: $space3 $space4;
+  border-radius: $radiusLg;
+  border: $borderWidth solid $glassBorder;
+  background: $glassBg;
+  min-width: 0;
+}
+
+.pro .icon {
+  color: $accentTeal;
+}
+
+.max .icon {
+  color: $accentPurple;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $textPrimary;
+}
+
+.text {
+  font-size: $fontSize12;
+  color: $textSecondary;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cta {
+  flex-shrink: 0;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $accentPurple;
+  background: none;
+  border: $borderWidth solid $accentPurple;
+  border-radius: $radiusFull;
+  padding: $space1 $space3;
+  cursor: pointer;
+  white-space: nowrap;
+}

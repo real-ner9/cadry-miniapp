@@ -6,6 +6,8 @@ import { PersonRow } from "@/components/PersonRow/PersonRow";
 import { VacancyFilterChips } from "@/components/VacancyFilterChips/VacancyFilterChips";
 import { usePeopleSearch } from "@/hooks/usePeopleSearch";
 import { useApplicants } from "@/hooks/useApplicants";
+import { usePlan } from "@/hooks/useBilling";
+import { UpgradeCard } from "@/components/UpgradeCard/UpgradeCard";
 import styles from "./SearchPeopleTab.module.scss";
 
 function Spinner() {
@@ -76,6 +78,7 @@ function ApplicantsList({ vacancyId }: { vacancyId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: applicants, isLoading } = useApplicants(vacancyId);
+  const { has } = usePlan();
 
   if (isLoading) {
     return (
@@ -96,16 +99,24 @@ function ApplicantsList({ vacancyId }: { vacancyId: string }) {
   }
 
   return (
-    <div className={styles.list}>
-      {applicants.map((a) => (
-        <PersonRow
-          key={a.userId}
-          user={a.user}
-          score={a.score || undefined}
-          onClick={() => navigate(`/user/${a.userId}`)}
-        />
-      ))}
-    </div>
+    <>
+      {!has("applicantScoring") && (
+        <div className={styles.upsell}>
+          <UpgradeCard plan="pro" text={t("plans.feature.applicantScoring")} />
+        </div>
+      )}
+      <div className={styles.list}>
+        {applicants.map((a) => (
+          <PersonRow
+            key={a.userId}
+            user={a.user}
+            score={a.score || undefined}
+            note={a.aiScored ? a.matchReason : undefined}
+            onClick={() => navigate(`/user/${a.userId}`)}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

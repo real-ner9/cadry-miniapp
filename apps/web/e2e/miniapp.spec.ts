@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { t, SEED, resetDevUser, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
+import { t, SEED, resetDevUser, setDevPlan, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async ({ request }) => {
   await resetDevUser(request);
+  // The flows below need room (vacancies, shortlist); free-plan limits have their own test
+  await setDevPlan(request, "max");
 });
 
 test("onboarding: video note gate → mini form → home", async ({ page }) => {
@@ -192,4 +194,83 @@ test("settings: switch language to English and back", async ({ page }) => {
   await shot(page, "15-settings-en");
   await page.locator("select").first().selectOption("ru");
   await expect(page.getByText(t.settings.language)).toBeVisible();
+});
+
+test("plans: free limits send you to the plans page, upgrade from there", async ({ page, request }) => {
+  await setDevPlan(request, "free");
+  await page.goto("/vacancy/new");
+  await waitForApp(page);
+  await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("Over the free limit");
+  await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Free plan allows a single vacancy.");
+  await page.getByRole("button", { name: t.jobs.create }).click();
+  await expect(page).toHaveURL(/\/plans\?limit=1$/);
+  await expect(page.getByText(t.upgrade.limit)).toBeVisible();
+  await expect(page.locator("[data-plan]")).toHaveCount(3);
+  await expect(page.locator('[data-plan="free"]').getByText(t.plans.current)).toBeVisible();
+  await shot(page, "16-plans-free");
+
+  await page.locator('[data-plan="pro"]').getByRole("button", { name: t.plans.devActivate }).click();
+  await expect(page.getByText(/Pro подключён/)).toBeVisible();
+  await expect(page.locator('[data-plan="pro"]').getByText(t.plans.current)).toBeVisible();
+
+  await page.goto("/profile/settings");
+  await waitForApp(page);
+  await expect(page.getByRole("button", { name: new RegExp(`${t.settings.plan}.*Pro`) })).toBeVisible();
+  await shot(page, "17-settings-plan");
+});
+
+test("pro: locked Max features point to plans, saved searches list", async ({ page, request }) => {
+  await setDevPlan(request, "pro");
+  const token = await apiLogin(request);
+  const created = await api(request, token, "post", "/saved-searches", { query: "Senior Go developer" });
+  expect(created.status).toBe(201);
+
+  await page.goto("/saved-searches");
+  await waitForApp(page);
+  await expect(page.getByText("Senior Go developer")).toBeVisible();
+  await shot(page, "18-saved-searches");
+  await page.getByRole("button", { name: t.savedSearches.remove }).first().click();
+  await expect(page.getByText(t.savedSearches.empty)).toBeVisible();
+
+  await page.goto(`/user/${SEED.sarahId}`);
+  await waitForApp(page);
+  await page.getByRole("button", { name: t.ai.analyze }).click();
+  await expect(page).toHaveURL(/\/plans$/);
+});
+
+test("max: analysis, compare and profile review pages", async ({ page, request }) => {
+  await setDevPlan(request, "max");
+
+  await page.goto(`/user/${SEED.sarahId}`);
+  await waitForApp(page);
+  await page.getByRole("button", { name: t.ai.analyze }).click();
+  await expect(page).toHaveURL(/\/analysis$/);
+  // Claude is off for test runs: the page shows its retry state instead of hanging
+  await expect(page.getByText(t.ai.error)).toBeVisible();
+  await expect(page.getByRole("button", { name: t.common.retry })).toBeVisible();
+
+  await page.goto("/shortlist");
+  await waitForApp(page);
+  await page.getByRole("button", { name: t.compare.start }).click();
+  await expect(page.getByText(t.compare.pick)).toBeVisible();
+  const people = page.locator("[aria-pressed]");
+  await people.nth(0).click();
+  await people.nth(1).click();
+  await shot(page, "19-shortlist-compare");
+  await page.getByRole("button", { name: /Сравнить \(2\)/ }).click();
+  await expect(page).toHaveURL(/\/compare\?ids=/);
+  await expect(page.getByText(t.ai.error)).toBeVisible();
+
+  await page.goto("/profile");
+  await waitForApp(page);
+  await expect(page.getByText(t.review.cta)).toBeVisible();
+  await shot(page, "20-profile-insights");
+  await page.getByText(t.review.cta).click();
+  await expect(page).toHaveURL(/\/profile\/review$/);
+  await expect(page.getByText(t.ai.error)).toBeVisible();
+
+  await page.goto("/vacancy/new");
+  await waitForApp(page);
+  await expect(page.getByPlaceholder(t.draft.placeholder)).toBeVisible();
+  await shot(page, "21-vacancy-ai-draft");
 });

@@ -1,0 +1,199 @@
+// Shared layout for AI result pages: candidate analysis, comparison, profile review
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  @include container;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: $space4;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space4);
+  padding-bottom: $space8;
+  min-width: 0;
+}
+
+.context {
+  font-size: $fontSize13;
+  color: $textMuted;
+  line-height: 1.4;
+  @include truncate(2);
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: $space4;
+  padding: $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  min-width: 0;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+  min-width: 0;
+  flex: 1;
+}
+
+.heroName {
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+  @include truncate(1);
+}
+
+.heroSub {
+  font-size: $fontSize13;
+  color: $textSecondary;
+  @include truncate(1);
+}
+
+.score {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid $accentPurple;
+  color: $textPrimary;
+
+  strong {
+    font-size: $fontSize20;
+    line-height: 1;
+  }
+
+  span {
+    font-size: 10px;
+    color: $textMuted;
+    margin-top: 2px;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  padding: $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  min-width: 0;
+}
+
+.sectionTitle {
+  font-size: $fontSize12;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: $textMuted;
+}
+
+.good .sectionTitle {
+  color: $success;
+}
+
+.bad .sectionTitle {
+  color: $warning;
+}
+
+.accent {
+  border-color: $accentPurple;
+}
+
+.text {
+  font-size: $fontSize14;
+  line-height: 1.6;
+  color: $textPrimary;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  padding-left: $space5;
+  font-size: $fontSize14;
+  line-height: 1.5;
+  color: $textPrimary;
+  overflow-wrap: anywhere;
+}
+
+ol.list {
+  list-style: decimal;
+}
+
+ul.list {
+  list-style: disc;
+}
+
+.rankRow {
+  display: flex;
+  gap: $space3;
+  align-items: flex-start;
+  min-width: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-family: $fontFamily;
+  color: inherit;
+  width: 100%;
+}
+
+.rank {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $fontSize13;
+  font-weight: 700;
+  background: $bgSurface;
+  color: $textSecondary;
+}
+
+.first .rank {
+  background: $accentPurple;
+  color: #fff;
+}
+
+.rankBody {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+  min-width: 0;
+  flex: 1;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space4;
+  padding: $space8 0;
+  text-align: center;
+  color: $textSecondary;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space3;
+}

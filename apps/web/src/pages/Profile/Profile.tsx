@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowsClockwise, FileText, GearSix, PaperPlaneTilt, Plus } from "@phosphor-icons/react";
-import type { ApiResponse, User, Vacancy } from "@cadry/types";
+import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, PaperPlaneTilt, Plus, Sparkle } from "@phosphor-icons/react";
+import type { ApiResponse, ProfileViewsSummary, User, Vacancy } from "@cadry/types";
 
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
@@ -14,6 +14,7 @@ import { VacancyCard } from "@/components/VacancyCard/VacancyCard";
 import { VacancyListSkeleton } from "@/components/VacancyCard/VacancyCardSkeleton";
 import { VideoNoteCircle } from "@/components/VideoNoteCircle/VideoNoteCircle";
 import { useApiQuery } from "@/hooks/useApiQuery";
+import { usePlan } from "@/hooks/useBilling";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
 import { apiFetch } from "@/lib/api";
@@ -28,6 +29,7 @@ export function Profile() {
   const navigate = useNavigate();
   const goBack = useBackNavigation("/");
   const authUser = useAuthStore((s) => s.user);
+  const { has } = usePlan();
 
   const isOwn = !paramId || paramId === authUser?.id;
   const apiUrl = isOwn ? "/me/profile" : `/users/${paramId}`;
@@ -141,6 +143,14 @@ export function Profile() {
               <PaperPlaneTilt size={16} weight="fill" /> {t("profile.writeInTelegram")}
             </Button>
             <ShortlistButton candidateId={profile.id} stage={profile.shortlist?.stage} variant="full" />
+            <button
+              type="button"
+              className={styles.secondaryLink}
+              onClick={() => navigate(has("deepAnalysis") ? `/user/${profile.id}/analysis` : "/plans")}
+            >
+              {has("deepAnalysis") ? <Sparkle size={16} weight="fill" /> : <LockSimple size={16} />}
+              {t("ai.analyze")}
+            </button>
             {hasResume && (
               <Link to={`/user/${profile.id}/resume`} className={styles.secondaryLink}>
                 <FileText size={16} />
@@ -151,6 +161,8 @@ export function Profile() {
         )}
       </div>
       {!isOwn && !profile.tgUsername && <p className={styles.hint}>{t("profile.noUsername")}</p>}
+
+      {isOwn && <ProfileInsights />}
 
       {(isOwn || (vacancies && vacancies.length > 0)) && (
         <section className={styles.section}>
@@ -177,6 +189,54 @@ export function Profile() {
         </section>
       )}
     </div>
+  );
+}
+
+/** Own profile: who looked at me, and the way into the AI profile review. */
+function ProfileInsights() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { data: views } = useApiQuery<ProfileViewsSummary>(queryKeys.profileViews, "/me/views");
+
+  return (
+    <section className={styles.insights}>
+      <button type="button" className={styles.insightRow} onClick={() => navigate("/profile/review")}>
+        <Sparkle size={20} weight="fill" className={styles.insightIcon} />
+        <span className={styles.insightText}>
+          <strong>{t("review.cta")}</strong>
+          <span>{t("review.ctaHint")}</span>
+        </span>
+        <CaretRight size={16} />
+      </button>
+
+      {views && (
+        <div className={styles.insightBlock}>
+          <div className={styles.insightRowStatic}>
+            <Eye size={20} className={styles.insightIcon} />
+            <span className={styles.insightText}>
+              <strong>{t("views.views30d", { count: views.views30d })}</strong>
+              <span>{t("views.shortlisted", { count: views.shortlistedBy })}</span>
+            </span>
+          </div>
+          {views.viewers === null ? (
+            <button type="button" className={styles.insightLock} onClick={() => navigate("/plans")}>
+              <LockSimple size={14} weight="bold" />
+              {t("views.locked")}
+            </button>
+          ) : views.viewers.length > 0 ? (
+            <div className={styles.viewers}>
+              <span className={styles.viewersLabel}>{t("views.whoViewed")}</span>
+              {views.viewers.slice(0, 8).map((v) => (
+                <button key={v.id} type="button" className={styles.viewer} onClick={() => navigate(`/user/${v.id}`)}>
+                  <Avatar src={v.thumbnailUrl} name={v.name || v.tgUsername || "?"} size="sm" />
+                  <span>{v.name || v.tgUsername}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      )}
+    </section>
   );
 }
 
