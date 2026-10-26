@@ -20,6 +20,8 @@ import { aiRoutes } from "./routes/ai.js";
 import { savedSearchRoutes } from "./routes/savedSearches.js";
 import { profileViewRoutes } from "./routes/profileViews.js";
 import { mediaRoutes } from "./routes/media.js";
+import { accountRoutes } from "./routes/account.js";
+import { reportRoutes } from "./routes/reports.js";
 
 export const app = new Hono();
 
@@ -65,6 +67,8 @@ app.route("/api/ai", aiRoutes);
 app.route("/api/saved-searches", savedSearchRoutes);
 app.route("/api/me/views", profileViewRoutes);
 app.route("/api/media", mediaRoutes);
+app.route("/api/reports", reportRoutes);
+app.route("/api/me", accountRoutes);
 
 app.notFound((c) => c.json<ApiResponse>({ success: false, error: "Not found" }, 404));
 

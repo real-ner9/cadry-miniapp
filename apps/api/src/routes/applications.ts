@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { ApiResponse, VacancyApplicant } from "@cadry/types";
 import { db } from "../lib/db.js";
+import { visibleVacancy } from "../lib/moderation.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { searchUsers } from "../lib/searchEngine.js";
 import { toUserSummary, userSummarySelect } from "../lib/mappers.js";
@@ -17,7 +18,7 @@ applicationRoutes.post("/apply", authMiddleware, async (c) => {
   const vacancyId = c.req.param("id") as string;
   const userId = c.get("userId");
 
-  const vacancy = await db.vacancy.findUnique({ where: { id: vacancyId }, select: { userId: true } });
+  const vacancy = await db.vacancy.findFirst({ where: { id: vacancyId, ...visibleVacancy }, select: { userId: true } });
   if (!vacancy) return c.json<ApiResponse>({ success: false, error: "Vacancy not found" }, 404);
   if (vacancy.userId === userId) {
     return c.json<ApiResponse>({ success: false, error: "Cannot apply to your own vacancy" }, 400);
@@ -72,7 +73,7 @@ applicationRoutes.get("/applicants", authMiddleware, async (c) => {
   }
 
   const applications = await db.vacancyApplication.findMany({
-    where: { vacancyId },
+    where: { vacancyId, user: { hiddenAt: null } },
     include: {
       user: {
         select: { ...userSummarySelect, bio: true, experience: true, availability: true, resumeText: true },

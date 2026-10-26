@@ -1,7 +1,14 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";
+import { LEGAL_VERSION } from "@cadry/types";
 import { RAW_USERS, VACANCIES, APPLICATIONS, type RawSeedUser } from "./seedData.js";
+
+// Fake people with stock videos: never let them into a real database
+if (process.env.NODE_ENV === "production") {
+  console.error("Refusing to seed: NODE_ENV=production. The seed wipes users and adds demo profiles.");
+  process.exit(1);
+}
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const db = new PrismaClient({ adapter });
@@ -45,6 +52,9 @@ function mapUser(raw: RawSeedUser, i: number) {
     tgPhotoUrl: raw.thumbnailUrl ?? null,
     language: isSavva || i % 3 === 0 ? "ru" : "en",
     onboarded: isSavva ? false : raw.onboarded,
+    // Savva goes through the consent screen like a new user
+    consentAt: isSavva ? null : new Date(Date.UTC(2026, 3, 1)),
+    consentVersion: isSavva ? null : LEGAL_VERSION,
     verifiedAt: verified ? new Date(Date.UTC(2026, 3, 1 + (i % 28), 9 + (i % 9))) : null,
     videoNoteUrl: verified ? raw.videoUrl! : null,
     videoNoteThumbUrl: verified ? (raw.thumbnailUrl ?? null) : null,

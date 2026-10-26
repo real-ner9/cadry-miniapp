@@ -42,7 +42,10 @@ export function toUser(row: any, opts: ToUserOptions = {}): User {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
-  if (opts.includePrivate) user.email = row.email ?? null;
+  if (opts.includePrivate) {
+    user.email = row.email ?? null;
+    user.consentVersion = row.consentVersion ?? null;
+  }
   if (opts.shortlistStage !== undefined) {
     user.shortlist = opts.shortlistStage ? { stage: opts.shortlistStage } : null;
   }

@@ -12,10 +12,11 @@ export const userRoutes = new Hono();
 userRoutes.get("/:id", async (c) => {
   const id = c.req.param("id");
   const row = await db.user.findUnique({ where: { id } });
-  if (!row) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
-
   const viewerId = optionalUserId(c.req.header("Authorization"));
   const isOwn = viewerId === id;
+  // Hidden by moderation: gone for everyone but the owner
+  if (!row || (row.hiddenAt && !isOwn)) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
+
   const stages = isOwn ? new Map() : await shortlistStagesFor(viewerId, [id]);
   if (viewerId && !isOwn) {
     void recordProfileView(viewerId, id).catch((err) => console.error("Profile view record failed:", err));

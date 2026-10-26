@@ -53,6 +53,11 @@ export const env = {
   botMode: botMode as "polling" | "webhook",
   /** Who answers /paysupport (Telegram requires it for bots that sell digital goods) */
   supportContact: process.env.SUPPORT_CONTACT || "@ner9",
+  /** Telegram ids that receive reports in the bot and may hide profiles and vacancies */
+  moderatorIds: (process.env.MODERATOR_TELEGRAM_IDS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => /^\d+$/.test(id)),
   webhookUrl: process.env.TELEGRAM_WEBHOOK_URL || null,
   webhookSecret: process.env.TELEGRAM_WEBHOOK_SECRET || null,
   /** Dev only: accept initData without HMAC check (browser + mocked Telegram env) */

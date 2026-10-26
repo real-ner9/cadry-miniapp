@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { ApiResponse, PeopleSearchResponse } from "@cadry/types";
 import { db } from "../lib/db.js";
+import { visibleUser } from "../lib/moderation.js";
 import { optionalUserId } from "../lib/auth.js";
 import { toUserSummary, userSummarySelect } from "../lib/mappers.js";
 import { shortlistStagesFor } from "../lib/shortlist.js";
@@ -15,7 +16,7 @@ searchPeopleRoutes.get("/", async (c) => {
     const offset = Math.max(Number(c.req.query("offset")) || 0, 0);
     const viewerId = optionalUserId(c.req.header("Authorization"));
 
-    const where: any = { onboarded: true };
+    const where: any = { ...visibleUser };
     if (query) {
       where.OR = [
         { tgUsername: { contains: query, mode: "insensitive" } },

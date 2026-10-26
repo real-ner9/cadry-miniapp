@@ -97,3 +97,20 @@ export async function cancelOtherSubscriptions(bot: Bot, telegramId: bigint, use
     }
   }
 }
+
+/** Account deletion: stop every recurring Stars subscription the user has. Best effort. */
+export async function cancelAllSubscriptions(bot: Bot, telegramId: bigint, userId: string) {
+  const recurring = await db.payment.findMany({
+    where: { userId, recurring: true },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+  });
+  for (const p of recurring) {
+    try {
+      await bot.api.editUserStarSubscription(Number(telegramId), p.telegramChargeId, true);
+    } catch (err) {
+      // already cancelled or expired subscriptions answer 400
+      console.error("[billing] could not cancel subscription", p.telegramChargeId, err);
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { Hono } from "hono";
 import type { ApiResponse, MatchDetails, SearchQuery, SearchResponse, SearchResult } from "@cadry/types";
 import { db } from "../lib/db.js";
+import { visibleUser } from "../lib/moderation.js";
 import { applyFilters, searchUsers } from "../lib/searchEngine.js";
 import { toUser } from "../lib/mappers.js";
 import { optionalUserId } from "../lib/auth.js";
@@ -56,7 +57,7 @@ searchRoutes.post("/", async (c) => {
     }
   }
 
-  const rows = await db.user.findMany({ where: { onboarded: true } });
+  const rows = await db.user.findMany({ where: visibleUser });
   const users = rows.map((r) => toUser(r));
 
   const keywordScored = searchUsers(users, effectiveQuery, filters);

@@ -26,6 +26,12 @@ model User {
   // Set when the bot receives the user's video note (кружок)
   verifiedAt DateTime?
 
+  // Accepted terms + privacy policy (consentVersion = LEGAL_VERSION in @cadry/types)
+  consentAt      DateTime?
+  consentVersion String?
+  // Set by moderation: hidden from search, lists and the public profile
+  hiddenAt       DateTime?
+
   videoNoteUrl      String?
   videoNoteThumbUrl String?
   videoNoteDuration Int?
@@ -60,13 +66,15 @@ model User {
   savedSearches SavedSearch[]
   viewsGiven    ProfileView[]        @relation("ProfileViewer")
   viewsReceived ProfileView[]        @relation("ProfileViewed")
+  reports       Report[]
 }
 
 // Telegram Stars payments, one row per successful_payment update
 model Payment {
   id               String   @id @default(cuid())
-  userId           String
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Kept after account deletion (charge id is needed for refunds and accounting)
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   plan             String
   stars            Int
   // telegram_payment_charge_id: unique per charge, also used for refunds
@@ -143,6 +151,8 @@ model Vacancy {
   type             String               @default("fulltime")
   location         String               @default("")
   applicationCount Int                  @default(0)
+  // Set by moderation, like User.hiddenAt
+  hiddenAt         DateTime?
   createdAt        DateTime             @default(now())
   applications     VacancyApplication[]
   savedSearches    SavedSearch[]
@@ -165,4 +175,22 @@ model VacancyApplication {
   @@unique([vacancyId, userId])
   @@index([vacancyId])
   @@index([userId])
+}
+
+// A complaint about a profile or a vacancy; moderators get it in the bot
+model Report {
+  id         String    @id @default(cuid())
+  reporterId String
+  reporter   User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  // "user" | "vacancy"
+  targetType String
+  targetId   String
+  // video | fake | spam | offensive | other
+  reason     String
+  comment    String?   @db.Text
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([targetType, targetId])
 }

@@ -7,7 +7,8 @@ import { botMessages } from "./messages.js";
 import { db, shutdown } from "../lib/db.js";
 import { encodeInvoicePayload } from "../lib/billing.js";
 import { downloadFromS3, keyFromMediaUrl } from "../lib/s3.js";
-import { PLAN_LIMITS } from "@cadry/types";
+import { env } from "../lib/env.js";
+import { LEGAL_VERSION, PLAN_LIMITS } from "@cadry/types";
 
 /**
  * Drives the bot with synthetic Telegram updates. Bot API calls are
@@ -104,9 +105,24 @@ describe("bot", () => {
     expect(calls.some((c) => c.method === "getFile")).toBe(false);
   });
 
+  it("asks users who haven't accepted the terms to do that first", async () => {
+    await db.user.create({ data: { telegramId: BigInt(TG_ID), tgFirstName: "Note", language: "en" } });
+    await bot.handleUpdate(update(videoNote));
+    expect(sent()[0].text).toBe(botMessages.en.needConsent);
+    expect(calls.some((c) => c.method === "getFile")).toBe(false);
+    await db.user.deleteMany({ where: { telegramId: BigInt(TG_ID) } });
+  });
+
   it("stores a video note for a known user and sends the back-to-app button", async () => {
     const user = await db.user.create({
-      data: { telegramId: BigInt(TG_ID), tgFirstName: "Note", tgUsername: "note_test", language: "en" },
+      data: {
+        telegramId: BigInt(TG_ID),
+        tgFirstName: "Note",
+        tgUsername: "note_test",
+        language: "en",
+        consentAt: new Date(),
+        consentVersion: LEGAL_VERSION,
+      },
     });
 
     await bot.handleUpdate(update(videoNote));
@@ -211,5 +227,51 @@ describe("bot", () => {
       await bot.handleUpdate(update({ text: "/paysupport", entities: [{ type: "bot_command", offset: 0, length: 11 }] }));
       expect(String(sent()[0].text)).toContain("@");
     });
+  });
+});
+
+describe("moderation", () => {
+  const MOD_ID = 900099;
+  const TARGET_TG = 900098;
+  let targetId: string;
+
+  const callback = (from: number, data: string) =>
+    ({
+      update_id: Math.floor(Math.random() * 1e9),
+      callback_query: {
+        id: "cq1",
+        from: { id: from, is_bot: false, first_name: "Mod", language_code: "en" },
+        chat_instance: "ci",
+        data,
+        message: { message_id: 5, date: 0, chat: { id: from, type: "private" }, text: "report" },
+      },
+    }) as never;
+
+  beforeAll(async () => {
+    env.moderatorIds.push(String(MOD_ID));
+    await db.user.deleteMany({ where: { telegramId: BigInt(TARGET_TG) } });
+    targetId = (await db.user.create({ data: { telegramId: BigInt(TARGET_TG), tgFirstName: "Target", onboarded: true } })).id;
+  });
+
+  afterAll(async () => {
+    env.moderatorIds.splice(env.moderatorIds.indexOf(String(MOD_ID)), 1);
+    await db.user.deleteMany({ where: { telegramId: BigInt(TARGET_TG) } });
+  });
+
+  it("ignores decisions from people who aren't moderators", async () => {
+    await bot.handleUpdate(callback(123, `mod:h:u:${targetId}`));
+    expect((await db.user.findUniqueOrThrow({ where: { id: targetId } })).hiddenAt).toBeNull();
+  });
+
+  it("hides on a moderator's tap and tells the owner", async () => {
+    await bot.handleUpdate(callback(MOD_ID, `mod:h:u:${targetId}`));
+    expect((await db.user.findUniqueOrThrow({ where: { id: targetId } })).hiddenAt).not.toBeNull();
+    expect(calls.find((c) => c.method === "answerCallbackQuery")?.payload.text).toBe(botMessages.en.modHidden);
+    expect(sent().map((m) => m.chat_id)).toContain(TARGET_TG);
+  });
+
+  it("keep restores the profile", async () => {
+    await bot.handleUpdate(callback(MOD_ID, `mod:k:u:${targetId}`));
+    expect((await db.user.findUniqueOrThrow({ where: { id: targetId } })).hiddenAt).toBeNull();
   });
 });

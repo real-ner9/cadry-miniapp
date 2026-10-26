@@ -13,6 +13,8 @@ import {
   isValidCharge,
 } from "../lib/billing.js";
 import { PLAN_LIMITS } from "@cadry/types";
+import type { ReportReason, ReportTarget } from "@cadry/types";
+import { resolveReports } from "../lib/moderation.js";
 import { botMessages } from "./messages.js";
 
 let bot: Bot | null = null;
@@ -27,6 +29,11 @@ type ButtonLabel = "openApp" | "backToApp" | "openApplicants" | "openSearch";
 function openAppKeyboard(lang: Language, label: ButtonLabel, path = "") {
   if (!env.webAppUrl?.startsWith("https://")) return undefined;
   return new InlineKeyboard().webApp(botMessages[lang][label], env.webAppUrl.replace(/\/$/, "") + path);
+}
+
+/** Public URL of a legal page; the pages are reachable without signing in */
+export function legalUrl(page: "privacy" | "terms"): string | null {
+  return env.webAppUrl ? `${env.webAppUrl.replace(/\/$/, "")}/legal/${page}` : null;
 }
 
 function formatDate(date: Date, lang: Language): string {
@@ -53,6 +60,31 @@ export function createBot(token: string): Bot {
   b.command(["paysupport", "support"], async (ctx) => {
     const lang = normalizeLanguage(ctx.from?.language_code);
     await ctx.reply(botMessages[lang].paySupport(env.supportContact));
+  });
+
+  b.command(["privacy", "terms"], async (ctx) => {
+    const lang = normalizeLanguage(ctx.from?.language_code);
+    const privacy = legalUrl("privacy");
+    const terms = legalUrl("terms");
+    if (!privacy || !terms) return;
+    await ctx.reply(botMessages[lang].legal(privacy, terms), { link_preview_options: { is_disabled: true } });
+  });
+
+  // Moderator decisions on reports: mod:<h|k>:<u|v>:<id>
+  b.callbackQuery(/^mod:([hk]):([uv]):(.+)$/, async (ctx) => {
+    if (!env.moderatorIds.includes(String(ctx.from.id))) {
+      await ctx.answerCallbackQuery();
+      return;
+    }
+    const [, action, kind, id] = ctx.match;
+    const type: ReportTarget = kind === "u" ? "user" : "vacancy";
+    const hide = action === "h";
+    const { changed } = await resolveReports(type, id, hide);
+    const moderator = await db.user.findUnique({ where: { telegramId: BigInt(ctx.from.id) }, select: { language: true } });
+    const m = botMessages[(moderator?.language as Language) ?? normalizeLanguage(ctx.from.language_code)];
+    await ctx.answerCallbackQuery({ text: hide ? m.modHidden : m.modKept });
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
+    if (hide && changed) await notifyHiddenOwner(type, id, ctx.api);
   });
 
   b.on("pre_checkout_query", async (ctx) => {
@@ -106,6 +138,11 @@ export function createBot(token: string): Bot {
 
     if (!user) {
       await ctx.reply(m.needApp, { reply_markup: openAppKeyboard(lang, "openApp") });
+      return;
+    }
+    // A face is personal data: store it only after the user accepted the policy
+    if (!user.consentAt) {
+      await ctx.reply(m.needConsent, { reply_markup: openAppKeyboard(lang, "openApp") });
       return;
     }
 
@@ -172,6 +209,7 @@ export async function startBot(): Promise<void> {
   }
   bot = createBot(env.botToken);
   await bot.init();
+  await configureBotProfile(bot).catch((err) => console.error("[bot] profile setup failed:", err));
 
   // The chat's menu button opens the mini app at this environment's WEBAPP_URL,
   // so every bot points at its own deployment without a BotFather step.
@@ -190,6 +228,24 @@ export async function startBot(): Promise<void> {
   } else {
     await bot.api.setWebhook(env.webhookUrl!, { secret_token: env.webhookSecret! });
     console.log(`[bot] @${bot.botInfo.username} webhook → ${env.webhookUrl}`);
+  }
+}
+
+/** Menu button into the app and the command list, so a fresh bot works without BotFather setup */
+async function configureBotProfile(b: Bot): Promise<void> {
+  if (env.webAppUrl?.startsWith("https://")) {
+    await b.api.setChatMenuButton({ menu_button: { type: "web_app", text: "Cadry", web_app: { url: env.webAppUrl } } });
+  }
+  for (const lang of ["en", "ru"] as const) {
+    const c = botMessages[lang].commands;
+    await b.api.setMyCommands(
+      [
+        { command: "start", description: c.start },
+        { command: "privacy", description: c.privacy },
+        { command: "paysupport", description: c.paysupport },
+      ],
+      lang === "en" ? {} : { language_code: lang },
+    );
   }
 }
 
@@ -232,11 +288,13 @@ export async function notifyUser(
   user: { telegramId: bigint; language: string },
   text: (lang: Language) => string,
   button?: { label: "openApplicants" | "openSearch" | "openApp"; path: string },
+  // Handlers pass their own bot's api; everyone else uses the running bot
+  api: Bot["api"] | undefined = bot?.api,
 ): Promise<void> {
-  if (!bot) return;
+  if (!api) return;
   const lang: Language = user.language === "ru" ? "ru" : "en";
   try {
-    await bot.api.sendMessage(Number(user.telegramId), text(lang), {
+    await api.sendMessage(Number(user.telegramId), text(lang), {
       reply_markup: button ? openAppKeyboard(lang, button.label, button.path) : undefined,
       link_preview_options: { is_disabled: true },
     });
@@ -244,5 +302,74 @@ export async function notifyUser(
     // 403: blocked the bot; 400: chat not found (never started it, or seeded test users)
     if (err instanceof GrammyError && (err.error_code === 403 || err.error_code === 400)) return;
     console.error("[bot] notify failed:", err);
+  }
+}
+
+/** Tell the owner that moderation hid their profile or vacancy */
+async function notifyHiddenOwner(type: ReportTarget, id: string, api = bot?.api): Promise<void> {
+  if (type === "user") {
+    const user = await db.user.findUnique({ where: { id }, select: { telegramId: true, language: true } });
+    if (user) await notifyUser(user, (lang) => botMessages[lang].profileHidden(env.supportContact), undefined, api);
+    return;
+  }
+  const vacancy = await db.vacancy.findUnique({
+    where: { id },
+    select: { title: true, user: { select: { telegramId: true, language: true } } },
+  });
+  if (vacancy) {
+    await notifyUser(vacancy.user, (lang) => botMessages[lang].vacancyHidden(vacancy.title, env.supportContact), undefined, api);
+  }
+}
+
+/**
+ * Send a new report to every moderator with Open / Hide / Keep buttons.
+ * A report that auto-hid its target also tells the owner right away.
+ */
+export async function notifyModerators(report: {
+  targetType: ReportTarget;
+  targetId: string;
+  reason: ReportReason;
+  comment: string | null;
+  openReports: number;
+  autoHidden: boolean;
+}): Promise<void> {
+  if (report.autoHidden) await notifyHiddenOwner(report.targetType, report.targetId);
+  if (!bot || env.moderatorIds.length === 0) return;
+
+  const kind = report.targetType === "user" ? "u" : "v";
+  const target =
+    report.targetType === "user"
+      ? await db.user.findUnique({ where: { id: report.targetId }, select: { name: true, tgUsername: true } })
+      : await db.vacancy.findUnique({ where: { id: report.targetId }, select: { title: true } });
+  if (!target) return;
+
+  const moderators = await db.user.findMany({
+    where: { telegramId: { in: env.moderatorIds.map((id) => BigInt(id)) } },
+    select: { telegramId: true, language: true },
+  });
+  const langOf = new Map(moderators.map((m) => [String(m.telegramId), m.language as Language]));
+
+  for (const modId of env.moderatorIds) {
+    const lang: Language = langOf.get(modId) ?? "ru";
+    const m = botMessages[lang];
+    const what =
+      "title" in target
+        ? m.modTargetVacancy(target.title)
+        : m.modTargetUser([target.name, target.tgUsername && `@${target.tgUsername}`].filter(Boolean).join(" ") || report.targetId);
+    const keyboard = new InlineKeyboard();
+    if (env.webAppUrl?.startsWith("https://")) {
+      const path = report.targetType === "user" ? `/user/${report.targetId}` : `/vacancy/${report.targetId}`;
+      keyboard.webApp(m.modOpen, env.webAppUrl.replace(/\/$/, "") + path).row();
+    }
+    keyboard.text(m.modHide, `mod:h:${kind}:${report.targetId}`).text(m.modKeep, `mod:k:${kind}:${report.targetId}`);
+    try {
+      await bot.api.sendMessage(
+        Number(modId),
+        m.modReport(what, m.modReasons[report.reason], report.comment, report.openReports, report.autoHidden),
+        { reply_markup: keyboard },
+      );
+    } catch (err) {
+      console.error("[bot] could not notify moderator", modId, err);
+    }
   }
 }

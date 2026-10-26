@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import sharp from "sharp";
+import { LEGAL_VERSION } from "@cadry/types";
 
 /**
  * Integration tests against the running dev API (npm run dev) with
@@ -10,6 +11,7 @@ const API = process.env.API_URL ?? "http://localhost:3003";
 const SAVVA = { id: 1, first_name: "Savva", username: "savva", language_code: "ru" };
 const ANN = { id: 900001, first_name: "Ann", last_name: "Tester", username: "ann_test", language_code: "ru" };
 const BOB = { id: 900002, first_name: "Bob", username: "bob_test", language_code: "de" };
+const DEE = { id: 900005, first_name: "Dee", username: "dee_test", language_code: "en" };
 const SARAH_ID = "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d";
 
 type Json = { success: boolean; data?: any; error?: string };
@@ -227,29 +229,30 @@ describe("vacancies & applications", () => {
   });
 });
 
-describe("uploads", () => {
-  function tinyPdf(text: string): Buffer {
-    const objs = [
-      "<< /Type /Catalog /Pages 2 0 R >>",
-      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-      "",
-      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    ];
-    const stream = `BT /F1 14 Tf 20 150 Td (${text}) Tj ET`;
-    objs[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
-    let out = "%PDF-1.4\n";
-    const offs: number[] = [];
-    objs.forEach((o, i) => {
-      offs.push(out.length);
-      out += `${i + 1} 0 obj\n${o}\nendobj\n`;
-    });
-    const xref = out.length;
-    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
-    out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-    return Buffer.from(out, "latin1");
-  }
+/** Smallest valid one-page PDF with the given text, for resume uploads */
+function tinyPdf(text: string): Buffer {
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    "",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  const stream = `BT /F1 14 Tf 20 150 Td (${text}) Tj ET`;
+  objs[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+  let out = "%PDF-1.4\n";
+  const offs: number[] = [];
+  objs.forEach((o, i) => {
+    offs.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(out, "latin1");
+}
 
+describe("uploads", () => {
   async function upload(path: string, file: Blob, name: string, token: string) {
     const form = new FormData();
     form.append("file", file, name);
@@ -261,7 +264,7 @@ describe("uploads", () => {
     const pdf = tinyPdf("Ann Tester QA Engineer");
     const r = await upload("/upload/resume", new Blob([pdf], { type: "application/pdf" }), "cv.pdf", ann.token);
     expect(r.status).toBe(200);
-    expect(r.json.data.resumeUrl).toMatch(/^\/api\/media\/resumes\/[0-9a-f-]{36}\.pdf$/);
+    expect(r.json.data.resumeUrl).toMatch(/^\/api\/media\/resumes\/[a-z0-9]+-[0-9a-f-]{36}\.pdf$/);
     expect(r.json.data.resumeText).toContain("Ann Tester QA Engineer");
 
     const file = await fetch(`${API}${r.json.data.resumeUrl}`);
@@ -284,7 +287,7 @@ describe("uploads", () => {
       .toBuffer();
     const r = await upload("/upload", new Blob([photo], { type: "image/jpeg" }), "me.jpg", ann.token);
     expect(r.status).toBe(200);
-    expect(r.json.data.url).toMatch(/^\/api\/media\/images\/[0-9a-f-]{36}\.webp$/);
+    expect(r.json.data.url).toMatch(/^\/api\/media\/images\/[a-z0-9]+-[0-9a-f-]{36}\.webp$/);
 
     const stored = Buffer.from(await (await fetch(`${API}${r.json.data.url}`)).arrayBuffer());
     const meta = await sharp(stored).metadata();
@@ -374,5 +377,53 @@ describe("plans, limits and AI gates", () => {
     await setPlan("pro");
     const pro = await call("GET", "/me/views", undefined, ann.token);
     expect(pro.json.data.viewers.map((v: any) => v.id)).toContain(bob.user.id);
+  });
+});
+
+describe("consent, reports and account deletion", () => {
+  it("accepts only the current version of the terms", async () => {
+    expect((await call("GET", "/auth/me", undefined, bob.token)).json.data.consentVersion).toBeNull();
+    const old = await call("POST", "/me/consent", { version: "2020-01-01" }, bob.token);
+    expect(old.status).toBe(409);
+    const ok = await call("POST", "/me/consent", { version: LEGAL_VERSION }, bob.token);
+    expect(ok.status).toBe(200);
+    expect(ok.json.data.consentVersion).toBe(LEGAL_VERSION);
+    // other people never see it
+    expect((await call("GET", `/users/${bob.user.id}`, undefined, ann.token)).json.data.consentVersion).toBeUndefined();
+  });
+
+  it("files a report and rejects bad or self reports", async () => {
+    const bad = await call("POST", "/reports", { targetType: "user", targetId: SARAH_ID, reason: "boring" }, ann.token);
+    expect(bad.status).toBe(400);
+    const self = await call("POST", "/reports", { targetType: "user", targetId: ann.user.id, reason: "spam" }, ann.token);
+    expect(self.status).toBe(400);
+    const missing = await call("POST", "/reports", { targetType: "vacancy", targetId: "nope", reason: "spam" }, ann.token);
+    expect(missing.status).toBe(404);
+    const ok = await call("POST", "/reports", { targetType: "user", targetId: bob.user.id, reason: "fake", comment: "test" }, ann.token);
+    expect(ok.status).toBe(200);
+    expect((await call("POST", "/reports", { targetType: "user", targetId: bob.user.id, reason: "fake" })).status).toBe(401);
+  });
+
+  it("deletes the account with its files; the next sign-in starts from scratch", async () => {
+    let dee = await login(DEE);
+    await call("POST", "/me/consent", { version: LEGAL_VERSION }, dee.token);
+    const resume = await (async () => {
+      const form = new FormData();
+      form.append("file", new Blob([tinyPdf("Dee resume")], { type: "application/pdf" }), "cv.pdf");
+      const res = await fetch(`${API}/api/upload/resume`, { method: "POST", headers: { Authorization: `Bearer ${dee.token}` }, body: form });
+      return ((await res.json()) as Json).data.resumeUrl as string;
+    })();
+    expect((await fetch(`${API}${resume}`)).status).toBe(200);
+
+    const del = await call("DELETE", "/me", undefined, dee.token);
+    expect(del.status).toBe(200);
+    expect((await fetch(`${API}${resume}`)).status).toBe(404);
+    expect((await call("GET", `/users/${dee.user.id}`)).status).toBe(404);
+
+    const oldId = dee.user.id;
+    dee = await login(DEE);
+    expect(dee.user.id).not.toBe(oldId);
+    expect(dee.user).toMatchObject({ consentVersion: null, resumeUrl: null, onboarded: false });
+    await call("DELETE", "/me", undefined, dee.token);
   });
 });

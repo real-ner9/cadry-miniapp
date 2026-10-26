@@ -20,6 +20,21 @@ interface BotStrings {
   savedSearchMatches: (query: string, lines: string[]) => string;
   openApplicants: string;
   openSearch: string;
+  needConsent: string;
+  legal: (privacyUrl: string, termsUrl: string) => string;
+  accountDeleted: string;
+  profileHidden: (contact: string) => string;
+  vacancyHidden: (title: string, contact: string) => string;
+  modReport: (what: string, reason: string, comment: string | null, total: number, autoHidden: boolean) => string;
+  modTargetUser: (name: string) => string;
+  modTargetVacancy: (title: string) => string;
+  modReasons: Record<"video" | "fake" | "spam" | "offensive" | "other", string>;
+  modOpen: string;
+  modHide: string;
+  modKeep: string;
+  modHidden: string;
+  modKept: string;
+  commands: { start: string; privacy: string; paysupport: string };
 }
 
 export const botMessages: Record<Language, BotStrings> = {
@@ -51,6 +66,32 @@ export const botMessages: Record<Language, BotStrings> = {
     savedSearchMatches: (query, lines) => `New candidates for your search «${query}»:\n\n${lines.join("\n")}`,
     openApplicants: "Open applicants",
     openSearch: "Open search",
+    needConsent: "Open Cadry and accept the terms first, then send your video note.",
+    legal: (privacyUrl, termsUrl) => `Privacy policy: ${privacyUrl}\nTerms of use: ${termsUrl}`,
+    accountDeleted:
+      "Your Cadry account is deleted: profile, video note, resume, vacancies and shortlist are gone. Thanks for trying Cadry. Open the app any time to start over.",
+    profileHidden: (contact) =>
+      `Your profile was hidden from search after complaints from other users: it seems to break the Cadry rules. If you think this is a mistake, write to ${contact}.`,
+    vacancyHidden: (title, contact) =>
+      `Your vacancy «${title}» was hidden after complaints from other users. If you think this is a mistake, write to ${contact}.`,
+    modReport: (what, reason, comment, total, autoHidden) =>
+      `⚠️ Report: ${what}\nReason: ${reason}${comment ? `\nComment: ${comment}` : ""}\nOpen reports: ${total}` +
+      (autoHidden ? "\n\nHidden automatically until you decide." : ""),
+    modTargetUser: (name) => `profile ${name}`,
+    modTargetVacancy: (title) => `vacancy «${title}»`,
+    modReasons: {
+      video: "inappropriate video",
+      fake: "fake or someone else's identity",
+      spam: "spam or ads",
+      offensive: "offensive content",
+      other: "other",
+    },
+    modOpen: "Open",
+    modHide: "Hide",
+    modKeep: "Keep",
+    modHidden: "Hidden ✅ The owner was notified.",
+    modKept: "Kept ✅ Reports closed.",
+    commands: { start: "Open Cadry", privacy: "Privacy policy and terms", paysupport: "Payment support" },
   },
   ru: {
     welcome:
@@ -80,5 +121,31 @@ export const botMessages: Record<Language, BotStrings> = {
     savedSearchMatches: (query, lines) => `Новые кандидаты по поиску «${query}»:\n\n${lines.join("\n")}`,
     openApplicants: "Открыть отклики",
     openSearch: "Открыть поиск",
+    needConsent: "Сначала открой Cadry и прими условия, а потом отправь кружок.",
+    legal: (privacyUrl, termsUrl) => `Политика конфиденциальности: ${privacyUrl}\nПользовательское соглашение: ${termsUrl}`,
+    accountDeleted:
+      "Аккаунт Cadry удалён: профиль, кружок, резюме, вакансии и избранное стёрты. Спасибо, что попробовал Cadry. Открой приложение в любой момент, чтобы начать заново.",
+    profileHidden: (contact) =>
+      `Твой профиль скрыт из поиска после жалоб других пользователей: похоже, он нарушает правила Cadry. Если это ошибка, напиши ${contact}.`,
+    vacancyHidden: (title, contact) =>
+      `Вакансия «${title}» скрыта после жалоб других пользователей. Если это ошибка, напиши ${contact}.`,
+    modReport: (what, reason, comment, total, autoHidden) =>
+      `⚠️ Жалоба: ${what}\nПричина: ${reason}${comment ? `\nКомментарий: ${comment}` : ""}\nОткрытых жалоб: ${total}` +
+      (autoHidden ? "\n\nСкрыто автоматически до твоего решения." : ""),
+    modTargetUser: (name) => `профиль ${name}`,
+    modTargetVacancy: (title) => `вакансия «${title}»`,
+    modReasons: {
+      video: "неприемлемое видео",
+      fake: "фейк или чужая личность",
+      spam: "спам или реклама",
+      offensive: "оскорбительный контент",
+      other: "другое",
+    },
+    modOpen: "Открыть",
+    modHide: "Скрыть",
+    modKeep: "Оставить",
+    modHidden: "Скрыто ✅ Владельцу отправлено уведомление.",
+    modKept: "Оставлено ✅ Жалобы закрыты.",
+    commands: { start: "Открыть Cadry", privacy: "Политика и условия", paysupport: "Помощь с оплатой" },
   },
 };

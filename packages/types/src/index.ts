@@ -35,3 +35,5 @@ export type {
   ProfileViewsSummary,
 } from "./billing";
 export { PLANS, PLAN_LIMITS, PLAN_LIMIT_ERROR, planHas } from "./billing";
+export type { ReportReason, ReportTarget, ReportPayload } from "./legal";
+export { LEGAL_VERSION, REPORT_REASONS } from "./legal";

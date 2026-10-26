@@ -21,6 +21,8 @@ export interface User {
   name: string | null;
   /** Only present on the viewer's own profile */
   email?: string | null;
+  /** Own profile only: accepted LEGAL_VERSION, null until the user accepts */
+  consentVersion?: string | null;
   title: string;
   bio: string;
   location: string;

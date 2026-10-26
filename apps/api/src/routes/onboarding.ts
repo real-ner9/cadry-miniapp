@@ -96,6 +96,8 @@ onboardingRoutes.post("/dev-reset", async (c) => {
       resumeText: null,
       plan: "free",
       planUntil: null,
+      consentAt: null,
+      consentVersion: null,
     },
   });
   await db.aiUsage.deleteMany({ where: { userId: updated.id } });

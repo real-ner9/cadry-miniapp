@@ -1,7 +1,9 @@
 import {
   CreateBucketCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -72,3 +74,22 @@ export async function downloadFromS3(key: string): Promise<Buffer> {
   if (!res.Body) throw new Error(`S3 object has no body: ${key}`);
   return Buffer.from(await res.Body.transformToByteArray());
 }
+
+/** Deletes every object whose key starts with prefix; returns how many were removed */
+export async function deleteByPrefix(prefix: string): Promise<number> {
+  let removed = 0;
+  let token: string | undefined;
+  do {
+    const page = await s3.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }));
+    const keys = (page.Contents ?? []).map((o) => ({ Key: o.Key! }));
+    if (keys.length > 0) {
+      await s3.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: keys, Quiet: true } }));
+      removed += keys.length;
+    }
+    token = page.NextContinuationToken;
+  } while (token);
+  return removed;
+}
+
+/** Folders that hold a user's files; every key there starts with `<folder>/<userId>-` */
+export const USER_MEDIA_FOLDERS = ["video-notes", "images", "resumes"] as const;

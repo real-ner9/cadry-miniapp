@@ -59,7 +59,7 @@ uploadRoutes.post("/", async (c) => {
       return c.json<ApiResponse>({ success: false, error: "Could not read this image, try a jpg or png" }, 400);
     }
 
-    const filename = `images/${crypto.randomUUID()}.webp`;
+    const filename = `images/${c.get("userId")}-${crypto.randomUUID()}.webp`;
     const url = await uploadToS3(image, filename, "image/webp");
     return c.json<ApiResponse<{ url: string; filename: string }>>({ success: true, data: { url, filename } });
   } catch (err) {
@@ -82,8 +82,9 @@ uploadRoutes.post("/resume", async (c) => {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    // Unguessable name: /api/media has no auth, the link itself is the access
-    const resumeUrl = await uploadToS3(buffer, `resumes/${crypto.randomUUID()}.pdf`, "application/pdf");
+    // Unguessable name: /api/media has no auth, the link itself is the access.
+    // The user id prefix lets account deletion find every file.
+    const resumeUrl = await uploadToS3(buffer, `resumes/${userId}-${crypto.randomUUID()}.pdf`, "application/pdf");
 
     let resumeText = "";
     try {

@@ -1,5 +1,6 @@
 import { planHas } from "@cadry/types";
 import { db } from "./db.js";
+import { visibleUser } from "./moderation.js";
 import { toUser } from "./mappers.js";
 import { effectivePlan } from "./plans.js";
 import { isAiEnabled } from "./ai/client.js";
@@ -39,7 +40,7 @@ export async function runSavedSearchCheck(): Promise<{ checked: number; notified
       const startedAt = new Date();
       const fresh = await db.user.findMany({
         where: {
-          onboarded: true,
+          ...visibleUser,
           updatedAt: { gt: s.lastCheckedAt },
           id: { notIn: [s.userId, ...s.notifiedUserIds] },
         },

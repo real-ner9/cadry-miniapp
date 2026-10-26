@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { ApiResponse, CreateVacancyPayload, Vacancy, VacancyDetail, VacancyType } from "@cadry/types";
 import { db } from "../lib/db.js";
+import { visibleVacancy } from "../lib/moderation.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { optionalUserId } from "../lib/auth.js";
 import { PLAN_LIMITS } from "@cadry/types";
@@ -32,8 +33,10 @@ vacancyRoutes.get("/", async (c) => {
   const limit = Math.min(Number(c.req.query("limit")) || 50, 100);
   const offset = Number(c.req.query("offset")) || 0;
 
+  const viewerId = optionalUserId(c.req.header("Authorization"));
+  // Owners still see their own hidden vacancies
   const rows = await db.vacancy.findMany({
-    where: userId ? { userId } : undefined,
+    where: { ...(userId ? { userId } : {}), ...(userId && userId === viewerId ? {} : visibleVacancy) },
     orderBy: { createdAt: "desc" },
     take: limit,
     skip: offset,
@@ -46,9 +49,13 @@ vacancyRoutes.get("/:id", async (c) => {
   const id = c.req.param("id");
   const viewerId = optionalUserId(c.req.header("Authorization"));
 
-  const row = await db.vacancy.findUnique({ where: { id }, include: { user: { select: vacancyAuthorSelect } } });
-  if (!row) return c.json<ApiResponse>({ success: false, error: "Vacancy not found" }, 404);
+  const row = await db.vacancy.findUnique({
+    where: { id },
+    include: { user: { select: { ...vacancyAuthorSelect, hiddenAt: true } } },
+  });
+  if (!row || ((row.hiddenAt || row.user.hiddenAt) && row.userId !== viewerId)) return c.json<ApiResponse>({ success: false, error: "Vacancy not found" }, 404);
 
+  const { hiddenAt: _authorHidden, ...author } = row.user;
   let applied: boolean | undefined;
   if (viewerId) {
     const application = await db.vacancyApplication.findUnique({
@@ -60,7 +67,7 @@ vacancyRoutes.get("/:id", async (c) => {
 
   return c.json<ApiResponse<VacancyDetail>>({
     success: true,
-    data: { ...toVacancy(row), author: row.user, ...(applied !== undefined && { applied }) },
+    data: { ...toVacancy(row), author, ...(applied !== undefined && { applied }) },
   });
 });
 

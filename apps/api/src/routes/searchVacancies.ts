@@ -5,6 +5,7 @@ import type {
   VacancySearchResult,
 } from "@cadry/types";
 import { db } from "../lib/db.js";
+import { visibleVacancy } from "../lib/moderation.js";
 
 export const searchVacanciesRoutes = new Hono();
 
@@ -54,7 +55,7 @@ searchVacanciesRoutes.get("/", async (c) => {
     // Parallel execution: fetch vacancies and count total
     const [vacancies, total] = await Promise.all([
       db.vacancy.findMany({
-        where,
+        where: { ...where, ...visibleVacancy },
         include: {
           user: {
             select: {
@@ -71,7 +72,7 @@ searchVacanciesRoutes.get("/", async (c) => {
         take: limit,
         skip: offset,
       }),
-      db.vacancy.count({ where }),
+      db.vacancy.count({ where: { ...where, ...visibleVacancy } }),
     ]);
 
     // Map to VacancySearchResult

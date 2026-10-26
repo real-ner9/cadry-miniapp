@@ -28,7 +28,7 @@ shortlistRoutes.get("/", async (c) => {
   const ownerId = c.get("userId");
   const stage = c.req.query("stage");
   const rows = await db.shortlist.findMany({
-    where: { ownerId, ...(isShortlistStage(stage) ? { stage } : {}) },
+    where: { ownerId, candidate: { hiddenAt: null }, ...(isShortlistStage(stage) ? { stage } : {}) },
     include: { candidate: { select: userSummarySelect } },
     orderBy: { updatedAt: "desc" },
   });

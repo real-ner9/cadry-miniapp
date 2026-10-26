@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { Hono, type Context } from "hono";
 import type { AiUsageKind, ApiResponse, CandidateAnalysis, CompareResult, Plan, ProfileReview, VacancyDraft } from "@cadry/types";
 import { db } from "../lib/db.js";
+import { visibleUser } from "../lib/moderation.js";
 import { toUser } from "../lib/mappers.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { isAiEnabled } from "../lib/ai/client.js";
@@ -73,7 +74,7 @@ aiRoutes.post("/analysis", async (c) => {
 
   const body = await c.req.json<{ candidateId?: string; vacancyId?: string; query?: string }>().catch(() => null);
   const row = body?.candidateId ? await db.user.findUnique({ where: { id: body.candidateId } }) : null;
-  if (!row || !row.onboarded) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
+  if (!row || !row.onboarded || row.hiddenAt) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
 
   const role = await resolveRole(body?.vacancyId, body?.query);
   const key = cacheKey(["analysis", plan, language, row.id, row.updatedAt, role]);
@@ -94,7 +95,7 @@ aiRoutes.post("/compare", async (c) => {
   if (ids.length < 2 || ids.length > 4) {
     return c.json<ApiResponse>({ success: false, error: "Pick 2 to 4 candidates" }, 400);
   }
-  const rows = await db.user.findMany({ where: { id: { in: ids }, onboarded: true } });
+  const rows = await db.user.findMany({ where: { id: { in: ids }, ...visibleUser } });
   if (rows.length !== ids.length) return c.json<ApiResponse>({ success: false, error: "User not found" }, 404);
 
   const role = await resolveRole(body?.vacancyId, body?.query);
