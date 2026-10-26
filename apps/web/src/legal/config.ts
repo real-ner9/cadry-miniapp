@@ -8,7 +8,7 @@ export const LEGAL_OPERATOR = {
 };
 
 /** Where people write about their data, payments and complaints */
-export const LEGAL_CONTACT = "@ner9";
+export const LEGAL_CONTACT = "@real_ner9";
 
 /** Country whose law governs the terms (also where disputes are heard) */
 export const LEGAL_JURISDICTION = {
