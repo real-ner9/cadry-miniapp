@@ -47,6 +47,7 @@ function privacyRu(): LegalDocument {
           "Видеокружок, который вы отправляете боту: на нём ваше лицо и голос. Кружок обязателен для профиля: он подтверждает, что за профилем стоит реальный человек.",
           "Данные профиля, которые вы вводите сами: имя, должность, город, опыт, навыки, текст «о себе», фото, email (по желанию).",
           "Резюме в PDF и текст, который мы из него извлекаем.",
+          "Видеоответы на вопросы вакансий, которые вы записываете в боте при отклике, и их расшифровка в текст.",
           "Действия в сервисе: вакансии, отклики, избранное с заметками и этапами найма, сохранённые поиски, просмотры профилей, жалобы.",
           "Платежи: тариф, сумма в Telegram Stars и идентификатор платежа. Данные банковских карт мы не получаем: оплата проходит внутри Telegram.",
           "Технические данные: журналы сервера с IP-адресом, временем и адресом запроса.",
@@ -73,23 +74,24 @@ function privacyRu(): LegalDocument {
         title: "5. AI-функции",
         paragraphs: [
           "Для поиска, оценки откликов, разбора и сравнения кандидатов, черновиков вакансий и разбора профиля мы передаём текст профилей, резюме, вакансий и запросов модели Claude компании Anthropic, PBC (США). По условиям Anthropic данные, переданные через API, не используются для обучения моделей.",
-          "AI работает только с текстом. Видео, лицо и голос AI не анализирует. Оценки AI — подсказка для человека: решение о найме принимает работодатель, а не алгоритм.",
+          "Речь из видеоответов на вопросы вакансий переводится в текст сервисом распознавания речи OpenAI, L.L.C. (США). Расшифровку видит работодатель, которому вы откликнулись, и она учитывается в AI-оценке отклика. По условиям OpenAI данные, переданные через API, не используются для обучения моделей.",
+          "AI оценивает только смысл сказанного и написанного. Лицо, внешность, возраст, акцент и голос AI не оценивает. Оценки AI — подсказка для человека: решение о найме принимает работодатель, а не алгоритм.",
         ],
       },
       {
         title: "6. Кто видит ваши данные",
         list: [
           "Другие пользователи Cadry видят ваш профиль: имя, фото, кружок, должность, город, опыт, навыки, «о себе» и резюме. Email, история платежей и жалобы не видны никому, кроме вас и нас.",
-          "Владелец вакансии видит, кто откликнулся. Пользователи платных тарифов видят, кто смотрел их профиль.",
+          "Владелец вакансии видит, кто откликнулся, а также ваши видеоответы на её вопросы и их расшифровку. Пользователи платных тарифов видят, кто смотрел их профиль.",
           "Файлы (кружки, фото, резюме) открываются по длинным случайным ссылкам. Любой, у кого есть такая ссылка, может открыть файл, поэтому не пересылайте ссылки тем, кому не доверяете.",
-          "Подрядчики, без которых сервис не работает: Telegram (платформа, бот и платежи), Anthropic (AI-функции), провайдеры хостинга и сети доставки контента. Они получают только то, что нужно для их задачи.",
+          "Подрядчики, без которых сервис не работает: Telegram (платформа, бот и платежи), Anthropic (AI-функции), OpenAI (распознавание речи в видеоответах), провайдеры хостинга и сети доставки контента. Они получают только то, что нужно для их задачи.",
           "Государственные органы — только по законному требованию.",
         ],
       },
       {
         title: "7. Передача за границу",
         paragraphs: [
-          "Telegram и Anthropic обрабатывают данные за пределами вашей страны, в том числе в США. Давая согласие, вы соглашаетесь и с такой передачей.",
+          "Telegram, Anthropic и OpenAI обрабатывают данные за пределами вашей страны, в том числе в США. Давая согласие, вы соглашаетесь и с такой передачей.",
         ],
       },
       {
@@ -149,6 +151,7 @@ function privacyEn(): LegalDocument {
           "The video note you send to the bot, which shows your face and voice. A profile requires one: it confirms a real person is behind it.",
           "Profile details you enter: name, job title, city, experience, skills, about text, photo and email (optional).",
           "Your PDF resume and the text we extract from it.",
+          "Video answers to vacancy questions that you record in the bot when applying, and their transcripts.",
           "Your activity: vacancies, applications, shortlist with notes and hiring stages, saved searches, profile views and reports.",
           "Payments: plan, amount in Telegram Stars and payment id. We never receive card details: payment happens inside Telegram.",
           "Technical data: server logs with IP address, time and requested address.",
@@ -175,23 +178,24 @@ function privacyEn(): LegalDocument {
         title: "5. AI features",
         paragraphs: [
           "For search, applicant scoring, candidate analysis and comparison, vacancy drafts and profile reviews we send the text of profiles, resumes, vacancies and queries to the Claude model of Anthropic, PBC (USA). Under Anthropic's terms, data sent through its API isn't used to train models.",
-          "AI works with text only. It doesn't analyse video, faces or voices. AI scores are a hint for a person: the employer, not an algorithm, makes the hiring decision.",
+          "Speech in your video answers to vacancy questions is turned into text by the speech recognition service of OpenAI, L.L.C. (USA). The employer you applied to sees the transcript, and it counts in the AI score of your application. Under OpenAI's terms, data sent through its API isn't used to train models.",
+          "AI judges only the meaning of what was said and written. It doesn't assess faces, appearance, age, accent or voice. AI scores are a hint for a person: the employer, not an algorithm, makes the hiring decision.",
         ],
       },
       {
         title: "6. Who sees your data",
         list: [
           "Other Cadry users see your profile: name, photo, video note, job title, city, experience, skills, about text and resume. Your email, payment history and reports are visible only to you and us.",
-          "A vacancy owner sees who applied. Paid plans show who viewed your profile.",
+          "A vacancy owner sees who applied, plus your video answers to its questions and their transcripts. Paid plans show who viewed your profile.",
           "Files (video notes, photos, resumes) open through long random links. Anyone who has such a link can open the file, so don't share links with people you don't trust.",
-          "Providers the service can't run without: Telegram (platform, bot and payments), Anthropic (AI features), hosting and content delivery providers. Each gets only what its task needs.",
+          "Providers the service can't run without: Telegram (platform, bot and payments), Anthropic (AI features), OpenAI (speech recognition for video answers), hosting and content delivery providers. Each gets only what its task needs.",
           "Authorities, only on a lawful request.",
         ],
       },
       {
         title: "7. International transfers",
         paragraphs: [
-          "Telegram and Anthropic process data outside your country, including in the USA. By giving consent you agree to these transfers.",
+          "Telegram, Anthropic and OpenAI process data outside your country, including in the USA. By giving consent you agree to these transfers.",
         ],
       },
       {
@@ -278,7 +282,7 @@ function termsRu(): LegalDocument {
       {
         title: "6. AI-функции",
         paragraphs: [
-          "Оценки, разборы и черновики от AI могут ошибаться. Это подсказка, а не основание для решения: проверяйте выводы сами. AI работает только с текстом и не оценивает внешность, лицо или голос.",
+          "Оценки, разборы и черновики от AI могут ошибаться. Это подсказка, а не основание для решения: проверяйте выводы сами. AI оценивает только смысл ответов: видеоответы сначала переводятся в текст, внешность, лицо и голос не оцениваются.",
         ],
       },
       {
@@ -366,7 +370,7 @@ function termsEn(): LegalDocument {
       {
         title: "6. AI features",
         paragraphs: [
-          "AI scores, analyses and drafts can be wrong. They are a hint, not a basis for a decision: check them yourself. AI works with text only and doesn't judge appearance, faces or voices.",
+          "AI scores, analyses and drafts can be wrong. They are a hint, not a basis for a decision: check them yourself. AI judges only what answers say: video answers are turned into text first, and appearance, faces and voices aren't assessed.",
         ],
       },
       {

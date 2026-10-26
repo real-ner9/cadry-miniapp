@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { t, SEED, resetDevUser, setDevPlan, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
+import { t, SEED, OTHER_USER, resetDevUser, setDevPlan, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -171,8 +171,8 @@ test("create vacancy → owner actions → applicants list", async ({ page, requ
   await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("QA Automation Engineer");
   await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Playwright, TypeScript, CI pipelines. Remote-first team.");
   await page.getByRole("button", { name: t.jobs.create }).click();
-  await expect(page).toHaveURL(/\/vacancy\/[a-z0-9]+$/);
   await expect(page.getByRole("heading", { name: "QA Automation Engineer" })).toBeVisible();
+  await expect(page).not.toHaveURL(/\/vacancy\/new$/);
   await expect(page.getByRole("button", { name: new RegExp(t.jobs.applicants) })).toBeVisible();
   await shot(page, "12-vacancy-own");
 
@@ -188,6 +188,85 @@ test("create vacancy → owner actions → applicants list", async ({ page, requ
   const list = await api(request, token, "get", `/vacancies?userId=${SEED.savvaId}`);
   const mine = (list.json.data as { id: string; title: string }[]).find((v) => v.title === "QA Automation Engineer");
   if (mine) expect((await api(request, token, "delete", `/vacancies/${mine.id}`)).status).toBe(200);
+});
+
+test("interview: questions on a vacancy, answers by video note, owner reads transcripts", async ({ page, request }) => {
+  // Handing over to the bot chat would leave the app for t.me; the bot side is covered by the API tests
+  await page.addInitScript(() => {
+    window.open = () => null;
+  });
+  await page.route(/^https:\/\/(t|telegram)\.me\//, (route) => route.abort());
+  const savva = await apiLogin(request);
+  const ivan = await apiLogin(request, OTHER_USER);
+  const ivanId = (await api(request, ivan, "get", "/auth/me")).json.data.id as string;
+  // A failed earlier run may have left vacancies behind (Ivan is on Free: one vacancy)
+  const cleanup = async () => {
+    for (const [token, userId, title] of [
+      [savva, SEED.savvaId, "Barista, morning shifts"],
+      [ivan, ivanId, "Night courier"],
+    ] as const) {
+      const list = (await api(request, token, "get", `/vacancies?userId=${userId}`)).json.data as { id: string; title: string }[];
+      for (const v of list.filter((v) => v.title === title)) await api(request, token, "delete", `/vacancies/${v.id}`);
+    }
+  };
+  await cleanup();
+  await api(request, ivan, "post", "/onboarding/dev-reset");
+  await api(request, ivan, "post", "/onboarding/dev-verify");
+  await api(request, ivan, "post", "/onboarding/complete", { name: "Ivan Petrov", title: "Barista" });
+
+  // Owner side: Savva posts a vacancy with questions
+  await page.goto("/vacancy/new");
+  await waitForApp(page);
+  await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("Barista, morning shifts");
+  await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Specialty coffee bar in the center, shifts from 7am.");
+  await page.getByPlaceholder(t.interview.questionPlaceholder1).fill("Why coffee?");
+  await page.getByPlaceholder(t.interview.questionPlaceholder2).fill("How do you handle a rush hour?");
+  await shot(page, "23-vacancy-questions");
+  await page.getByRole("button", { name: t.jobs.create }).click();
+  // "/vacancy/new" itself matches a bare id pattern: wait until we've left it
+  await page.waitForURL((url) => /^\/vacancy\/[a-z0-9]+$/.test(url.pathname) && !url.pathname.endsWith("/new"));
+  const ownVacancy = new URL(page.url()).pathname.split("/").pop()!;
+  await expect(page.getByText("How do you handle a rush hour?")).toBeVisible();
+
+  // Ivan answers both questions (as if in the bot chat)
+  const applied = await api(request, ivan, "post", `/vacancies/${ownVacancy}/apply`);
+  expect(applied.status, JSON.stringify(applied.json)).toBe(200);
+  expect(applied.json.data.interview.questions).toBe(2);
+  expect(
+    (await api(request, ivan, "post", `/vacancies/${ownVacancy}/dev-answers`, { transcripts: ["I worked two years at a roastery", "Queue first, then milk"] }))
+      .status,
+  ).toBe(200);
+
+  await page.goto(`/?tab=people&vacancy=${ownVacancy}`);
+  await waitForApp(page);
+  await page.getByText("Ivan Petrov").click();
+  await expect(page).toHaveURL(new RegExp(`/vacancy/${ownVacancy}/applicant/`));
+  await expect(page.getByText("I worked two years at a roastery")).toBeVisible();
+  await expect(page.getByText("2. How do you handle a rush hour?")).toBeVisible();
+  await expect(page.locator("video")).toHaveCount(2);
+  await shot(page, "24-applicant-answers");
+
+  // Candidate side: Ivan's vacancy with a question, Savva applies
+  const created = await api(request, ivan, "post", "/vacancies", {
+    title: "Night courier",
+    description: "Evening deliveries by bike",
+    questions: ["Do you have a bike?"],
+  });
+  const ivanVacancy = created.json.data.id as string;
+  await page.goto(`/vacancy/${ivanVacancy}`);
+  await waitForApp(page);
+  await expect(page.getByText(t.interview.vacancyQuestions)).toBeVisible();
+  await page.getByRole("button", { name: t.interview.apply }).click();
+  await expect(page.getByRole("button", { name: t.interview.continue })).toBeVisible();
+  await expect(page.getByRole("button", { name: t.interview.cancel })).toBeVisible();
+  await shot(page, "25-interview-open");
+
+  await api(request, savva, "post", `/vacancies/${ivanVacancy}/dev-answers`, { transcripts: ["Yes, a road bike"] });
+  await page.reload();
+  await waitForApp(page);
+  await expect(page.getByRole("button", { name: t.jobs.applied })).toBeVisible();
+
+  await cleanup();
 });
 
 test("shortlist: stages and removal", async ({ page }) => {

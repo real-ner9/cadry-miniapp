@@ -18,6 +18,7 @@ import { CandidateAnalysis } from "@/pages/AiReport/CandidateAnalysis";
 import { Compare } from "@/pages/AiReport/Compare";
 import { ProfileReview } from "@/pages/AiReport/ProfileReview";
 import { Consent } from "@/pages/Consent/Consent";
+import { ApplicantAnswers } from "@/pages/ApplicantAnswers/ApplicantAnswers";
 import { Legal } from "@/pages/Legal/Legal";
 import { AccountDeleted } from "@/pages/Legal/AccountDeleted";
 
@@ -48,6 +49,7 @@ export function AppRoutes() {
               <Route path="/user/:id/analysis" element={<CandidateAnalysis />} />
               <Route path="/vacancy/new" element={<CreateVacancy />} />
               <Route path="/vacancy/:id" element={<VacancyDetail />} />
+              <Route path="/vacancy/:id/applicant/:userId" element={<ApplicantAnswers />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Route>

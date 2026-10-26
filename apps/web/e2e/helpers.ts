@@ -14,7 +14,10 @@ export const SEED = {
   emilyName: "Emily Rodriguez",
 };
 
-export function devInitData(user = DEV_USER): string {
+/** A second account for flows that need another person (applicant, vacancy owner) */
+export const OTHER_USER = { id: 900030, first_name: "Ivan", username: "ivan_e2e", language_code: "ru" };
+
+export function devInitData(user: { id: number; first_name: string } = DEV_USER): string {
   return new URLSearchParams([
     ["user", JSON.stringify(user)],
     ["auth_date", String(Math.floor(Date.now() / 1000))],
@@ -22,8 +25,8 @@ export function devInitData(user = DEV_USER): string {
   ]).toString();
 }
 
-export async function apiLogin(request: APIRequestContext): Promise<string> {
-  const res = await request.post("/api/auth/telegram", { data: { initData: devInitData() } });
+export async function apiLogin(request: APIRequestContext, user: { id: number; first_name: string } = DEV_USER): Promise<string> {
+  const res = await request.post("/api/auth/telegram", { data: { initData: devInitData(user) } });
   expect(res.ok()).toBeTruthy();
   const json = await res.json();
   return json.data.token as string;

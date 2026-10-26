@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LockSimple, Sparkle } from "@phosphor-icons/react";
 import type { ApiResponse, VacancyDraft, VacancyType } from "@cadry/types";
+import { MAX_QUESTION_LENGTH, MAX_VACANCY_QUESTIONS } from "@cadry/types";
 
 import { Input } from "@/components/Input/Input";
 import { Button } from "@/components/Button/Button";
@@ -28,6 +29,7 @@ export function CreateVacancy() {
   const [description, setDescription] = useState("");
   const [type, setType] = useState<VacancyType>("fulltime");
   const [location, setLocation] = useState("");
+  const [questions, setQuestions] = useState<string[]>(() => Array(MAX_VACANCY_QUESTIONS).fill(""));
   const [error, setError] = useState<string | null>(null);
   const { has } = usePlan();
   const upgradeOnLimit = useUpgradeRedirect();
@@ -67,7 +69,13 @@ export function CreateVacancy() {
     if (!canSubmit) return;
     setError(null);
     try {
-      const vacancy = await createVacancy.mutateAsync({ title: title.trim(), description: description.trim(), type, location });
+      const vacancy = await createVacancy.mutateAsync({
+        title: title.trim(),
+        description: description.trim(),
+        type,
+        location,
+        questions: questions.map((q) => q.trim()).filter(Boolean),
+      });
       navigate(`/vacancy/${vacancy.id}`, { replace: true });
     } catch (err) {
       if (!upgradeOnLimit(err)) setError(err instanceof Error ? err.message : t("common.error"));
@@ -136,6 +144,23 @@ export function CreateVacancy() {
             rows={8}
           />
         </div>
+
+        <fieldset className={styles.questions}>
+          <legend className={styles.label}>
+            {t("interview.questionsLabel")} <span className={styles.optional}>({t("common.optional")})</span>
+          </legend>
+          <p className={styles.questionsHint}>{t("interview.questionsHint")}</p>
+          {questions.map((q, i) => (
+            <Input
+              key={i}
+              aria-label={t("interview.questionN", { n: i + 1 })}
+              placeholder={t(`interview.questionPlaceholder${i + 1}`)}
+              value={q}
+              maxLength={MAX_QUESTION_LENGTH}
+              onChange={(e) => setQuestions((prev) => prev.map((p, j) => (j === i ? e.target.value : p)))}
+            />
+          ))}
+        </fieldset>
 
         {error && <p className={styles.error}>{error}</p>}
 

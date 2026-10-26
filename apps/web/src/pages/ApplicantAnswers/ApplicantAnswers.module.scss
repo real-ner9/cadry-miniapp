@@ -1,0 +1,102 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  @include container;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: $space4;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space4);
+  padding-bottom: $space8;
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  min-width: 0;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+  @include truncate(1);
+}
+
+.sub {
+  font-size: $fontSize13;
+  color: $textSecondary;
+  @include truncate(1);
+}
+
+.score {
+  flex-shrink: 0;
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $accentPurple;
+}
+
+.reason {
+  font-size: $fontSize14;
+  line-height: 1.5;
+  color: $textSecondary;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  min-width: 0;
+}
+
+.question {
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $textPrimary;
+  line-height: 1.4;
+}
+
+.answerBody {
+  display: flex;
+  align-items: flex-start;
+  gap: $space3;
+  min-width: 0;
+
+  > :first-child {
+    flex-shrink: 0;
+  }
+}
+
+.transcript {
+  font-size: $fontSize14;
+  line-height: 1.55;
+  color: $textPrimary;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  font-size: $fontSize13;
+  color: $textMuted;
+}

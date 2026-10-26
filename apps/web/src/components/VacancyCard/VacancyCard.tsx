@@ -61,7 +61,12 @@ export function VacancyCard({ vacancy, author, onClick, showActions }: VacancyCa
         )}
       </div>
       {showActions && (
-        <VacancyActions vacancyId={vacancy.id} vacancyUserId={vacancy.userId} applicationCount={vacancy.applicationCount} />
+        <VacancyActions
+          vacancyId={vacancy.id}
+          vacancyUserId={vacancy.userId}
+          applicationCount={vacancy.applicationCount}
+          questionCount={vacancy.questions?.length ?? 0}
+        />
       )}
     </div>
   );

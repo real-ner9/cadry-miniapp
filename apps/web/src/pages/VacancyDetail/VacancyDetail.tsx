@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { VideoCamera } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import type { ApiResponse, VacancyDetail as VacancyDetailType } from "@cadry/types";
 import { apiFetch } from "@/lib/api";
@@ -84,7 +85,27 @@ export function VacancyDetail() {
 
         <p className={styles.descriptionFull}>{vacancy.description}</p>
 
-        <VacancyActions vacancyId={vacancy.id} vacancyUserId={vacancy.userId} applicationCount={vacancy.applicationCount} />
+        {vacancy.questions.length > 0 && (
+          <section className={styles.questions}>
+            <h2 className={styles.questionsTitle}>
+              <VideoCamera size={18} weight="fill" />
+              {t("interview.vacancyQuestions")}
+            </h2>
+            <ol className={styles.questionList}>
+              {vacancy.questions.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ol>
+            {vacancy.userId !== viewerId && <p className={styles.questionsHint}>{t("interview.howItWorks")}</p>}
+          </section>
+        )}
+
+        <VacancyActions
+          vacancyId={vacancy.id}
+          vacancyUserId={vacancy.userId}
+          applicationCount={vacancy.applicationCount}
+          questionCount={vacancy.questions.length}
+        />
         {vacancy.userId !== viewerId && <ReportButton targetType="vacancy" targetId={vacancy.id} />}
       </div>
     </div>

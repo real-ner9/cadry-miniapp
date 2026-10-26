@@ -45,6 +45,8 @@ interface PersonRowProps {
   analysisLocked?: boolean;
   /** One-line note under the title in non-expandable rows (e.g. applicant's AI reason) */
   note?: string;
+  /** Small chip under the title, e.g. "3 answers" on applicants who answered the vacancy's questions */
+  badge?: string;
 }
 
 export function PersonRow({
@@ -61,6 +63,7 @@ export function PersonRow({
   analysisLink,
   analysisLocked = false,
   note,
+  badge,
 }: PersonRowProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -130,6 +133,7 @@ export function PersonRow({
           )}
           {!expandable && note && <span className={styles.note}>{note}</span>}
           {!expandable && !note && user.location && <span className={styles.locationInline}>{user.location}</span>}
+          {badge && <span className={styles.badge}>{badge}</span>}
         </div>
 
         {showShortlist && <ShortlistButton candidateId={user.id} stage={user.shortlist?.stage} />}

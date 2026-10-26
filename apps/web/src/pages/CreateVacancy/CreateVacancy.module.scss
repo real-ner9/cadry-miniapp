@@ -109,3 +109,24 @@
   font-size: $fontSize12;
   color: $textMuted;
 }
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.questionsHint {
+  font-size: $fontSize13;
+  line-height: 1.5;
+  color: $textMuted;
+}
+
+.optional {
+  font-weight: 400;
+  color: $textMuted;
+}

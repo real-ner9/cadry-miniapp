@@ -316,3 +316,15 @@
   font-family: $fontFamily;
   cursor: pointer;
 }
+
+.badge {
+  align-self: flex-start;
+  margin-top: $space1;
+  padding: 2px $space2;
+  border-radius: $radiusFull;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  font-size: $fontSize12;
+  font-weight: 600;
+  color: $accentPurple;
+}

@@ -215,3 +215,39 @@
     padding-top: calc($mobileNavHeight + var(--sat) + $space4);
   }
 }
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+}
+
+.questionsTitle {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $accentPurple;
+}
+
+.questionList {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  padding-left: $space5;
+  font-size: $fontSize14;
+  line-height: 1.5;
+  color: $textPrimary;
+  overflow-wrap: anywhere;
+}
+
+.questionsHint {
+  font-size: $fontSize13;
+  line-height: 1.5;
+  color: $textMuted;
+}

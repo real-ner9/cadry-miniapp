@@ -321,7 +321,7 @@
     "updatedTitle": "We updated our terms",
     "updatedText": "The terms of use or the privacy policy changed. Read and accept the new version to continue.",
     "pointVisible": "Employers on Cadry see your profile: a video note with your face and voice, your resume and details.",
-    "pointAi": "AI (Claude by Anthropic, USA) reads your profile and resume text to match jobs and candidates. It doesn't analyse video.",
+    "pointAi": "AI reads your profile, resume and the transcripts of your video answers to vacancy questions (Claude by Anthropic, speech recognition by OpenAI, USA) to match jobs and candidates. It never judges your face or appearance.",
     "pointDelete": "You can delete your account and all data any time in Settings.",
     "checkbox": "I'm 16 or older. I accept the Terms of Use and consent to the processing of my personal data, including video, and its transfer abroad under the Privacy Policy.",
     "accept": "Accept and continue"
@@ -350,5 +350,24 @@
     "send": "Send",
     "sentTitle": "Report sent",
     "sentText": "Thanks. Moderators will take a look and act if the rules are broken."
+  },
+  "interview": {
+    "questionsLabel": "Questions for candidates",
+    "questionsHint": "Candidates answer each question with a video note in the bot chat. You read the transcripts and watch the notes of those you like. Up to 3 questions.",
+    "questionN": "Question {{n}}",
+    "questionPlaceholder1": "Why does this job interest you?",
+    "questionPlaceholder2": "Tell about a hard situation at your last job",
+    "questionPlaceholder3": "When can you start?",
+    "apply": "Apply with video notes",
+    "continue": "Continue in the bot",
+    "cancel": "Cancel",
+    "vacancyQuestions": "Questions from the employer",
+    "howItWorks": "Tap “Apply with video notes”: the bot asks the questions one by one, answer each with a video note up to a minute.",
+    "answersTitle": "Candidate's answers",
+    "answersBadge_one": "{{count}} video answer",
+    "answersBadge_other": "{{count}} video answers",
+    "noTranscript": "No transcript — watch the video note.",
+    "notFound": "Application not found.",
+    "openProfile": "Open profile"
   }
 }

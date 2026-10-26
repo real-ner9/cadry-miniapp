@@ -17,6 +17,10 @@ const BG = "#0D0D0D";
 
 let mocked = false;
 
+// The SDK keeps launch params in sessionStorage, so after a reload isTMA() is
+// true even in a plain browser. Remember that this tab runs the dev mock.
+const MOCK_KEY = "cadry:dev-mock";
+
 // Matches the seeded main dev account (telegramId 1 → Savva). The API
 // accepts this unsigned initData only with ALLOW_UNSIGNED_INIT_DATA=true.
 const DEV_USER = { id: 1, first_name: "Savva", username: "savva", language_code: "ru" };
@@ -72,6 +76,19 @@ function mockDevEnv() {
     },
   });
   mocked = true;
+  try {
+    sessionStorage.setItem(MOCK_KEY, "1");
+  } catch {
+    /* storage blocked: the next reload just mocks again */
+  }
+}
+
+function wasMocked(): boolean {
+  try {
+    return sessionStorage.getItem(MOCK_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -80,7 +97,7 @@ function mockDevEnv() {
  * Telegram" and the auth screen explains what to do.
  */
 export function initTelegram(): void {
-  if (!isTMA()) {
+  if (!isTMA() || (import.meta.env.DEV && wasMocked())) {
     if (!import.meta.env.DEV) return;
     mockDevEnv();
   }
