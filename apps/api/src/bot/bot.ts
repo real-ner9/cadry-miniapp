@@ -254,7 +254,7 @@ export async function startBot(): Promise<void> {
   }
   bot = createBot(env.botToken);
   await bot.init();
-  await configureBotProfile(bot).catch((err) => console.error("[bot] profile setup failed:", err));
+  await setBotCommands(bot).catch((err) => console.error("[bot] could not set the commands:", err));
 
   // The chat's menu button opens the mini app at this environment's WEBAPP_URL,
   // so every bot points at its own deployment without a BotFather step.
@@ -276,11 +276,8 @@ export async function startBot(): Promise<void> {
   }
 }
 
-/** Menu button into the app and the command list, so a fresh bot works without BotFather setup */
-async function configureBotProfile(b: Bot): Promise<void> {
-  if (env.webAppUrl?.startsWith("https://")) {
-    await b.api.setChatMenuButton({ menu_button: { type: "web_app", text: "Cadry", web_app: { url: env.webAppUrl } } });
-  }
+/** The command list in both languages, so a fresh bot needs no BotFather setup */
+async function setBotCommands(b: Bot): Promise<void> {
   for (const lang of ["en", "ru"] as const) {
     const c = botMessages[lang].commands;
     await b.api.setMyCommands(

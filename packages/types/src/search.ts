@@ -1,4 +1,4 @@
-import type { User, UserSummary } from "./user";
+import type { User, UserSummary } from "./user.js";
 
 export interface SearchQuery {
   query: string;

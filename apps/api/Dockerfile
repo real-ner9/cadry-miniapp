@@ -27,4 +27,5 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
 
 WORKDIR /app/apps/api
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
+# "compiled" makes @cadry/types resolve to its built JS (dev tools read its .ts sources)
+CMD ["sh", "-c", "npx prisma migrate deploy && node --conditions=compiled dist/index.js"]

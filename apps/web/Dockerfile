@@ -45,6 +45,7 @@ NGINX
 
 EXPOSE 80
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3   CMD wget -q --spider http://127.0.0.1/ || exit 1
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -q --spider http://127.0.0.1/ || exit 1
 
 CMD ["sh", "-c", "sed -i \"s|BACKEND_HOST|${BACKEND_HOST:-localhost}|g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]

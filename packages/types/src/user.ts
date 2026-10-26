@@ -1,4 +1,4 @@
-import type { ShortlistStage } from "./shortlist";
+import type { ShortlistStage } from "./shortlist.js";
 
 export type Language = "en" | "ru";
 

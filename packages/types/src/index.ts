@@ -1,5 +1,5 @@
-export type { User, UserSummary, Language, TelegramAuthPayload, AuthResponse } from "./user";
-export type { ApiResponse } from "./api-response";
+export type { User, UserSummary, Language, TelegramAuthPayload, AuthResponse } from "./user.js";
+export type { ApiResponse } from "./api-response.js";
 export type {
   Vacancy,
   VacancyType,
@@ -12,8 +12,8 @@ export type {
   ApplicationStatus,
   InterviewAnswer,
   ApplyResult,
-} from "./vacancy";
-export { MAX_VACANCY_QUESTIONS, MAX_QUESTION_LENGTH } from "./vacancy";
+} from "./vacancy.js";
+export { MAX_VACANCY_QUESTIONS, MAX_QUESTION_LENGTH } from "./vacancy.js";
 export type {
   SearchQuery,
   SearchFilters,
@@ -22,9 +22,9 @@ export type {
   SearchResponse,
   PeopleSearchResult,
   PeopleSearchResponse,
-} from "./search";
-export type { ShortlistStage, ShortlistEntry, ShortlistUpsertPayload } from "./shortlist";
-export { SHORTLIST_STAGES } from "./shortlist";
+} from "./search.js";
+export type { ShortlistStage, ShortlistEntry, ShortlistUpsertPayload } from "./shortlist.js";
+export { SHORTLIST_STAGES } from "./shortlist.js";
 export type {
   Plan,
   PlanFeature,
@@ -37,7 +37,7 @@ export type {
   VacancyDraft,
   ProfileReview,
   ProfileViewsSummary,
-} from "./billing";
-export { PLANS, PLAN_LIMITS, PLAN_LIMIT_ERROR, planHas } from "./billing";
-export type { ReportReason, ReportTarget, ReportPayload } from "./legal";
-export { LEGAL_VERSION, REPORT_REASONS } from "./legal";
+} from "./billing.js";
+export { PLANS, PLAN_LIMITS, PLAN_LIMIT_ERROR, planHas } from "./billing.js";
+export type { ReportReason, ReportTarget, ReportPayload } from "./legal.js";
+export { LEGAL_VERSION, REPORT_REASONS } from "./legal.js";

@@ -1,4 +1,4 @@
-import type { UserSummary } from "./user";
+import type { UserSummary } from "./user.js";
 
 export type ShortlistStage = "new" | "contacted" | "interview" | "offer" | "rejected";
 
