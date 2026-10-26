@@ -107,6 +107,14 @@ export async function startBot(): Promise<void> {
   bot = createBot(env.botToken);
   await bot.init();
 
+  // The chat's menu button opens the mini app at this environment's WEBAPP_URL,
+  // so every bot points at its own deployment without a BotFather step.
+  if (env.webAppUrl) {
+    await bot.api
+      .setChatMenuButton({ menu_button: { type: "web_app", text: "Cadry", web_app: { url: env.webAppUrl } } })
+      .catch((err) => console.error("[bot] could not set the menu button:", err));
+  }
+
   if (env.botMode === "polling") {
     await bot.api.deleteWebhook({ drop_pending_updates: false });
     // start() resolves only when the bot stops — don't await it
