@@ -19,7 +19,8 @@ import styles from "./CreateVacancy.module.scss";
 
 const TYPES: VacancyType[] = ["fulltime", "parttime", "contract", "freelance"];
 
-export function CreateVacancy() {
+/** vacancyPath: where to go after posting (the workspace has its own vacancy page) */
+export function CreateVacancy({ vacancyPath = (id: string) => `/vacancy/${id}` }: { vacancyPath?: (id: string) => string } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const goBack = useBackNavigation("/profile");
@@ -76,7 +77,7 @@ export function CreateVacancy() {
         location,
         questions: questions.map((q) => q.trim()).filter(Boolean),
       });
-      navigate(`/vacancy/${vacancy.id}`, { replace: true });
+      navigate(vacancyPath(vacancy.id), { replace: true });
     } catch (err) {
       if (!upgradeOnLimit(err)) setError(err instanceof Error ? err.message : t("common.error"));
     }

@@ -1,0 +1,779 @@
+// Employers' workspace: a desktop layout (sidebar, list + detail panel) that
+// still folds down to a single column on a phone.
+@use "../styles/variables" as *;
+@use "../styles/mixins" as *;
+
+$sidebarWidth: 232px;
+$panelWidth: 440px;
+
+.shell {
+  display: flex;
+  min-height: 100dvh;
+  background: $bgDeep;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  width: $sidebarWidth;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: $space6;
+  padding: $space5 $space3;
+  border-right: $borderWidth solid $glassBorder;
+  background: $bgBase;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  padding: 0 $space2;
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.brandLogo {
+  width: 28px;
+  height: auto;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(71%) saturate(1500%)
+    hue-rotate(348deg) brightness(101%) contrast(101%);
+}
+
+.brandTag {
+  padding: 2px $space2;
+  border-radius: $radiusFull;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  font-size: $fontSize12;
+  font-weight: 600;
+  color: $textSecondary;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  padding: $space2 $space3;
+  border-radius: $radiusSm;
+  font-size: $fontSize14;
+  font-weight: 500;
+  color: $textSecondary;
+  transition:
+    background $transitionFast,
+    color $transitionFast;
+
+  &:hover {
+    background: $glassBgHover;
+    color: $textPrimary;
+  }
+}
+
+.navActive {
+  background: $glassBg;
+  color: $accentPurple;
+}
+
+.account {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  padding: $space2;
+  min-width: 0;
+}
+
+.accountText {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.accountName {
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $textPrimary;
+  @include truncate(1);
+}
+
+.accountPlan {
+  font-size: $fontSize12;
+  color: $textMuted;
+}
+
+.iconButton {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: $radiusSm;
+  background: none;
+  color: $textMuted;
+  cursor: pointer;
+
+  &:hover {
+    background: $glassBgHover;
+    color: $textPrimary;
+  }
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space5;
+  padding: $space6 $space8;
+  min-width: 0;
+}
+
+.pageHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space4;
+  flex-wrap: wrap;
+
+  h1 {
+    font-size: $fontSize24;
+    font-weight: 700;
+    color: $textPrimary;
+    overflow-wrap: anywhere;
+  }
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+  min-width: 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  font-size: $fontSize13;
+  color: $textMuted;
+
+  &:hover {
+    color: $textPrimary;
+  }
+}
+
+.primaryLink,
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  padding: $space2 $space4;
+  border: none;
+  border-radius: $radiusSm;
+  background: $accentPurple;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  padding: $space10 $space4;
+  text-align: center;
+  font-size: $fontSize14;
+  color: $textSecondary;
+}
+
+.muted {
+  font-size: $fontSize13;
+  color: $textMuted;
+}
+
+.notice {
+  padding: $space3 $space4;
+  border-radius: $radiusSm;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  font-size: $fontSize13;
+  color: $textSecondary;
+}
+
+.upsell {
+  max-width: 560px;
+}
+
+// Vacancy cards
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: $space3;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  height: 100%;
+  padding: $space4;
+  border-radius: $radiusMd;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  transition: border-color $transitionFast;
+
+  &:hover {
+    border-color: $accentPurple;
+  }
+}
+
+.cardTitle {
+  font-size: $fontSize16;
+  font-weight: 600;
+  color: $textPrimary;
+  overflow-wrap: anywhere;
+}
+
+.cardStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space4;
+  margin-top: auto;
+  padding-top: $space2;
+  font-size: $fontSize13;
+  color: $textSecondary;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: $space1;
+  }
+}
+
+// List + detail
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space4;
+  align-items: start;
+}
+
+.splitOpen {
+  grid-template-columns: minmax(0, 1fr) $panelWidth;
+}
+
+.listPane {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  min-width: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+}
+
+.row,
+.boardCard {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  padding: $space3;
+  border: $borderWidth solid transparent;
+  border-radius: $radiusSm;
+  background: $glassBg;
+  font-family: $fontFamily;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+
+  &:hover {
+    border-color: $glassBorder;
+  }
+}
+
+.rowActive {
+  border-color: $accentPurple;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rowName {
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $textPrimary;
+  @include truncate(1);
+}
+
+.rowSub {
+  font-size: $fontSize13;
+  color: $textSecondary;
+  @include truncate(1);
+}
+
+.rowSide {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  flex-shrink: 0;
+}
+
+.score {
+  flex-shrink: 0;
+  font-size: $fontSize14;
+  font-weight: 700;
+  color: $accentPurple;
+}
+
+.badge {
+  padding: 2px $space2;
+  border-radius: $radiusFull;
+  border: $borderWidth solid $glassBorder;
+  font-size: $fontSize12;
+  font-weight: 600;
+  color: $accentPurple;
+  white-space: nowrap;
+}
+
+// Candidate panel
+
+.panel {
+  position: sticky;
+  top: $space6;
+  max-height: calc(100dvh - #{$space6 * 2});
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: $space4;
+  padding: $space5;
+  border-radius: $radiusLg;
+  background: $bgBase;
+  border: $borderWidth solid $glassBorder;
+  min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  min-width: 0;
+}
+
+.panelTitle {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  h2 {
+    font-size: $fontSize18;
+    font-weight: 700;
+    color: $textPrimary;
+    @include truncate(1);
+  }
+
+  span {
+    font-size: $fontSize13;
+    color: $textSecondary;
+    @include truncate(1);
+  }
+}
+
+.panelActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space3;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  padding: $space2 $space3;
+  border-radius: $radiusSm;
+  border: $borderWidth solid $glassBorder;
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $textPrimary;
+
+  &:hover {
+    border-color: $accentPurple;
+  }
+}
+
+.actionDisabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.stageSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  font-size: $fontSize13;
+  color: $textMuted;
+
+  select {
+    padding: $space2;
+    border-radius: $radiusSm;
+    border: $borderWidth solid $glassBorder;
+    background: $glassBg;
+    font-family: $fontFamily;
+    font-size: $fontSize13;
+    color: $textPrimary;
+  }
+}
+
+.reason {
+  font-size: $fontSize14;
+  line-height: 1.5;
+  color: $textSecondary;
+}
+
+.details {
+  display: grid;
+  gap: $space1;
+  font-size: $fontSize13;
+  line-height: 1.5;
+
+  dt {
+    font-weight: 600;
+    color: $textPrimary;
+  }
+
+  dd {
+    margin: 0 0 $space2;
+    color: $textSecondary;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding-top: $space4;
+  border-top: $borderWidth solid $glassBorder;
+
+  h3 {
+    font-size: $fontSize14;
+    font-weight: 600;
+    color: $textPrimary;
+  }
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+}
+
+.question {
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $textPrimary;
+}
+
+.answerBody {
+  display: flex;
+  align-items: flex-start;
+  gap: $space3;
+  min-width: 0;
+
+  > :first-child {
+    flex-shrink: 0;
+  }
+}
+
+.transcript,
+.text {
+  font-size: $fontSize14;
+  line-height: 1.55;
+  color: $textPrimary;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.resume {
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: $fontSize13;
+  color: $textSecondary;
+}
+
+.meta {
+  font-size: $fontSize13;
+  color: $textSecondary;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space1;
+
+  span {
+    padding: 2px $space2;
+    border-radius: $radiusFull;
+    background: $glassBg;
+    border: $borderWidth solid $glassBorder;
+    font-size: $fontSize12;
+    color: $textSecondary;
+  }
+}
+
+// Search
+
+.searchForm {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  max-width: 820px;
+}
+
+.searchInput {
+  width: 100%;
+  padding: $space3;
+  border-radius: $radiusSm;
+  border: $borderWidth solid $glassBorder;
+  background: $glassBg;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  color: $textPrimary;
+  resize: vertical;
+}
+
+.searchControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space2;
+  justify-content: space-between;
+
+  select {
+    flex: 1;
+    min-width: 0;
+    max-width: 360px;
+    padding: $space2;
+    border-radius: $radiusSm;
+    border: $borderWidth solid $glassBorder;
+    background: $glassBg;
+    font-family: $fontFamily;
+    font-size: $fontSize14;
+    color: $textPrimary;
+  }
+}
+
+// Shortlist board
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(180px, 1fr));
+  gap: $space3;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  min-width: 0;
+}
+
+.columnTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 $space1;
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $textSecondary;
+
+  span {
+    color: $textMuted;
+  }
+}
+
+// Mini-app pages hosted in the workspace
+
+.embedded {
+  max-width: 720px;
+
+  // Those pages pad for the phone header the workspace doesn't have
+  > * {
+    padding-top: $space6 !important;
+  }
+}
+
+// Sign-in
+
+.loginPage {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space4;
+  background: $bgDeep;
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space4;
+  padding: $space8 $space6;
+  border-radius: $radiusLg;
+  background: $bgBase;
+  border: $borderWidth solid $glassBorder;
+  text-align: center;
+}
+
+.loginLogo {
+  width: 64px;
+  height: auto;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(71%) saturate(1500%)
+    hue-rotate(348deg) brightness(101%) contrast(101%);
+}
+
+.loginTitle {
+  font-size: $fontSize24;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.loginText {
+  font-size: $fontSize14;
+  line-height: 1.6;
+  color: $textSecondary;
+}
+
+.loginWaiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space2;
+  font-size: $fontSize14;
+  color: $textSecondary;
+}
+
+.loginLink {
+  font-weight: 600;
+  color: $accentPurple;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid $bgSurface;
+  border-top-color: $accentPurple;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.error {
+  font-size: $fontSize13;
+  color: $danger;
+}
+
+.devLink {
+  border: none;
+  background: none;
+  font-family: $fontFamily;
+  font-size: $fontSize12;
+  color: $textMuted;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+// Narrow screens: the sidebar becomes a top bar, the panel goes under the list
+
+@media (max-width: 1100px) {
+  .splitOpen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: sticky;
+    z-index: 10;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: $space2;
+    padding: $space2 $space3;
+    border-right: none;
+    border-bottom: $borderWidth solid $glassBorder;
+  }
+
+  .brand span,
+  .accountText {
+    display: none;
+  }
+
+  .nav {
+    flex-direction: row;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .navLink span {
+    display: none;
+  }
+
+  .account {
+    margin-top: 0;
+    padding: 0;
+  }
+
+  .page {
+    padding: $space4;
+  }
+
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

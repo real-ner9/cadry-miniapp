@@ -12,7 +12,7 @@ import styles from "./Consent.module.scss";
  * First screen for new users, and again after the documents change: the
  * video note is personal data, so nothing is collected before this.
  */
-export function Consent() {
+export function Consent({ next }: { next?: string } = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -22,7 +22,7 @@ export function Consent() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const from = (location.state as { from?: string } | null)?.from ?? "/";
+  const from = next ?? (location.state as { from?: string } | null)?.from ?? "/";
   if (user?.consentVersion === LEGAL_VERSION) return <Navigate to={from} replace />;
   // An older version accepted before: this is an update, not a first visit
   const updated = !!user?.consentVersion;
@@ -59,11 +59,11 @@ export function Consent() {
       </ul>
 
       <div className={styles.docs}>
-        <Link to="/legal/terms" className={styles.docLink}>
+        <Link to="/legal/terms" state={{ from: location.pathname }} className={styles.docLink}>
           <FileText size={18} />
           {t("legal.terms")}
         </Link>
-        <Link to="/legal/privacy" className={styles.docLink}>
+        <Link to="/legal/privacy" state={{ from: location.pathname }} className={styles.docLink}>
           <FileText size={18} />
           {t("legal.privacy")}
         </Link>
