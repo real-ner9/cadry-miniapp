@@ -369,5 +369,44 @@
     "noTranscript": "No transcript — watch the video note.",
     "notFound": "Application not found.",
     "openProfile": "Open profile"
+  },
+  "hr": {
+    "tag": "Employer",
+    "nav": {
+      "label": "Workspace sections",
+      "vacancies": "Vacancies",
+      "search": "Find candidates",
+      "shortlist": "Shortlist"
+    },
+    "logout": "Sign out",
+    "login": {
+      "title": "Employer workspace",
+      "text": "Vacancies, applications with video notes and AI candidate matching on a big screen. Sign in with Telegram: the bot asks you to confirm.",
+      "button": "Sign in with Telegram",
+      "waiting": "Confirm the sign-in in the bot chat. This page continues by itself.",
+      "openAgain": "Open Telegram",
+      "failed": "Couldn't start signing in. Please try again.",
+      "expired": "The sign-in link expired. Press “Sign in” again.",
+      "dev": "Dev: sign in as Savva"
+    },
+    "noVacancies": "No vacancies yet",
+    "noVacanciesHint": "Post your first one: add questions and candidates answer them with video notes.",
+    "applicantsCount_one": "{{count}} applicant",
+    "applicantsCount_other": "{{count}} applicants",
+    "questionsCount_one": "{{count}} question",
+    "questionsCount_other": "{{count}} questions",
+    "searchPlaceholder": "Who are you looking for? E.g. barista with specialty coffee experience, morning shifts, city center",
+    "forVacancy": "For vacancy",
+    "anyVacancy": "No vacancy",
+    "find": "Search",
+    "noResults": "Nobody found. Try describing it differently.",
+    "keywordRanking": "Matching by keywords right now: today's AI searches are used up or AI is off.",
+    "shortlistHint": "Save candidates from applications and search, and they show up here by stage.",
+    "notSaved": "Not saved",
+    "askAbout": "Ask in the interview",
+    "noIntro": "No video intro.",
+    "about": "About",
+    "experience_one": "{{count}} year of experience",
+    "experience_other": "{{count}} years of experience"
   }
 }
