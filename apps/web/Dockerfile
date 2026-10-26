@@ -40,19 +40,11 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
-
-    location /s3/ {
-        proxy_pass http://MINIO_HOST:9000/;
-        proxy_set_header Host $host;
-        proxy_hide_header x-amz-request-id;
-        proxy_hide_header x-amz-id-2;
-    }
 }
 NGINX
 
 EXPOSE 80
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -q --spider http://127.0.0.1/ || exit 1
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3   CMD wget -q --spider http://127.0.0.1/ || exit 1
 
-CMD ["sh", "-c", "sed -i \"s|BACKEND_HOST|${BACKEND_HOST:-localhost}|g; s|MINIO_HOST|${MINIO_HOST:-localhost}|g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]
+CMD ["sh", "-c", "sed -i \"s|BACKEND_HOST|${BACKEND_HOST:-localhost}|g\" /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"]

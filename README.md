@@ -15,7 +15,7 @@ Hiring inside Telegram: a short video note (кружок) as your intro, a resum
 
 ```bash
 npm install
-docker compose up -d                  # postgres :5435, minio :9004 (console :9005)
+docker compose up -d                  # postgres :5435, SeaweedFS S3 :9004
 cp apps/api/.env.example apps/api/.env
 cd apps/api && npx prisma generate && npx prisma migrate deploy && npm run db:seed && cd ../..
 npm run dev
@@ -31,7 +31,7 @@ npm run dev
 3. The bot's menu button already opens that URL (`setChatMenuButton`); for a `t.me/<bot>/<app>` link also register it in BotFather with `/newapp`.
 4. Restart the API — the bot starts in long-polling mode. Open the mini app from the bot chat.
 
-The onboarding flow asks new users to send a video note to the bot; the bot stores it in MinIO and sends an inline button back into the app.
+The onboarding flow asks new users to send a video note to the bot; the bot stores it in S3 (SeaweedFS locally) and sends an inline button back into the app.
 
 ## Testing
 

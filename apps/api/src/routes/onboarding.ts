@@ -7,6 +7,7 @@ import { toUser } from "../lib/mappers.js";
 import { pickProfileFields } from "../lib/profileFields.js";
 import { getBot, sendVideoNoteRequest } from "../bot/bot.js";
 import { rateLimit } from "../lib/rateLimit.js";
+import { mediaUrl } from "../lib/s3.js";
 
 type AuthEnv = { Variables: { userId: string } };
 
@@ -62,8 +63,8 @@ onboardingRoutes.post("/complete", async (c) => {
 // Let the browser + e2e tests walk the whole flow without Telegram. The
 // sample media is uploaded by `npx tsx scripts/seedDevMedia.ts`.
 
-const SAMPLE_VIDEO = `${process.env.S3_PUBLIC_URL}/samples/dev-video-note.mp4`;
-const SAMPLE_THUMB = `${process.env.S3_PUBLIC_URL}/samples/dev-video-note.jpg`;
+const SAMPLE_VIDEO = mediaUrl("samples/dev-video-note.mp4");
+const SAMPLE_THUMB = mediaUrl("samples/dev-video-note.jpg");
 
 // POST /api/onboarding/dev-verify — pretend the bot received a video note
 onboardingRoutes.post("/dev-verify", async (c) => {

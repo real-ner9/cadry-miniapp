@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import sharp from "sharp";
 
 /**
  * Integration tests against the running dev API (npm run dev) with
@@ -93,7 +94,7 @@ describe("onboarding", () => {
   it("requires name and title, then marks the user onboarded", async () => {
     const v = await call("POST", "/onboarding/dev-verify", undefined, ann.token);
     expect(v.json.data.verifiedAt).toBeTruthy();
-    expect(v.json.data.videoNoteUrl).toMatch(/^\/s3\//);
+    expect(v.json.data.videoNoteUrl).toMatch(/^\/api\/media\//);
 
     const bad = await call("POST", "/onboarding/complete", { name: "", title: "QA" }, ann.token);
     expect(bad.json.error).toBe("profile_incomplete");
@@ -256,11 +257,45 @@ describe("uploads", () => {
     return { status: res.status, json: (await res.json()) as Json };
   }
 
-  it("stores a PDF resume, extracts its text and serves it from /s3", async () => {
-    const r = await upload("/upload/resume", new Blob([tinyPdf("Ann Tester QA Engineer")], { type: "application/pdf" }), "cv.pdf", ann.token);
+  it("stores a PDF resume, extracts its text and serves it from /api/media", async () => {
+    const pdf = tinyPdf("Ann Tester QA Engineer");
+    const r = await upload("/upload/resume", new Blob([pdf], { type: "application/pdf" }), "cv.pdf", ann.token);
     expect(r.status).toBe(200);
-    expect(r.json.data.resumeUrl).toMatch(/^\/s3\/.*\.pdf$/);
+    expect(r.json.data.resumeUrl).toMatch(/^\/api\/media\/resumes\/[0-9a-f-]{36}\.pdf$/);
     expect(r.json.data.resumeText).toContain("Ann Tester QA Engineer");
+
+    const file = await fetch(`${API}${r.json.data.resumeUrl}`);
+    expect(file.status).toBe(200);
+    expect(file.headers.get("content-type")).toBe("application/pdf");
+    expect(file.headers.get("cache-control")).toContain("immutable");
+    expect(Buffer.from(await file.arrayBuffer()).equals(Buffer.from(pdf))).toBe(true);
+
+    // video players seek with Range requests
+    const part = await fetch(`${API}${r.json.data.resumeUrl}`, { headers: { Range: "bytes=0-3" } });
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toMatch(/^bytes 0-3\//);
+    expect(await part.text()).toBe("%PDF");
+  });
+
+  it("re-encodes avatars to webp without metadata", async () => {
+    const photo = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#4a7" } })
+      .jpeg()
+      .withExif({ IFD0: { Make: "LeakyPhone" } })
+      .toBuffer();
+    const r = await upload("/upload", new Blob([photo], { type: "image/jpeg" }), "me.jpg", ann.token);
+    expect(r.status).toBe(200);
+    expect(r.json.data.url).toMatch(/^\/api\/media\/images\/[0-9a-f-]{36}\.webp$/);
+
+    const stored = Buffer.from(await (await fetch(`${API}${r.json.data.url}`)).arrayBuffer());
+    const meta = await sharp(stored).metadata();
+    expect(meta).toMatchObject({ format: "webp", width: 512, height: 512 });
+    expect(meta.exif).toBeUndefined();
+  });
+
+  it("serves only known media keys", async () => {
+    expect((await fetch(`${API}/api/media/video-notes/missing.mp4`)).status).toBe(404);
+    expect((await fetch(`${API}/api/media/other/file.mp4`)).status).toBe(404);
+    expect((await fetch(`${API}/api/media/resumes/..%2F..%2Fsecret`)).status).toBe(404);
   });
 
   it("rejects non-PDF resumes and non-image avatars", async () => {

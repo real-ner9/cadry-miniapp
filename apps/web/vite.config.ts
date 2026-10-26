@@ -41,14 +41,6 @@ export default defineConfig({
         target: "http://localhost:3003",
         changeOrigin: true,
       },
-      // Media (video notes, resumes, avatars) lives in MinIO. The API stores
-      // relative `/s3/<bucket>/<key>` URLs so the same links work through the
-      // dev tunnel (phones can't reach localhost) and behind nginx in prod.
-      "/s3": {
-        target: "http://localhost:9004",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/s3/, ""),
-      },
     },
     // Telegram opens the app through a public tunnel (cloudflared/ngrok)
     allowedHosts: true,

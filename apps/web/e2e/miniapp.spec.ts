@@ -20,7 +20,10 @@ test("onboarding: video note gate → mini form → home", async ({ page }) => {
   // Dev shortcut stands in for the bot receiving the video note
   await page.getByRole("button", { name: t.onboarding.devVerify }).click();
   await expect(page.getByRole("heading", { name: t.onboarding.formTitle })).toBeVisible();
-  await expect(page.locator("video")).toHaveCount(1);
+  const video = page.locator("video");
+  await expect(video).toHaveAttribute("src", /^\/api\/media\/samples\/.*\.mp4$/);
+  // the file really streams from the private bucket through the API
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThan(0);
   await expect(page.getByText(t.onboarding.verified)).toBeVisible();
 
   const name = page.getByPlaceholder(t.edit.namePlaceholder);

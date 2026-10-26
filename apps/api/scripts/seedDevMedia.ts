@@ -4,8 +4,8 @@ import { resolve } from "node:path";
 import { uploadToS3 } from "../src/lib/s3.js";
 
 /**
- * Uploads the bundled sample video note (prisma/samples/*) to MinIO so the
- * dev-only onboarding shortcut and e2e tests exercise the real /s3 media
+ * Uploads the bundled sample video note (prisma/samples/*) to S3 so the
+ * dev-only onboarding shortcut and e2e tests exercise the real /api/media
  * path:  npx tsx scripts/seedDevMedia.ts
  */
 async function main() {

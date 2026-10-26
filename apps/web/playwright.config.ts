@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * E2E against the dev servers (web :3002 proxies /api → :3003 and /s3 → MinIO).
+ * E2E against the dev servers (web :3002 proxies /api → :3003; media comes through /api/media).
  * The web app runs with its mocked Telegram user (Savva, telegramId=1) and the
  * API accepts that unsigned initData because ALLOW_UNSIGNED_INIT_DATA=true.
  * Requests carry X-Cadry-No-AI, so AI features answer from the keyword fallback

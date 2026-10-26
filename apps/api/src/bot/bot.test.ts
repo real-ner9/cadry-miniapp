@@ -6,12 +6,13 @@ import { createBot } from "./bot.js";
 import { botMessages } from "./messages.js";
 import { db, shutdown } from "../lib/db.js";
 import { encodeInvoicePayload } from "../lib/billing.js";
+import { downloadFromS3, keyFromMediaUrl } from "../lib/s3.js";
 import { PLAN_LIMITS } from "@cadry/types";
 
 /**
  * Drives the bot with synthetic Telegram updates. Bot API calls are
  * intercepted at grammY's transformer layer (no network), the file download
- * is served from the bundled sample video, MinIO + Postgres are the real dev
+ * is served from the bundled sample video, S3 + Postgres are the real dev
  * services. Uses a throwaway Telegram id so seeded users are untouched.
  */
 const TG_ID = 900003;
@@ -112,7 +113,7 @@ describe("bot", () => {
 
     const updated = await db.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(updated.verifiedAt).not.toBeNull();
-    expect(updated.videoNoteUrl).toMatch(/^\/s3\/.*\/video-notes\/.*\.mp4$/);
+    expect(updated.videoNoteUrl).toMatch(/^\/api\/media\/video-notes\/.*\.mp4$/);
     expect(updated.videoNoteThumbUrl).toMatch(/\.jpg$/);
     expect(updated.videoNoteDuration).toBe(6);
     // first video note doubles as the avatar
@@ -122,10 +123,9 @@ describe("bot", () => {
     expect(msg.text).toBe(botMessages.en.videoNoteSaved);
     expect(JSON.stringify(msg.reply_markup)).toContain(process.env.WEBAPP_URL!);
 
-    // the object really landed in MinIO
-    const key = updated.videoNoteUrl!.replace(/^\/s3\/[^/]+\//, "");
-    const head = await realFetch(`${process.env.S3_ENDPOINT}/${process.env.S3_BUCKET}/${key}`, { method: "HEAD" });
-    expect(head.status).toBe(200);
+    // the object really landed in the bucket
+    const stored = await downloadFromS3(keyFromMediaUrl(updated.videoNoteUrl!)!);
+    expect(stored.equals(sampleVideo)).toBe(true);
   });
 
   it("explains that a regular video is not a video note", async () => {

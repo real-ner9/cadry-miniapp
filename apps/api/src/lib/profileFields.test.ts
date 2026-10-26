@@ -10,7 +10,7 @@ describe("pickProfileFields", () => {
       experience: 7.6,
       availability: "2weeks",
       email: "  ann@example.com ",
-      thumbnailUrl: "/s3/x.jpg",
+      thumbnailUrl: "/api/media/images/x.jpg",
       onboarded: true, // not editable
       telegramId: "1", // not editable
     });
@@ -21,7 +21,7 @@ describe("pickProfileFields", () => {
       experience: 8,
       availability: "2weeks",
       email: "ann@example.com",
-      thumbnailUrl: "/s3/x.jpg",
+      thumbnailUrl: "/api/media/images/x.jpg",
     });
     expect("onboarded" in out).toBe(false);
   });

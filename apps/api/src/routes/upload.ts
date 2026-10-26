@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { extname } from "path";
+import sharp from "sharp";
 import type { ApiResponse, User } from "@cadry/types";
 import { db } from "../lib/db.js";
 import { uploadToS3 } from "../lib/s3.js";
@@ -15,6 +16,7 @@ uploadRoutes.use("*", authMiddleware, rateLimit({ windowMs: 60_000, maxRequests:
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const MAX_PDF_SIZE = 5 * 1024 * 1024;
+const AVATAR_SIZE = 512;
 
 const IMAGE_TYPES = new Map<string, string[]>([
   ["image/jpeg", [".jpg", ".jpeg"]],
@@ -45,8 +47,20 @@ uploadRoutes.post("/", async (c) => {
       return c.json<ApiResponse>({ success: false, error: "Image must be under 10MB" }, 400);
     }
 
-    const filename = `images/${Date.now()}-${crypto.randomUUID()}${ext}`;
-    const url = await uploadToS3(Buffer.from(await file.arrayBuffer()), filename, file.type);
+    // Re-encode to a 512px square webp; the output also drops EXIF (GPS, camera)
+    let image: Buffer;
+    try {
+      image = await sharp(Buffer.from(await file.arrayBuffer()))
+        .rotate()
+        .resize(AVATAR_SIZE, AVATAR_SIZE, { fit: "cover", withoutEnlargement: true })
+        .webp({ quality: 85 })
+        .toBuffer();
+    } catch {
+      return c.json<ApiResponse>({ success: false, error: "Could not read this image, try a jpg or png" }, 400);
+    }
+
+    const filename = `images/${crypto.randomUUID()}.webp`;
+    const url = await uploadToS3(image, filename, "image/webp");
     return c.json<ApiResponse<{ url: string; filename: string }>>({ success: true, data: { url, filename } });
   } catch (err) {
     console.error("[upload] image failed:", err);
@@ -68,7 +82,8 @@ uploadRoutes.post("/resume", async (c) => {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const resumeUrl = await uploadToS3(buffer, `resumes/${userId}-${Date.now()}.pdf`, "application/pdf");
+    // Unguessable name: /api/media has no auth, the link itself is the access
+    const resumeUrl = await uploadToS3(buffer, `resumes/${crypto.randomUUID()}.pdf`, "application/pdf");
 
     let resumeText = "";
     try {
