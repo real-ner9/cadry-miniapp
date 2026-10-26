@@ -465,3 +465,15 @@ describe("consent, reports and account deletion", () => {
     await call("DELETE", "/me", undefined, dee.token);
   });
 });
+
+describe("web workspace sign-in", () => {
+  it("hands out a one-time bot link and reports it as pending until confirmed", async () => {
+    const start = await call("POST", "/auth/web/start");
+    expect(start.status).toBe(200);
+    const { loginId, botUrl } = start.json.data;
+    expect(botUrl).toBe(`https://t.me/${process.env.TELEGRAM_BOT_USERNAME}?start=login_${loginId}`);
+    expect(loginId.length).toBeLessThanOrEqual(58); // "login_" + id fits Telegram's 64-char start parameter
+    expect((await call("GET", `/auth/web/${loginId}`)).json.data).toEqual({ status: "pending" });
+    expect((await call("GET", "/auth/web/not-a-login")).status).toBe(404);
+  });
+});

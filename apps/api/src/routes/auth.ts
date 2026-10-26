@@ -5,7 +5,8 @@ import { env } from "../lib/env.js";
 import { signToken } from "../lib/auth.js";
 import { parseInitData, verifyInitData } from "../lib/telegramInitData.js";
 import { authMiddleware } from "../middleware/auth.js";
-import { normalizeLanguage, toUser } from "../lib/mappers.js";
+import { toUser } from "../lib/mappers.js";
+import { upsertTelegramUser } from "../lib/telegramUser.js";
 import { rateLimit } from "../lib/rateLimit.js";
 
 type AuthEnv = { Variables: { userId: string } };
@@ -32,31 +33,7 @@ authRoutes.post("/telegram", authLimit, async (c) => {
   if (!parsed?.user) {
     return c.json<ApiResponse>({ success: false, error: "initData has no user" }, 400);
   }
-  const tg = parsed.user;
-  const telegramId = BigInt(tg.id);
-  const language = normalizeLanguage(tg.language_code);
-  const tgFields = {
-    tgUsername: tg.username ?? null,
-    tgFirstName: tg.first_name,
-    tgLastName: tg.last_name ?? null,
-    tgPhotoUrl: tg.photo_url ?? null,
-  };
-
-  const existing = await db.user.findUnique({ where: { telegramId } });
-  const user = existing
-    ? await db.user.update({
-        where: { id: existing.id },
-        data: { ...tgFields, ...(existing.languageManual ? {} : { language }) },
-      })
-    : await db.user.create({
-        data: {
-          telegramId,
-          ...tgFields,
-          language,
-          name: [tg.first_name, tg.last_name].filter(Boolean).join(" "),
-          thumbnailUrl: tg.photo_url ?? null,
-        },
-      });
+  const user = await upsertTelegramUser(parsed.user);
 
   return c.json<ApiResponse<AuthResponse>>({
     success: true,
