@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/Layout/Layout";
-import { RequireAuth, RequireOnboarded } from "@/components/RequireAuth/RequireAuth";
+import { RequireAuth, RequireConsent, RequireOnboarded } from "@/components/RequireAuth/RequireAuth";
 
 import { Search } from "@/pages/Search/Search";
 import { Jobs } from "@/pages/Jobs/Jobs";
@@ -17,30 +17,39 @@ import { SavedSearches } from "@/pages/SavedSearches/SavedSearches";
 import { CandidateAnalysis } from "@/pages/AiReport/CandidateAnalysis";
 import { Compare } from "@/pages/AiReport/Compare";
 import { ProfileReview } from "@/pages/AiReport/ProfileReview";
+import { Consent } from "@/pages/Consent/Consent";
+import { Legal } from "@/pages/Legal/Legal";
+import { AccountDeleted } from "@/pages/Legal/AccountDeleted";
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        {/* Public: BotFather and the bot link to the documents */}
+        <Route path="/legal/:doc" element={<Legal />} />
+        <Route path="/goodbye" element={<AccountDeleted />} />
         <Route element={<RequireAuth />}>
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route element={<RequireOnboarded />}>
-            <Route path="/" element={<Search />} />
-            <Route path="/jobs" element={<Jobs />} />
-            <Route path="/shortlist" element={<Shortlist />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/profile/edit" element={<EditProfile />} />
-            <Route path="/profile/settings" element={<Settings />} />
-            <Route path="/profile/review" element={<ProfileReview />} />
-            <Route path="/plans" element={<Plans />} />
-            <Route path="/saved-searches" element={<SavedSearches />} />
-            <Route path="/compare" element={<Compare />} />
-            <Route path="/user/:id" element={<Profile />} />
-            <Route path="/user/:id/resume" element={<Resume />} />
-            <Route path="/user/:id/analysis" element={<CandidateAnalysis />} />
-            <Route path="/vacancy/new" element={<CreateVacancy />} />
-            <Route path="/vacancy/:id" element={<VacancyDetail />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/consent" element={<Consent />} />
+          <Route element={<RequireConsent />}>
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route element={<RequireOnboarded />}>
+              <Route path="/" element={<Search />} />
+              <Route path="/jobs" element={<Jobs />} />
+              <Route path="/shortlist" element={<Shortlist />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/profile/edit" element={<EditProfile />} />
+              <Route path="/profile/settings" element={<Settings />} />
+              <Route path="/profile/review" element={<ProfileReview />} />
+              <Route path="/plans" element={<Plans />} />
+              <Route path="/saved-searches" element={<SavedSearches />} />
+              <Route path="/compare" element={<Compare />} />
+              <Route path="/user/:id" element={<Profile />} />
+              <Route path="/user/:id/resume" element={<Resume />} />
+              <Route path="/user/:id/analysis" element={<CandidateAnalysis />} />
+              <Route path="/vacancy/new" element={<CreateVacancy />} />
+              <Route path="/vacancy/:id" element={<VacancyDetail />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
           </Route>
         </Route>
       </Route>

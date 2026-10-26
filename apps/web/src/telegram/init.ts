@@ -199,17 +199,21 @@ export function goToBotChat(botUrl: string): void {
     return;
   }
   openTelegramLink(botUrl);
-  setTimeout(() => {
+  setTimeout(closeMiniApp, 300);
+}
+
+/** Close the mini app; a no-op in the browser. */
+export function closeMiniApp(): void {
+  if (!isInTelegram()) return;
+  try {
+    miniApp.close();
+  } catch {
     try {
-      miniApp.close();
+      postEvent("web_app_close");
     } catch {
-      try {
-        postEvent("web_app_close");
-      } catch {
-        /* nothing more we can do */
-      }
+      /* nothing more we can do */
     }
-  }, 300);
+  }
 }
 
 export type InvoiceResult = "paid" | "cancelled" | "failed" | "pending";

@@ -1,0 +1,118 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  @include container;
+  max-width: 480px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space4;
+  padding-top: calc(var(--sat) + $space10);
+  padding-bottom: calc($space8 + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+}
+
+.logo {
+  width: 72px;
+  height: auto;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(71%) saturate(1500%) hue-rotate(348deg) brightness(101%) contrast(101%);
+}
+
+.iconWrap {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $accentPurple;
+  background: $glassBg;
+  border: 2px solid $accentPurple;
+  box-shadow: $shadowGlow;
+}
+
+.title {
+  font-size: $fontSize24;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.text {
+  font-size: $fontSize14;
+  line-height: 1.6;
+  color: $textSecondary;
+}
+
+.points {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+
+  li {
+    padding: $space3 $space4;
+    background: $glassBg;
+    border: $borderWidth solid $glassBorder;
+    border-radius: $radiusMd;
+    font-size: $fontSize13;
+    line-height: 1.5;
+    color: $textPrimary;
+  }
+}
+
+.docs {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space2 $space5;
+}
+
+.docLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $accentPurple;
+}
+
+.actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: $space4;
+  margin-top: auto;
+  padding-top: $space4;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: $space3;
+  text-align: left;
+  font-size: $fontSize13;
+  line-height: 1.5;
+  color: $textSecondary;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    accent-color: $accentPurple;
+    cursor: pointer;
+  }
+}
+
+.error {
+  font-size: $fontSize13;
+  color: $danger;
+}

@@ -9,9 +9,25 @@ test.beforeAll(async ({ request }) => {
   await setDevPlan(request, "max");
 });
 
-test("onboarding: video note gate → mini form → home", async ({ page }) => {
+test("onboarding: consent → video note gate → mini form → home", async ({ page }) => {
   await page.goto("/");
   await waitForApp(page);
+
+  // Nothing is collected before the terms are accepted
+  await expect(page).toHaveURL(/\/consent$/);
+  await expect(page.getByRole("heading", { name: t.legal.consentTitle })).toBeVisible();
+  const accept = page.getByRole("button", { name: t.legal.accept });
+  await expect(accept).toBeDisabled();
+  await shot(page, "00-consent");
+
+  await page.getByRole("link", { name: t.legal.terms }).click();
+  await expect(page).toHaveURL(/\/legal\/terms$/);
+  await expect(page.getByRole("heading", { level: 1, name: t.legal.terms })).toBeVisible();
+  await shot(page, "00b-terms");
+  await page.goBack();
+
+  await page.getByRole("checkbox").check();
+  await accept.click();
   await expect(page).toHaveURL(/\/onboarding$/);
   await expect(page.getByRole("heading", { name: t.onboarding.videoTitle })).toBeVisible();
   await expect(page.getByRole("button", { name: t.onboarding.openBot })).toBeVisible();
@@ -186,6 +202,41 @@ test("shortlist: stages and removal", async ({ page }) => {
   await shot(page, "14-shortlist");
   await page.getByRole("button", { name: t.shortlist.remove }).first().click();
   await expect(selects).toHaveCount(before - 1);
+});
+
+test("report: a profile complaint goes through", async ({ page }) => {
+  await page.goto(`/user/${SEED.sarahId}`);
+  await waitForApp(page);
+  await page.getByRole("button", { name: t.report.profile }).click();
+  const dialog = page.getByRole("dialog");
+  const send = dialog.getByRole("button", { name: t.report.send });
+  await expect(send).toBeDisabled();
+  await dialog.getByText(t.report.reasons.fake).click();
+  await dialog.getByPlaceholder(t.report.comment).fill("e2e check");
+  await shot(page, "20-report");
+  await send.click();
+  await expect(dialog.getByRole("heading", { name: t.report.sentTitle })).toBeVisible();
+  await dialog.getByRole("button", { name: t.common.close }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test("settings: documents and the delete-account confirmation", async ({ page }) => {
+  await page.goto("/profile/settings");
+  await waitForApp(page);
+  await page.getByRole("button", { name: t.legal.privacy }).click();
+  await expect(page).toHaveURL(/\/legal\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1, name: t.legal.privacy })).toBeVisible();
+  await expect(page.locator("nav")).toHaveCount(0);
+  await shot(page, "21-privacy");
+  await page.goBack();
+
+  await page.getByRole("button", { name: t.account.delete }).click();
+  await expect(page.getByText(t.account.deleteTitle)).toBeVisible();
+  await shot(page, "22-delete-confirm");
+  await page.getByRole("button", { name: t.common.cancel }).click();
+  await expect(page.getByText(t.account.deleteTitle)).toHaveCount(0);
+  // still signed in and on settings
+  await expect(page.locator("header").getByText(t.settings.title)).toBeVisible();
 });
 
 test("settings: switch language to English and back", async ({ page }) => {

@@ -1,0 +1,111 @@
+@use "@/styles/variables" as *;
+
+.trigger {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  padding: $space2;
+  background: none;
+  border: none;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  color: $textMuted;
+  cursor: pointer;
+
+  &:hover {
+    color: $textSecondary;
+  }
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space4;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: $space4;
+  padding: $space6;
+  background: $bgElevated;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusMd;
+  box-shadow: $shadowLg;
+}
+
+.title {
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.text {
+  font-size: $fontSize14;
+  line-height: 1.5;
+  color: $textSecondary;
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+}
+
+.reason {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  padding: $space3;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusSm;
+  font-size: $fontSize14;
+  color: $textPrimary;
+  cursor: pointer;
+
+  input {
+    accent-color: $accentPurple;
+  }
+}
+
+.selected {
+  border-color: $accentPurple;
+}
+
+.comment {
+  width: 100%;
+  padding: $space3;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusSm;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  color: $textPrimary;
+  resize: vertical;
+}
+
+.error {
+  font-size: $fontSize13;
+  color: $danger;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space3;
+}

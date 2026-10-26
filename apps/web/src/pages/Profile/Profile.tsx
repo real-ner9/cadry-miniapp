@@ -21,6 +21,7 @@ import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { goToBotChat, openTelegramLink } from "@/telegram/init";
 import { useAuthStore } from "@/stores/authStore";
+import { ReportButton } from "@/components/ReportButton/ReportButton";
 import styles from "./Profile.module.scss";
 
 export function Profile() {
@@ -188,6 +189,8 @@ export function Profile() {
           </div>
         </section>
       )}
+
+      {!isOwn && <ReportButton targetType="user" targetId={profile.id} />}
     </div>
   );
 }

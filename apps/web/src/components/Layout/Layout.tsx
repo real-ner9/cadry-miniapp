@@ -13,7 +13,8 @@ import styles from "./Layout.module.scss";
 export function Layout() {
   const { t } = useTranslation();
   const location = useLocation();
-  const isOnboarding = location.pathname.startsWith("/onboarding");
+  // Full-screen flows and the public documents have no tab bar
+  const isOnboarding = ["/onboarding", "/consent", "/legal/", "/goodbye"].some((p) => location.pathname.startsWith(p));
 
   return (
     <div className={styles.layout}>

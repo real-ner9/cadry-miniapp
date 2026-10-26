@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { LEGAL_VERSION } from "@cadry/types";
 import { useAuthStore } from "@/stores/authStore";
 import { Button } from "@/components/Button/Button";
 import styles from "./RequireAuth.module.scss";
@@ -28,6 +29,17 @@ export function RequireAuth() {
     );
   }
 
+  return <Outlet />;
+}
+
+/** Gate: nothing is collected before the user accepts the current terms + privacy policy. */
+export function RequireConsent() {
+  const user = useAuthStore((s) => s.user);
+  const location = useLocation();
+
+  if (user && user.consentVersion !== LEGAL_VERSION) {
+    return <Navigate to="/consent" state={{ from: location.pathname + location.search }} replace />;
+  }
   return <Outlet />;
 }
 

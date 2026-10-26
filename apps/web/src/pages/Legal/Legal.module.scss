@@ -1,0 +1,84 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.content {
+  @include container;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: $space5;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space4);
+  padding-bottom: calc($space10 + env(safe-area-inset-bottom, 0px));
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-size: $fontSize24;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.intro {
+  font-size: $fontSize14;
+  color: $textSecondary;
+  line-height: 1.6;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+}
+
+.sectionTitle {
+  font-size: $fontSize16;
+  font-weight: 600;
+  color: $textPrimary;
+}
+
+.text,
+.list {
+  font-size: $fontSize14;
+  color: $textSecondary;
+  line-height: 1.6;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  padding-left: $space5;
+  list-style: disc;
+}
+
+.goodbye {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: calc(var(--sat) + $space10);
+}
+
+.logo {
+  width: 72px;
+  height: auto;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(71%) saturate(1500%) hue-rotate(348deg) brightness(101%) contrast(101%);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: $space1;
+}
+
+.version {
+  font-size: $fontSize13;
+  color: $textMuted;
+}

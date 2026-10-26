@@ -84,3 +84,20 @@
   color: $textMuted;
   flex-shrink: 0;
 }
+
+.dangerRow {
+  .rowLabel {
+    color: $danger;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.error {
+  text-align: center;
+  font-size: $fontSize13;
+  color: $danger;
+}
+

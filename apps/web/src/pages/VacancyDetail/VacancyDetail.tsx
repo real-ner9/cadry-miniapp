@@ -6,6 +6,8 @@ import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { VacancyActions } from "@/components/VacancyActions/VacancyActions";
+import { ReportButton } from "@/components/ReportButton/ReportButton";
+import { useAuthStore } from "@/stores/authStore";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
 import { useVacancyTimeAgo } from "@/hooks/useVacancyTimeAgo";
@@ -17,6 +19,7 @@ export function VacancyDetail() {
   const navigate = useNavigate();
   const goBack = useBackNavigation("/jobs");
   const timeAgo = useVacancyTimeAgo();
+  const viewerId = useAuthStore((s) => s.user?.id);
 
   useHeader({ title: t("jobs.vacancy"), onBack: goBack }, [goBack, t]);
 
@@ -82,6 +85,7 @@ export function VacancyDetail() {
         <p className={styles.descriptionFull}>{vacancy.description}</p>
 
         <VacancyActions vacancyId={vacancy.id} vacancyUserId={vacancy.userId} applicationCount={vacancy.applicationCount} />
+        {vacancy.userId !== viewerId && <ReportButton targetType="vacancy" targetId={vacancy.id} />}
       </div>
     </div>
   );

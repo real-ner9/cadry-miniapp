@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { BellRinging, CaretRight, Crown, SpeakerHigh, Translate } from "@phosphor-icons/react";
+import { AnimatePresence } from "motion/react";
+import { BellRinging, CaretRight, Crown, FileText, ShieldCheck, SpeakerHigh, Translate, Trash } from "@phosphor-icons/react";
 import type { Language } from "@cadry/types";
+import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 import { Select } from "@/components/Select/Select";
 import { ToggleSwitch } from "@/components/ToggleSwitch/ToggleSwitch";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
@@ -9,6 +12,7 @@ import { useHeader } from "@/hooks/useHeader";
 import { useUpdateProfile } from "@/hooks/mutations/useUpdateProfile";
 import { usePlan } from "@/hooks/useBilling";
 import { setLanguage } from "@/i18n";
+import { apiFetch } from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
 import { useSoundStore } from "@/stores/soundStore";
 import styles from "./Settings.module.scss";
@@ -22,6 +26,9 @@ export function Settings() {
   const updateProfile = useUpdateProfile();
   const navigate = useNavigate();
   const { plan } = usePlan();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteState, setDeleteState] = useState<"idle" | "deleting" | "error">("idle");
+  const logout = useAuthStore((s) => s.logout);
 
   useHeader({ title: t("settings.title"), onBack: goBack }, [goBack, t]);
 
@@ -29,6 +36,19 @@ export function Settings() {
     const language = value as Language;
     setLanguage(language);
     updateProfile.mutate({ language });
+  };
+
+  const deleteAccount = async () => {
+    setConfirmDelete(false);
+    setDeleteState("deleting");
+    try {
+      await apiFetch("/me", { method: "DELETE" });
+      // Drop the session and leave the gated pages: any request from here would act for a deleted account
+      logout();
+      navigate("/goodbye", { replace: true });
+    } catch {
+      setDeleteState("error");
+    }
   };
 
   return (
@@ -80,10 +100,55 @@ export function Settings() {
           </div>
         </section>
 
+        <section className={styles.section} aria-label={t("settings.legal")}>
+          <button type="button" className={`${styles.row} ${styles.linkRow}`} onClick={() => navigate("/legal/terms")}>
+            <div className={styles.rowLabel}>
+              <FileText size={20} />
+              <span>{t("legal.terms")}</span>
+            </div>
+            <CaretRight size={16} className={styles.rowCaret} />
+          </button>
+          <button type="button" className={`${styles.row} ${styles.linkRow}`} onClick={() => navigate("/legal/privacy")}>
+            <div className={styles.rowLabel}>
+              <ShieldCheck size={20} />
+              <span>{t("legal.privacy")}</span>
+            </div>
+            <CaretRight size={16} className={styles.rowCaret} />
+          </button>
+        </section>
+
+        <section className={styles.section}>
+          <button
+            type="button"
+            className={`${styles.row} ${styles.linkRow} ${styles.dangerRow}`}
+            disabled={deleteState === "deleting"}
+            onClick={() => setConfirmDelete(true)}
+          >
+            <div className={styles.rowLabel}>
+              <Trash size={20} />
+              <span>{t("account.delete")}</span>
+            </div>
+          </button>
+        </section>
+        {deleteState === "error" && <p className={styles.error}>{t("account.deleteFailed")}</p>}
+
         <p className={styles.about}>
           {t("settings.about")} · @{user?.tgUsername ?? user?.telegramId}
         </p>
       </div>
+
+      <AnimatePresence>
+        {confirmDelete && (
+          <ConfirmDialog
+            title={t("account.deleteTitle")}
+            message={t("account.deleteText")}
+            confirmLabel={t("account.deleteConfirm")}
+            cancelLabel={t("common.cancel")}
+            onConfirm={deleteAccount}
+            onCancel={() => setConfirmDelete(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
