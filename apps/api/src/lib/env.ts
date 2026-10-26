@@ -52,7 +52,7 @@ export const env = {
   webAppUrl: process.env.WEBAPP_URL || null,
   botMode: botMode as "polling" | "webhook",
   /** Who answers /paysupport (Telegram requires it for bots that sell digital goods) */
-  supportContact: process.env.SUPPORT_CONTACT || "@ner9",
+  supportContact: process.env.SUPPORT_CONTACT || "@real_ner9",
   /** Telegram ids that receive reports in the bot and may hide profiles and vacancies */
   moderatorIds: (process.env.MODERATOR_TELEGRAM_IDS ?? "")
     .split(",")
