@@ -39,6 +39,10 @@ interface BotStrings {
   interviewDone: (vacancy: string) => string;
   interviewCancelled: (vacancy: string) => string;
   nothingToCancel: string;
+  webLoginConfirm: string;
+  webLoginButton: string;
+  webLoginDone: string;
+  webLoginExpired: string;
 }
 
 export const botMessages: Record<Language, BotStrings> = {
@@ -102,6 +106,11 @@ export const botMessages: Record<Language, BotStrings> = {
     interviewDone: (vacancy) => `Done ✅ Your application for «${vacancy}» is sent with your answers. The employer will see it in Cadry.`,
     interviewCancelled: (vacancy) => `Application for «${vacancy}» cancelled. You can apply again any time.`,
     nothingToCancel: "There is nothing to cancel: you're not answering any vacancy right now.",
+    webLoginConfirm:
+      "Sign in to the Cadry workspace in your browser?\n\nConfirm only if you are signing in on the site yourself right now. Never confirm a link someone sent you.",
+    webLoginButton: "Yes, sign me in",
+    webLoginDone: "Signed in ✅ Go back to the browser.",
+    webLoginExpired: "This sign-in link has expired. Open the site and try again.",
   },
   ru: {
     welcome:
@@ -163,5 +172,10 @@ export const botMessages: Record<Language, BotStrings> = {
     interviewDone: (vacancy) => `Готово ✅ Отклик на «${vacancy}» отправлен вместе с ответами. Работодатель увидит его в Cadry.`,
     interviewCancelled: (vacancy) => `Отклик на «${vacancy}» отменён. Откликнуться заново можно в любой момент.`,
     nothingToCancel: "Отменять нечего: сейчас ты не отвечаешь ни на одну вакансию.",
+    webLoginConfirm:
+      "Войти в кабинет Cadry в браузере?\n\nПодтверждай, только если ты сам сейчас входишь на сайте. Никогда не подтверждай ссылку, которую тебе прислали.",
+    webLoginButton: "Да, войти",
+    webLoginDone: "Вход выполнен ✅ Вернись в браузер.",
+    webLoginExpired: "Ссылка для входа устарела. Открой сайт и попробуй ещё раз.",
   },
 };

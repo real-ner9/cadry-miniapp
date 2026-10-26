@@ -218,3 +218,12 @@ model InterviewAnswer {
 
   @@unique([applicationId, questionIndex])
 }
+
+// Sign-in to the web workspace through the bot: the site shows t.me/<bot>?start=login_<id>,
+// the user confirms in the chat, the site's poll exchanges the row for a session once
+model WebLogin {
+  id          String    @id
+  userId      String?
+  createdAt   DateTime  @default(now())
+  confirmedAt DateTime?
+}

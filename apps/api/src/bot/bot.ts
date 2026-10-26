@@ -17,6 +17,8 @@ import type { ReportReason, ReportTarget } from "@cadry/types";
 import { resolveReports } from "../lib/moderation.js";
 import { findActiveInterview, saveAnswer, submitInterview } from "../lib/interview.js";
 import { isAiEnabled } from "../lib/ai/client.js";
+import { upsertTelegramUser } from "../lib/telegramUser.js";
+import { WEB_LOGIN_TTL_MS } from "../routes/webAuth.js";
 import { botMessages } from "./messages.js";
 
 let bot: Bot | null = null;
@@ -38,6 +40,13 @@ export function legalUrl(page: "privacy" | "terms"): string | null {
   return env.webAppUrl ? `${env.webAppUrl.replace(/\/$/, "")}/legal/${page}` : null;
 }
 
+/** A web login that is still waiting for confirmation */
+async function findOpenWebLogin(id: string) {
+  const login = await db.webLogin.findUnique({ where: { id } });
+  if (!login || login.confirmedAt || login.createdAt.getTime() < Date.now() - WEB_LOGIN_TTL_MS) return null;
+  return login;
+}
+
 function formatDate(date: Date, lang: Language): string {
   return date.toLocaleDateString(lang === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
@@ -55,7 +64,34 @@ export function createBot(token: string): Bot {
 
   b.command("start", async (ctx) => {
     const lang = normalizeLanguage(ctx.from?.language_code);
+    // t.me/<bot>?start=login_<id> from the web workspace: ask before signing the browser in
+    const loginId = /^login_([A-Za-z0-9_-]{20,40})$/.exec(ctx.match)?.[1];
+    if (loginId) {
+      const login = await findOpenWebLogin(loginId);
+      if (!login) {
+        await ctx.reply(botMessages[lang].webLoginExpired);
+        return;
+      }
+      await ctx.reply(botMessages[lang].webLoginConfirm, {
+        reply_markup: new InlineKeyboard().text(botMessages[lang].webLoginButton, `wl:${loginId}`),
+      });
+      return;
+    }
     await ctx.reply(botMessages[lang].welcome, { reply_markup: openAppKeyboard(lang, "openApp") });
+  });
+
+  b.callbackQuery(/^wl:([A-Za-z0-9_-]{20,40})$/, async (ctx) => {
+    const lang = normalizeLanguage(ctx.from.language_code);
+    const login = await findOpenWebLogin(ctx.match[1]);
+    if (!login) {
+      await ctx.answerCallbackQuery();
+      await ctx.editMessageText(botMessages[lang].webLoginExpired).catch(() => {});
+      return;
+    }
+    const user = await upsertTelegramUser(ctx.from);
+    await db.webLogin.update({ where: { id: login.id }, data: { userId: user.id, confirmedAt: new Date() } });
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageText(botMessages[lang].webLoginDone).catch(() => {});
   });
 
   // Telegram requires bots that sell digital goods to answer /paysupport

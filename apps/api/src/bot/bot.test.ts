@@ -9,6 +9,7 @@ import { encodeInvoicePayload } from "../lib/billing.js";
 import { downloadFromS3, keyFromMediaUrl } from "../lib/s3.js";
 import { env } from "../lib/env.js";
 import { startInterview } from "../lib/interview.js";
+import { app } from "../app.js";
 
 // Speech-to-text is a paid external call: tests get a fixed transcript
 vi.mock("../lib/ai/transcribe.js", () => ({
@@ -362,5 +363,81 @@ describe("interview", () => {
     } as never);
     expect(sent()[0].text).toBe(botMessages.en.interviewCancelled("React dev"));
     expect(await db.vacancyApplication.count({ where: { vacancyId, userId: candidate.id } })).toBe(0);
+  });
+});
+
+describe("web workspace sign-in", () => {
+  const USER = 900095;
+  const LOGIN_ID = "e2e-login-abcdefghijklmnopqrst";
+
+  const fromUser = { id: USER, is_bot: false, first_name: "Hana", username: "hana_hr", language_code: "en" };
+
+  beforeAll(async () => {
+    await db.user.deleteMany({ where: { telegramId: BigInt(USER) } });
+    await db.webLogin.deleteMany({ where: { id: LOGIN_ID } });
+    await db.webLogin.create({ data: { id: LOGIN_ID } });
+  });
+
+  afterAll(async () => {
+    await db.webLogin.deleteMany({ where: { id: LOGIN_ID } });
+    await db.user.deleteMany({ where: { telegramId: BigInt(USER) } });
+  });
+
+  it("asks to confirm, signs the browser in once, and creates the account if needed", async () => {
+    await bot.handleUpdate({
+      update_id: 1,
+      message: {
+        message_id: 1,
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: USER, type: "private", first_name: "Hana" },
+        from: fromUser,
+        text: `/start login_${LOGIN_ID}`,
+        entities: [{ type: "bot_command", offset: 0, length: 6 }],
+      },
+    } as never);
+    const [ask] = sent();
+    expect(ask.text).toBe(botMessages.en.webLoginConfirm);
+    expect(JSON.stringify(ask.reply_markup)).toContain(`wl:${LOGIN_ID}`);
+
+    // still pending before the tap
+    const pending = await app.request(`/api/auth/web/${LOGIN_ID}`);
+    expect(((await pending.json()) as any).data).toEqual({ status: "pending" });
+
+    await bot.handleUpdate({
+      update_id: 2,
+      callback_query: {
+        id: "cq-login",
+        from: fromUser,
+        chat_instance: "ci",
+        data: `wl:${LOGIN_ID}`,
+        message: { message_id: 7, date: 0, chat: { id: USER, type: "private" }, text: "confirm" },
+      },
+    } as never);
+    expect(calls.some((c) => c.method === "editMessageText" && c.payload.text === botMessages.en.webLoginDone)).toBe(true);
+
+    const done = await app.request(`/api/auth/web/${LOGIN_ID}`);
+    const session = ((await done.json()) as any).data;
+    expect(session.status).toBe("confirmed");
+    expect(session.token).toBeTruthy();
+    expect(session.user).toMatchObject({ tgUsername: "hana_hr", tgFirstName: "Hana" });
+
+    // one exchange per link
+    expect((await app.request(`/api/auth/web/${LOGIN_ID}`)).status).toBe(404);
+  });
+
+  it("refuses an unknown or used link", async () => {
+    calls.length = 0;
+    await bot.handleUpdate({
+      update_id: 3,
+      message: {
+        message_id: 2,
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: USER, type: "private", first_name: "Hana" },
+        from: fromUser,
+        text: `/start login_${LOGIN_ID}`,
+        entities: [{ type: "bot_command", offset: 0, length: 6 }],
+      },
+    } as never);
+    expect(sent()[0].text).toBe(botMessages.en.webLoginExpired);
   });
 });

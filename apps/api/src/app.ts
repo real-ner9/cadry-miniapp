@@ -22,6 +22,7 @@ import { profileViewRoutes } from "./routes/profileViews.js";
 import { mediaRoutes } from "./routes/media.js";
 import { accountRoutes } from "./routes/account.js";
 import { reportRoutes } from "./routes/reports.js";
+import { webAuthRoutes } from "./routes/webAuth.js";
 
 export const app = new Hono();
 
@@ -50,6 +51,7 @@ app.get("/health", (c) =>
   c.json<ApiResponse>({ success: true, data: { status: "ok", timestamp: new Date().toISOString() } }),
 );
 
+app.route("/api/auth/web", webAuthRoutes);
 app.route("/api/auth", authRoutes);
 app.route("/api/onboarding", onboardingRoutes);
 app.route("/api/telegram", telegramRoutes);
