@@ -1,9 +1,18 @@
 import type { ShortlistStage } from "@cadry/types";
-import { SHORTLIST_STAGES } from "@cadry/types";
 import { db } from "./db.js";
 
+// @cadry/types ships raw .ts, which the compiled API can't load at runtime, so only types
+// come from it. The Record keeps this list in step with ShortlistStage at compile time.
+const STAGES: Record<ShortlistStage, true> = {
+  new: true,
+  contacted: true,
+  interview: true,
+  offer: true,
+  rejected: true,
+};
+
 export function isShortlistStage(value: unknown): value is ShortlistStage {
-  return typeof value === "string" && (SHORTLIST_STAGES as readonly string[]).includes(value);
+  return typeof value === "string" && Object.hasOwn(STAGES, value);
 }
 
 /** Map candidateId → stage for everything `ownerId` has shortlisted among `candidateIds`. */

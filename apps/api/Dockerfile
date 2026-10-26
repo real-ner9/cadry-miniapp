@@ -21,6 +21,10 @@ RUN npx turbo run build --filter=api
 
 EXPOSE 3003
 
+# The deploy gateway waits for healthy before it calls a release done.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3003)+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+
 WORKDIR /app/apps/api
 
 CMD ["sh", "-c", "npx prisma migrate deploy && node dist/index.js"]
