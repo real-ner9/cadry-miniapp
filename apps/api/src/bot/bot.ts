@@ -15,6 +15,8 @@ import {
 import { PLAN_LIMITS } from "@cadry/types";
 import type { ReportReason, ReportTarget } from "@cadry/types";
 import { resolveReports } from "../lib/moderation.js";
+import { findActiveInterview, saveAnswer, submitInterview } from "../lib/interview.js";
+import { isAiEnabled } from "../lib/ai/client.js";
 import { botMessages } from "./messages.js";
 
 let bot: Bot | null = null;
@@ -68,6 +70,19 @@ export function createBot(token: string): Bot {
     const terms = legalUrl("terms");
     if (!privacy || !terms) return;
     await ctx.reply(botMessages[lang].legal(privacy, terms), { link_preview_options: { is_disabled: true } });
+  });
+
+  // Stop answering a vacancy's questions; the unfinished application is dropped
+  b.command("cancel", async (ctx) => {
+    const user = await db.user.findUnique({ where: { telegramId: BigInt(ctx.from!.id) }, select: { id: true, language: true } });
+    const m = botMessages[(user?.language as Language) ?? normalizeLanguage(ctx.from?.language_code)];
+    const interview = user ? await findActiveInterview(user.id) : null;
+    if (!interview) {
+      await ctx.reply(m.nothingToCancel);
+      return;
+    }
+    await db.vacancyApplication.delete({ where: { id: interview.id } });
+    await ctx.reply(m.interviewCancelled(interview.vacancy.title));
   });
 
   // Moderator decisions on reports: mod:<h|k>:<u|v>:<id>
@@ -148,6 +163,36 @@ export function createBot(token: string): Bot {
 
     const note = ctx.msg.video_note;
     const stamp = Date.now();
+
+    // While a vacancy's questions are open, a video note is the next answer
+    const interview = await findActiveInterview(user.id);
+    if (interview) {
+      try {
+        const questions = interview.vacancy.questions;
+        const answered = new Set(interview.answers.map((a) => a.questionIndex));
+        const index = questions.findIndex((_, i) => !answered.has(i));
+        const video = await downloadTelegramFile(b, note.file_id);
+        const videoUrl = await uploadToS3(video, `answers/${user.id}-${stamp}.mp4`, "video/mp4");
+        let thumbUrl: string | null = null;
+        if (note.thumbnail) {
+          const thumb = await downloadTelegramFile(b, note.thumbnail.file_id).catch(() => null);
+          if (thumb) thumbUrl = await uploadToS3(thumb, `answers/${user.id}-${stamp}.jpg`, "image/jpeg");
+        }
+        const next = await saveAnswer(interview.id, index, questions.length, { videoUrl, thumbUrl, duration: note.duration });
+        if (next !== null) {
+          await ctx.reply(m.interviewQuestion(interview.vacancy.title, next + 1, questions.length, questions[next]));
+          return;
+        }
+        await ctx.reply(m.interviewDone(interview.vacancy.title), { reply_markup: openAppKeyboard(lang, "backToApp") });
+        // Transcription, scoring and the owner's message take a few seconds; the candidate is done
+        void submitInterview(interview.id, isAiEnabled()).catch((err) => console.error("[bot] interview submit failed:", err));
+      } catch (err) {
+        console.error("[bot] interview answer failed:", err);
+        await ctx.reply(m.processingFailed);
+      }
+      return;
+    }
+
     try {
       const video = await downloadTelegramFile(b, note.file_id);
       const videoNoteUrl = await uploadToS3(video, `video-notes/${user.id}-${stamp}.mp4`, "video/mp4");
@@ -243,6 +288,7 @@ async function configureBotProfile(b: Bot): Promise<void> {
         { command: "start", description: c.start },
         { command: "privacy", description: c.privacy },
         { command: "paysupport", description: c.paysupport },
+        { command: "cancel", description: c.cancel },
       ],
       lang === "en" ? {} : { language_code: lang },
     );
@@ -372,4 +418,19 @@ export async function notifyModerators(report: {
       console.error("[bot] could not notify moderator", modId, err);
     }
   }
+}
+
+/** Ask one of a vacancy's questions in the candidate's bot chat (n is 0-based) */
+export async function sendInterviewQuestion(
+  user: { telegramId: bigint; language: string },
+  vacancyTitle: string,
+  questions: string[],
+  n: number,
+): Promise<void> {
+  if (!bot) return;
+  const lang: Language = user.language === "ru" ? "ru" : "en";
+  await bot.api.sendMessage(
+    Number(user.telegramId),
+    botMessages[lang].interviewQuestion(vacancyTitle, n + 1, questions.length, questions[n]),
+  );
 }

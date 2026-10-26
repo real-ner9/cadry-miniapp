@@ -84,6 +84,7 @@ searchVacanciesRoutes.get("/", async (c) => {
       type: row.type as VacancySearchResult["type"],
       location: row.location,
       applicationCount: row.applicationCount,
+      questions: row.questions,
       createdAt: row.createdAt.toISOString(),
       author: row.user,
     }));

@@ -17,6 +17,9 @@ The reason is shown to the recruiter in the app. Order the result best first.`;
 
 const ONLY_FITS = "Return only candidates who are a plausible fit; leave out clear mismatches.";
 const SCORE_ALL = "Return every candidate, including weak fits, so the recruiter sees all of them scored.";
+const ANSWERS = `Some candidates answered the vacancy's questions in short video notes; you get the speech-to-text.
+Weigh what they said: whether they answered the question, concrete examples, clarity. Transcripts may contain
+recognition errors and spoken filler; don't penalise those, and never guess at appearance, age, accent or origin.`;
 const DETAILED =
   'Also give "risks": the main concern or gap for this role in one short sentence, and "askAbout": the one thing to clarify in an interview.';
 
@@ -40,13 +43,26 @@ export interface AiMatch {
 export async function rankCandidates(
   query: string,
   candidates: User[],
-  opts: { plan: Plan; language: Language; scoreAll?: boolean },
+  opts: {
+    plan: Plan;
+    language: Language;
+    scoreAll?: boolean;
+    /** Extra text per candidate id: their interview answers */
+    answers?: Map<string, string>;
+  },
 ): Promise<AiMatch[] | null> {
   if (candidates.length === 0) return [];
 
   const detailed = planHas(opts.plan, "detailedReasons");
-  const profiles = candidates.map((u) => describeCandidate(u, RESUME_CHARS)).join("\n\n---\n\n");
-  const system = [SYSTEM, opts.scoreAll ? SCORE_ALL : ONLY_FITS, detailed ? DETAILED : ""].join("\n");
+  const profiles = candidates
+    .map((u) => {
+      const said = opts.answers?.get(u.id);
+      return describeCandidate(u, RESUME_CHARS) + (said ? `\ninterview answers (speech-to-text):\n${said}` : "");
+    })
+    .join("\n\n---\n\n");
+  const system = [SYSTEM, opts.scoreAll ? SCORE_ALL : ONLY_FITS, opts.answers?.size ? ANSWERS : "", detailed ? DETAILED : ""]
+    .filter(Boolean)
+    .join("\n");
   const prompt = `<candidates>\n${profiles}\n</candidates>\n\n<request>\n${query}\n</request>\n\nWrite all text in ${replyLanguage(opts.language)}.`;
 
   const parsed = detailed

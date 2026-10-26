@@ -5,7 +5,7 @@ export const mediaRoutes = new Hono();
 
 // Only the prefixes the API writes; keys never change (timestamp or uuid in the
 // name), so files are cached for good by browsers and Cloudflare.
-const KEY = /^(video-notes|images|resumes|samples)\/[A-Za-z0-9._-]+$/;
+const KEY = /^(video-notes|answers|images|resumes|samples)\/[A-Za-z0-9._-]+$/;
 
 // GET /api/media/<key> — files from the private bucket, with Range support for video
 mediaRoutes.get("/*", async (c) => {

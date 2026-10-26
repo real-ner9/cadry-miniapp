@@ -221,6 +221,44 @@ describe("vacancies & applications", () => {
     expect(apps[0].user).toHaveProperty("shortlist");
   });
 
+  it("a vacancy with questions runs an interview before the application reaches the owner", async () => {
+    const created = await call(
+      "POST",
+      "/vacancies",
+      { title: "Barista", description: "Morning shifts", questions: [" Why coffee? ", "", "Tell about a rush hour", "4th", "5th"] },
+      bob.token,
+    );
+    expect(created.status).toBe(201);
+    // blanks dropped, trimmed, capped at three
+    expect(created.json.data.questions).toEqual(["Why coffee?", "Tell about a rush hour", "4th"]);
+    const id = created.json.data.id as string;
+
+    const start = await call("POST", `/vacancies/${id}/apply`, undefined, ann.token);
+    expect(start.json.data).toMatchObject({ applied: false, applicationCount: 0, interview: { questions: 3 } });
+    expect((await call("GET", `/vacancies/${id}/applied`, undefined, ann.token)).json.data).toEqual({ applied: false, status: "interview" });
+    // not an application yet
+    expect((await call("GET", `/vacancies/${id}/applicants`, undefined, bob.token)).json.data.applicants).toHaveLength(0);
+
+    const answered = await call("POST", `/vacancies/${id}/dev-answers`, { transcripts: ["I love it", "Stay calm", "Fine"] }, ann.token);
+    expect(answered.status).toBe(200);
+    const detail = await call("GET", `/vacancies/${id}`, undefined, ann.token);
+    expect(detail.json.data).toMatchObject({ applied: true, applicationStatus: "submitted", applicationCount: 1 });
+
+    const list = await call("GET", `/vacancies/${id}/applicants`, undefined, bob.token);
+    const [applicant] = list.json.data.applicants;
+    expect(applicant.userId).toBe(ann.user.id);
+    expect(applicant.answers.map((a: any) => [a.question, a.transcript])).toEqual([
+      ["Why coffee?", "I love it"],
+      ["Tell about a rush hour", "Stay calm"],
+      ["4th", "Fine"],
+    ]);
+    expect(applicant.answers[0].videoUrl).toMatch(/^\/api\/media\//);
+
+    // withdrawing a sent application lowers the count
+    expect((await call("POST", `/vacancies/${id}/apply`, undefined, ann.token)).json.data).toEqual({ applied: false, applicationCount: 0 });
+    expect((await call("DELETE", `/vacancies/${id}`, undefined, bob.token)).status).toBe(200);
+  });
+
   it("only the owner can delete", async () => {
     expect((await call("DELETE", `/vacancies/${vacancyId}`, undefined, bob.token)).status).toBe(403);
     expect((await call("DELETE", `/vacancies/${vacancyId}`, undefined, ann.token)).status).toBe(200);

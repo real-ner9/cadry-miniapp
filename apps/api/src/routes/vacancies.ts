@@ -1,5 +1,6 @@
 import { Hono } from "hono";
-import type { ApiResponse, CreateVacancyPayload, Vacancy, VacancyDetail, VacancyType } from "@cadry/types";
+import type { ApiResponse, ApplicationStatus, CreateVacancyPayload, Vacancy, VacancyDetail, VacancyType } from "@cadry/types";
+import { MAX_QUESTION_LENGTH, MAX_VACANCY_QUESTIONS } from "@cadry/types";
 import { db } from "../lib/db.js";
 import { visibleVacancy } from "../lib/moderation.js";
 import { authMiddleware } from "../middleware/auth.js";
@@ -23,8 +24,19 @@ export function toVacancy(row: any): Vacancy {
     type: row.type as VacancyType,
     location: row.location,
     applicationCount: row.applicationCount ?? 0,
+    questions: row.questions ?? [],
     createdAt: row.createdAt.toISOString(),
   };
+}
+
+/** Up to MAX_VACANCY_QUESTIONS non-empty, trimmed questions */
+function cleanQuestions(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  return input
+    .filter((q): q is string => typeof q === "string")
+    .map((q) => q.trim().slice(0, MAX_QUESTION_LENGTH))
+    .filter(Boolean)
+    .slice(0, MAX_VACANCY_QUESTIONS);
 }
 
 // GET /api/vacancies?userId=&limit=&offset=
@@ -57,17 +69,19 @@ vacancyRoutes.get("/:id", async (c) => {
 
   const { hiddenAt: _authorHidden, ...author } = row.user;
   let applied: boolean | undefined;
+  let applicationStatus: ApplicationStatus | null | undefined;
   if (viewerId) {
     const application = await db.vacancyApplication.findUnique({
       where: { vacancyId_userId: { vacancyId: id, userId: viewerId } },
-      select: { id: true },
+      select: { status: true },
     });
-    applied = application !== null;
+    applicationStatus = (application?.status as ApplicationStatus | undefined) ?? null;
+    applied = applicationStatus === "submitted";
   }
 
   return c.json<ApiResponse<VacancyDetail>>({
     success: true,
-    data: { ...toVacancy(row), author, ...(applied !== undefined && { applied }) },
+    data: { ...toVacancy(row), author, ...(applied !== undefined && { applied, applicationStatus }) },
   });
 });
 
@@ -93,6 +107,7 @@ vacancyRoutes.post("/", authMiddleware, async (c) => {
       description: description.slice(0, 5000),
       type: body?.type && VACANCY_TYPES.has(body.type) ? body.type : "fulltime",
       location: (body?.location ?? "").trim().slice(0, 80),
+      questions: cleanQuestions(body?.questions),
     },
   });
 

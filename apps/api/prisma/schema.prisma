@@ -151,6 +151,8 @@ model Vacancy {
   type             String               @default("fulltime")
   location         String               @default("")
   applicationCount Int                  @default(0)
+  // Up to 3 questions candidates answer with video notes in the bot chat
+  questions        String[]
   // Set by moderation, like User.hiddenAt
   hiddenAt         DateTime?
   createdAt        DateTime             @default(now())
@@ -165,12 +167,17 @@ model VacancyApplication {
   vacancyId String
   userId    String
   createdAt DateTime @default(now())
+  // "interview" while the candidate answers the vacancy's questions in the bot,
+  // "submitted" once the application reaches the owner
+  status    String   @default("submitted")
+  updatedAt DateTime @default(now()) @updatedAt
   // Claude's score for this applicant against the vacancy (applicant scoring)
   aiScore   Int?
   aiReason  String?  @db.Text
 
-  vacancy Vacancy @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy Vacancy           @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers InterviewAnswer[]
 
   @@unique([vacancyId, userId])
   @@index([vacancyId])
@@ -193,4 +200,21 @@ model Report {
 
   @@unique([reporterId, targetType, targetId])
   @@index([targetType, targetId])
+}
+
+// A video-note answer to one of the vacancy's questions, with its transcript
+model InterviewAnswer {
+  id            String             @id @default(cuid())
+  applicationId String
+  application   VacancyApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  // Index into Vacancy.questions
+  questionIndex Int
+  videoUrl      String
+  thumbUrl      String?
+  duration      Int
+  // Speech-to-text of the note; null until transcribed (or when transcription is off)
+  transcript    String?            @db.Text
+  createdAt     DateTime           @default(now())
+
+  @@unique([applicationId, questionIndex])
 }

@@ -8,6 +8,13 @@ import { db, shutdown } from "../lib/db.js";
 import { encodeInvoicePayload } from "../lib/billing.js";
 import { downloadFromS3, keyFromMediaUrl } from "../lib/s3.js";
 import { env } from "../lib/env.js";
+import { startInterview } from "../lib/interview.js";
+
+// Speech-to-text is a paid external call: tests get a fixed transcript
+vi.mock("../lib/ai/transcribe.js", () => ({
+  isTranscriptionEnabled: () => true,
+  transcribe: vi.fn(async () => "I shipped a payments app in React"),
+}));
 import { LEGAL_VERSION, PLAN_LIMITS } from "@cadry/types";
 
 /**
@@ -273,5 +280,87 @@ describe("moderation", () => {
   it("keep restores the profile", async () => {
     await bot.handleUpdate(callback(MOD_ID, `mod:k:u:${targetId}`));
     expect((await db.user.findUniqueOrThrow({ where: { id: targetId } })).hiddenAt).toBeNull();
+  });
+});
+
+describe("interview", () => {
+  const CANDIDATE = 900097;
+  const OWNER = 900096;
+  let applicationId: string;
+  let vacancyId: string;
+
+  const note = (fileId: string) =>
+    ({
+      update_id: Math.floor(Math.random() * 1e9),
+      message: {
+        message_id: 1,
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: CANDIDATE, type: "private", first_name: "Cand" },
+        from: { id: CANDIDATE, is_bot: false, first_name: "Cand", language_code: "en" },
+        video_note: { file_id: fileId, file_unique_id: `${fileId}u`, length: 384, duration: 9 },
+      },
+    }) as never;
+
+  beforeAll(async () => {
+    await db.user.deleteMany({ where: { telegramId: { in: [BigInt(CANDIDATE), BigInt(OWNER)] } } });
+    const owner = await db.user.create({ data: { telegramId: BigInt(OWNER), tgFirstName: "Owner", onboarded: true } });
+    const candidate = await db.user.create({
+      data: {
+        telegramId: BigInt(CANDIDATE),
+        tgFirstName: "Cand",
+        language: "en",
+        onboarded: true,
+        consentAt: new Date(),
+        consentVersion: LEGAL_VERSION,
+      },
+    });
+    vacancyId = (
+      await db.vacancy.create({
+        data: { userId: owner.id, title: "React dev", description: "x", questions: ["What did you ship?", "Why us?"] },
+      })
+    ).id;
+    applicationId = (await startInterview(vacancyId, candidate.id)).id;
+  });
+
+  afterAll(async () => {
+    await db.user.deleteMany({ where: { telegramId: { in: [BigInt(CANDIDATE), BigInt(OWNER)] } } });
+  });
+
+  it("takes video notes as answers, asks the next question, then submits", async () => {
+    await bot.handleUpdate(note("a1"));
+    expect(sent()[0].text).toBe(botMessages.en.interviewQuestion("React dev", 2, 2, "Why us?"));
+    // the profile intro is untouched while answering
+    expect((await db.user.findFirstOrThrow({ where: { telegramId: BigInt(CANDIDATE) } })).videoNoteUrl).toBeNull();
+
+    calls.length = 0;
+    await bot.handleUpdate(note("a2"));
+    expect(sent()[0].text).toBe(botMessages.en.interviewDone("React dev"));
+
+    // submission (transcripts, count) runs after the reply
+    await vi.waitFor(async () => {
+      const app = await db.vacancyApplication.findUniqueOrThrow({ where: { id: applicationId }, include: { answers: true } });
+      expect(app.status).toBe("submitted");
+      expect(app.answers.map((a) => a.transcript)).toEqual(["I shipped a payments app in React", "I shipped a payments app in React"]);
+    });
+    expect((await db.vacancy.findUniqueOrThrow({ where: { id: vacancyId } })).applicationCount).toBe(1);
+  });
+
+  it("/cancel drops an unfinished interview", async () => {
+    const candidate = await db.user.findFirstOrThrow({ where: { telegramId: BigInt(CANDIDATE) } });
+    await startInterview(vacancyId, candidate.id);
+    calls.length = 0;
+    await bot.handleUpdate({
+      update_id: 1,
+      message: {
+        message_id: 2,
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: CANDIDATE, type: "private", first_name: "Cand" },
+        from: { id: CANDIDATE, is_bot: false, first_name: "Cand", language_code: "en" },
+        text: "/cancel",
+        entities: [{ type: "bot_command", offset: 0, length: 7 }],
+      },
+    } as never);
+    expect(sent()[0].text).toBe(botMessages.en.interviewCancelled("React dev"));
+    expect(await db.vacancyApplication.count({ where: { vacancyId, userId: candidate.id } })).toBe(0);
   });
 });

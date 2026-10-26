@@ -3,6 +3,7 @@ import { db } from "./db.js";
 import { toUser } from "./mappers.js";
 import { getAiViewer } from "./plans.js";
 import { AI_POOL_SIZE, rankCandidates } from "./ai/match.js";
+import { answersFor, describeAnswers } from "./interview.js";
 import { notifyUser } from "../bot/bot.js";
 import { botMessages } from "../bot/messages.js";
 
@@ -11,6 +12,7 @@ interface VacancyRef {
   title: string;
   description: string;
   userId: string;
+  questions: string[];
 }
 
 const roleText = (v: VacancyRef) => `${v.title}\n\n${v.description}`;
@@ -25,17 +27,27 @@ export async function scoreUnscoredApplicants(vacancy: VacancyRef): Promise<void
   if (!planHas(plan, "applicantScoring")) return;
 
   const pending = await db.vacancyApplication.findMany({
-    where: { vacancyId: vacancy.id, aiScore: null },
+    where: { vacancyId: vacancy.id, status: "submitted", aiScore: null },
     include: { user: true },
     orderBy: { createdAt: "asc" },
     take: AI_POOL_SIZE,
   });
   if (pending.length === 0) return;
 
+  const answers = await answersFor(
+    pending.map((a) => a.id),
+    new Map(pending.map((a) => [a.id, vacancy.questions])),
+  );
+  const said = new Map<string, string>();
+  for (const a of pending) {
+    const text = describeAnswers(answers.get(a.id) ?? []);
+    if (text) said.set(a.userId, text);
+  }
+
   const matches = await rankCandidates(
     roleText(vacancy),
     pending.map((a) => toUser(a.user)),
-    { plan, language, scoreAll: true },
+    { plan, language, scoreAll: true, answers: said },
   );
   if (!matches) return;
 

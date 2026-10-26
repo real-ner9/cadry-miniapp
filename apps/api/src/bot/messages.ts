@@ -34,7 +34,11 @@ interface BotStrings {
   modKeep: string;
   modHidden: string;
   modKept: string;
-  commands: { start: string; privacy: string; paysupport: string };
+  commands: { start: string; privacy: string; paysupport: string; cancel: string };
+  interviewQuestion: (vacancy: string, n: number, total: number, question: string) => string;
+  interviewDone: (vacancy: string) => string;
+  interviewCancelled: (vacancy: string) => string;
+  nothingToCancel: string;
 }
 
 export const botMessages: Record<Language, BotStrings> = {
@@ -91,7 +95,13 @@ export const botMessages: Record<Language, BotStrings> = {
     modKeep: "Keep",
     modHidden: "Hidden ✅ The owner was notified.",
     modKept: "Kept ✅ Reports closed.",
-    commands: { start: "Open Cadry", privacy: "Privacy policy and terms", paysupport: "Payment support" },
+    commands: { start: "Open Cadry", privacy: "Privacy policy and terms", paysupport: "Payment support", cancel: "Stop answering a vacancy" },
+    interviewQuestion: (vacancy, n, total, question) =>
+      (n === 1 ? `Applying for «${vacancy}». Answer ${total === 1 ? "one question" : `${total} questions`} with video notes, up to a minute each.\n\n` : "") +
+      `Question ${n} of ${total}:\n${question}\n\nRecord a video note to answer. /cancel to stop.`,
+    interviewDone: (vacancy) => `Done ✅ Your application for «${vacancy}» is sent with your answers. The employer will see it in Cadry.`,
+    interviewCancelled: (vacancy) => `Application for «${vacancy}» cancelled. You can apply again any time.`,
+    nothingToCancel: "There is nothing to cancel: you're not answering any vacancy right now.",
   },
   ru: {
     welcome:
@@ -146,6 +156,12 @@ export const botMessages: Record<Language, BotStrings> = {
     modKeep: "Оставить",
     modHidden: "Скрыто ✅ Владельцу отправлено уведомление.",
     modKept: "Оставлено ✅ Жалобы закрыты.",
-    commands: { start: "Открыть Cadry", privacy: "Политика и условия", paysupport: "Помощь с оплатой" },
+    commands: { start: "Открыть Cadry", privacy: "Политика и условия", paysupport: "Помощь с оплатой", cancel: "Отменить ответы на вакансию" },
+    interviewQuestion: (vacancy, n, total, question) =>
+      (n === 1 ? `Отклик на «${vacancy}». Ответь на ${total === 1 ? "вопрос" : `${total} вопроса`} кружками, до минуты каждый.\n\n` : "") +
+      `Вопрос ${n} из ${total}:\n${question}\n\nЗапиши кружок, чтобы ответить. /cancel — отменить.`,
+    interviewDone: (vacancy) => `Готово ✅ Отклик на «${vacancy}» отправлен вместе с ответами. Работодатель увидит его в Cadry.`,
+    interviewCancelled: (vacancy) => `Отклик на «${vacancy}» отменён. Откликнуться заново можно в любой момент.`,
+    nothingToCancel: "Отменять нечего: сейчас ты не отвечаешь ни на одну вакансию.",
   },
 };

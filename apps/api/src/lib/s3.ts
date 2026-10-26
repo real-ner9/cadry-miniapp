@@ -92,4 +92,4 @@ export async function deleteByPrefix(prefix: string): Promise<number> {
 }
 
 /** Folders that hold a user's files; every key there starts with `<folder>/<userId>-` */
-export const USER_MEDIA_FOLDERS = ["video-notes", "images", "resumes"] as const;
+export const USER_MEDIA_FOLDERS = ["video-notes", "answers", "images", "resumes"] as const;

@@ -9,7 +9,11 @@ export type {
   VacancySearchResult,
   VacancySearchResponse,
   CreateVacancyPayload,
+  ApplicationStatus,
+  InterviewAnswer,
+  ApplyResult,
 } from "./vacancy";
+export { MAX_VACANCY_QUESTIONS, MAX_QUESTION_LENGTH } from "./vacancy";
 export type {
   SearchQuery,
   SearchFilters,
