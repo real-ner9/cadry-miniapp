@@ -425,6 +425,52 @@
     "about": "О кандидате",
     "experience_one": "{{count}} год опыта",
     "experience_few": "{{count}} года опыта",
-    "experience_many": "{{count}} лет опыта"
+    "experience_many": "{{count}} лет опыта",
+    "selectCandidate": "Выбери кандидата слева",
+    "selectCandidateHint": "Кликни по строке или листай стрелками",
+    "filter": "Фильтр по этапу",
+    "filterAll": "Все",
+    "filterUnsorted": "Без этапа",
+    "sort": "Сортировка",
+    "sortScore": "По совпадению",
+    "sortNewest": "Сначала новые",
+    "emptyFilter": "В этом фильтре пока никого.",
+    "noQuestionsHint": "Добавь вакансии вопросы: кандидаты ответят кружками, и ты прочитаешь расшифровки здесь.",
+    "removeFromShortlist": "Убрать из избранного",
+    "aiAssessment": "Оценка AI",
+    "tabs": {
+      "profile": "Профиль"
+    },
+    "facts": {
+      "experience": "Опыт",
+      "availability": "Готов выйти",
+      "location": "Город"
+    },
+    "resumeOnlyFile": "Резюме есть только файлом — скачай PDF выше.",
+    "searchIntro": "Опиши, кого ищешь, своими словами: AI прочитает профили и резюме и расставит кандидатов по совпадению.",
+    "results": "Результаты поиска",
+    "examplesTitle": "Попробуй, например:",
+    "example1": "Frontend-разработчик на React и TypeScript, от 4 лет опыта, удалёнка",
+    "example2": "Продакт-дизайнер с опытом в мобильных приложениях и Figma",
+    "example3": "DevOps-инженер: Kubernetes, CI/CD, облака",
+    "found_one": "Найден {{count}} кандидат",
+    "found_few": "Найдено {{count}} кандидата",
+    "found_many": "Найдено {{count}} кандидатов",
+    "boardHint": "Перетаскивай карточки между этапами, клик открывает кандидата",
+    "dropHere": "Перетащи сюда",
+    "stats": {
+      "vacancies": "Активных вакансий",
+      "applicants": "Откликов всего",
+      "shortlisted": "В избранном",
+      "interviews": "На интервью"
+    },
+    "table": {
+      "vacancy": "Вакансия",
+      "applicants": "Отклики",
+      "questions": "Вопросы",
+      "posted": "Опубликована"
+    },
+    "save": "В избранное",
+    "saved": "В избранном"
   }
 }

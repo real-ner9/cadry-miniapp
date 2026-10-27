@@ -72,7 +72,13 @@ test("applicants with transcripts and the candidate panel", async ({ page }) => 
   await shot(page, "hr-03-applicant");
 
   // Move him into the pipeline from the panel
-  await panel.getByRole("combobox").selectOption("interview");
+  const stages = panel.getByRole("group", { name: t.shortlist.stage });
+  await stages.getByRole("button", { name: t.shortlist.stages.interview }).click();
+  await expect(stages.getByRole("button", { name: t.shortlist.stages.interview })).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.getByRole("button", { name: t.hr.removeFromShortlist })).toBeVisible();
+
+  // Closing the panel brings the list back (on a phone it covers the list)
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /Ivan Petrov/ }).getByText(t.shortlist.stages.interview)).toBeVisible();
 });
 
@@ -86,8 +92,10 @@ test("shortlist board and search", async ({ page }) => {
 
   // take him off the board again
   await column.getByRole("button", { name: /Ivan Petrov/ }).click();
-  await page.getByRole("complementary", { name: "Ivan Petrov" }).getByRole("combobox").selectOption("");
+  await page.getByRole("complementary", { name: "Ivan Petrov" }).getByRole("button", { name: t.hr.removeFromShortlist }).click();
   await expect(column.getByText("Ivan Petrov")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
 
   await page.getByRole("link", { name: t.hr.nav.search }).click();
   await page.getByPlaceholder(t.hr.searchPlaceholder).fill("React TypeScript frontend");

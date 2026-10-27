@@ -1,117 +1,184 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft } from "@phosphor-icons/react";
-import type { VacancyDetail } from "@cadry/types";
-import { Avatar } from "@/components/Avatar/Avatar";
-import { StageChip } from "@/components/StageChip/StageChip";
+import type { ShortlistStage, VacancyDetail } from "@cadry/types";
+import { SHORTLIST_STAGES } from "@cadry/types";
 import { UpgradeCard } from "@/components/UpgradeCard/UpgradeCard";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useApplicants } from "@/hooks/useApplicants";
 import { usePlan } from "@/hooks/useBilling";
+import { useVacancyTimeAgo } from "@/hooks/useVacancyTimeAgo";
 import { queryKeys } from "@/lib/queryKeys";
 import { CandidatePanel } from "./CandidatePanel";
+import { useListKeys } from "./hooks";
+import { CandidateRow, HrTopbar, PanelPlaceholder } from "./parts";
 import styles from "./Hr.module.scss";
 
-/** One vacancy's applicants, best first, with the selected one open on the right */
+type Filter = "all" | "unsorted" | ShortlistStage;
+type Sort = "score" | "newest";
+
+/** One vacancy's applicants on the left, the picked one on the right */
 export function HrVacancy() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const { has } = usePlan();
+  const timeAgo = useVacancyTimeAgo();
   const { data: vacancy } = useApiQuery<VacancyDetail>(
     queryKeys.vacancies.byId(id!),
     `/vacancies/${id}`,
   );
   const { data: applicants, isLoading } = useApplicants(id ?? null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [sort, setSort] = useState<Sort>("score");
 
-  const selected = applicants?.find((a) => a.userId === selectedId) ?? null;
+  const all = useMemo(() => applicants ?? [], [applicants]);
+  const count = (f: Filter) =>
+    all.filter((a) =>
+      f === "all"
+        ? true
+        : f === "unsorted"
+          ? !a.user.shortlist
+          : a.user.shortlist?.stage === f,
+    ).length;
+
+  const visible = useMemo(() => {
+    const list = all.filter((a) =>
+      filter === "all"
+        ? true
+        : filter === "unsorted"
+          ? !a.user.shortlist
+          : a.user.shortlist?.stage === filter,
+    );
+    return sort === "score"
+      ? [...list].sort((a, b) => b.score - a.score)
+      : [...list].sort((a, b) => b.appliedAt.localeCompare(a.appliedAt));
+  }, [all, filter, sort]);
+
+  const ids = useMemo(() => visible.map((a) => a.userId), [visible]);
+  useListKeys(ids, selectedId, setSelectedId);
+
+  const selected = all.find((a) => a.userId === selectedId) ?? null;
+  const filters: Filter[] = ["all", "unsorted", ...SHORTLIST_STAGES];
 
   return (
     <div className={styles.page}>
-      <header className={styles.pageHead}>
-        <div className={styles.titleBlock}>
-          <Link to="/hr" className={styles.back}>
-            <ArrowLeft size={16} /> {t("hr.nav.vacancies")}
-          </Link>
-          <h1>{vacancy?.title ?? ""}</h1>
-          {vacancy && vacancy.questions.length > 0 && (
-            <p className={styles.muted}>
-              {t("interview.vacancyQuestions")}: {vacancy.questions.join(" · ")}
-            </p>
-          )}
-        </div>
-      </header>
-
-      {!has("applicantScoring") && (
-        <div className={styles.upsell}>
-          <UpgradeCard plan="pro" text={t("plans.feature.applicantScoring")} />
-        </div>
-      )}
+      <HrTopbar
+        back={{ to: "/hr", label: t("hr.nav.vacancies") }}
+        title={vacancy?.title ?? ""}
+        subtitle={
+          vacancy &&
+          [
+            t(`jobs.${vacancy.type}`),
+            vacancy.location,
+            t("hr.applicantsCount", { count: all.length }),
+            vacancy.questions.length > 0 &&
+              t("hr.questionsCount", { count: vacancy.questions.length }),
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        }
+        actions={
+          <select
+            className={styles.select}
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            aria-label={t("hr.sort")}
+          >
+            <option value="score">{t("hr.sortScore")}</option>
+            <option value="newest">{t("hr.sortNewest")}</option>
+          </select>
+        }
+      />
 
       <div className={`${styles.split} ${selected ? styles.splitOpen : ""}`}>
         <section className={styles.listPane} aria-label={t("jobs.applicants")}>
-          {isLoading ? null : !applicants || applicants.length === 0 ? (
-            <div className={styles.empty}>
-              <p>{t("search.noApplicants")}</p>
+          <div className={styles.paneHead}>
+            <div
+              className={styles.filters}
+              role="group"
+              aria-label={t("hr.filter")}
+            >
+              {filters
+                .filter((f) => f === "all" || f === filter || count(f) > 0)
+                .map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className={`${styles.filter} ${filter === f ? styles.filterOn : ""}`}
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
+                  >
+                    {f === "all"
+                      ? t("hr.filterAll")
+                      : f === "unsorted"
+                        ? t("hr.filterUnsorted")
+                        : t(`shortlist.stages.${f}`)}
+                    <span>{count(f)}</span>
+                  </button>
+                ))}
             </div>
-          ) : (
-            <ul className={styles.rows}>
-              {applicants.map((a) => {
-                const name =
-                  a.user.name || a.user.tgUsername || t("common.unknown");
-                return (
-                  <li key={a.userId}>
-                    <button
-                      type="button"
-                      className={`${styles.row} ${a.userId === selectedId ? styles.rowActive : ""}`}
-                      onClick={() => setSelectedId(a.userId)}
-                      aria-pressed={a.userId === selectedId}
-                    >
-                      <Avatar
-                        src={a.user.thumbnailUrl ?? a.user.videoNoteThumbUrl}
-                        name={name}
-                        size="sm"
-                      />
-                      <span className={styles.rowMain}>
-                        <span className={styles.rowName}>{name}</span>
-                        <span className={styles.rowSub}>
-                          {a.aiScored ? a.matchReason : a.user.title}
-                        </span>
-                      </span>
-                      <span className={styles.rowSide}>
-                        {a.score > 0 && (
-                          <span className={styles.score}>{a.score}%</span>
-                        )}
-                        {a.answers.length > 0 && (
-                          <span className={styles.badge}>
-                            {t("interview.answersBadge", {
-                              count: a.answers.length,
-                            })}
-                          </span>
-                        )}
-                        {a.user.shortlist && (
-                          <StageChip stage={a.user.shortlist.stage} />
-                        )}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          </div>
+
+          <div className={styles.paneBody}>
+            {!has("applicantScoring") && (
+              <div className={styles.upsell}>
+                <UpgradeCard
+                  plan="pro"
+                  text={t("plans.feature.applicantScoring")}
+                />
+              </div>
+            )}
+            {isLoading ? null : all.length === 0 ? (
+              <div className={styles.empty}>
+                <p>{t("search.noApplicants")}</p>
+                {vacancy && vacancy.questions.length === 0 && (
+                  <p className={styles.muted}>{t("hr.noQuestionsHint")}</p>
+                )}
+              </div>
+            ) : visible.length === 0 ? (
+              <div className={styles.empty}>
+                <p>{t("hr.emptyFilter")}</p>
+              </div>
+            ) : (
+              <ul className={styles.rows}>
+                {visible.map((a) => (
+                  <CandidateRow
+                    key={a.userId}
+                    id={a.userId}
+                    name={
+                      a.user.name || a.user.tgUsername || t("common.unknown")
+                    }
+                    avatar={a.user.thumbnailUrl ?? a.user.videoNoteThumbUrl}
+                    title={a.user.title}
+                    reason={a.aiScored ? a.matchReason : null}
+                    score={a.score}
+                    answers={a.answers.length}
+                    stage={a.user.shortlist?.stage}
+                    meta={timeAgo(a.appliedAt)}
+                    selected={a.userId === selectedId}
+                    onSelect={setSelectedId}
+                  />
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
 
-        {selected && (
-          <CandidatePanel
-            key={selected.userId}
-            userId={selected.userId}
-            score={selected.score}
-            reason={selected.aiScored ? selected.matchReason : undefined}
-            answers={selected.answers}
-            onClose={() => setSelectedId(null)}
-          />
-        )}
+        <div className={styles.detailPane}>
+          {selected ? (
+            <CandidatePanel
+              key={selected.userId}
+              userId={selected.userId}
+              score={selected.score}
+              reason={selected.aiScored ? selected.matchReason : undefined}
+              answers={selected.answers}
+              onClose={() => setSelectedId(null)}
+            />
+          ) : (
+            <PanelPlaceholder />
+          )}
+        </div>
       </div>
     </div>
   );
