@@ -1,5 +1,12 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FilePdf, PaperPlaneTilt, X } from "@phosphor-icons/react";
+import {
+  BookmarkSimple,
+  FilePdf,
+  PaperPlaneTilt,
+  Sparkle,
+  X,
+} from "@phosphor-icons/react";
 import type {
   InterviewAnswer,
   MatchDetails,
@@ -12,6 +19,7 @@ import { VideoNoteCircle } from "@/components/VideoNoteCircle/VideoNoteCircle";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useShortlistMutations } from "@/hooks/useShortlist";
 import { queryKeys } from "@/lib/queryKeys";
+import { ScoreMeter, stageClass } from "./parts";
 import styles from "./Hr.module.scss";
 
 interface CandidatePanelProps {
@@ -24,7 +32,12 @@ interface CandidatePanelProps {
   onClose?: () => void;
 }
 
-/** Everything about one candidate on one screen: answers first, then the intro, resume and stage. */
+type Tab = "answers" | "profile" | "resume";
+
+/**
+ * Everything about one candidate: a fixed header with contact and stage, the
+ * AI's reading, then answers / profile / resume as tabs. It scrolls on its own.
+ */
 export function CandidatePanel({
   userId,
   score,
@@ -39,142 +52,74 @@ export function CandidatePanel({
     `/users/${userId}`,
   );
   const { upsert, remove, pending } = useShortlistMutations();
+  const [tab, setTab] = useState<Tab>(
+    answers.length > 0 ? "answers" : "profile",
+  );
 
   if (!user) return <aside className={styles.panel} aria-busy="true" />;
   const name = user.name || user.tgUsername || t("common.unknown");
   const stage = user.shortlist?.stage ?? null;
+  const hasResume = Boolean(user.resumeText || user.resumeUrl);
 
-  const setStage = (value: string) => {
-    if (value === "") remove.mutate(user.id);
-    else
-      upsert.mutate({ candidateId: user.id, stage: value as ShortlistStage });
+  const setStage = (value: ShortlistStage) => {
+    if (value !== stage) upsert.mutate({ candidateId: user.id, stage: value });
   };
+
+  const tabs: { id: Tab; label: string; show: boolean }[] = [
+    {
+      id: "answers",
+      label: `${t("interview.answersTitle")} · ${answers.length}`,
+      show: answers.length > 0,
+    },
+    { id: "profile", label: t("hr.tabs.profile"), show: true },
+    { id: "resume", label: t("profile.resume"), show: hasResume },
+  ];
 
   return (
     <aside className={styles.panel} aria-label={name}>
-      <header className={styles.panelHead}>
-        <Avatar
-          src={user.thumbnailUrl ?? user.videoNoteThumbUrl}
-          name={name}
-          size="md"
-        />
-        <div className={styles.panelTitle}>
-          <h2>{name}</h2>
-          <span>{[user.title, user.location].filter(Boolean).join(" · ")}</span>
-        </div>
-        {score !== undefined && score > 0 && (
-          <span className={styles.score}>{score}%</span>
-        )}
-        {onClose && (
-          <button
-            type="button"
-            className={styles.iconButton}
-            onClick={onClose}
-            aria-label={t("common.close")}
-          >
-            <X size={18} />
-          </button>
-        )}
-      </header>
-
-      <div className={styles.panelActions}>
-        <a
-          className={`${styles.action} ${user.tgUsername ? "" : styles.actionDisabled}`}
-          href={user.tgUsername ? `https://t.me/${user.tgUsername}` : undefined}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!user.tgUsername}
-        >
-          <PaperPlaneTilt size={16} weight="fill" />{" "}
-          {t("profile.writeInTelegram")}
-        </a>
-        <label className={styles.stageSelect}>
-          <span>{t("shortlist.stage")}</span>
-          <select
-            value={stage ?? ""}
-            onChange={(e) => setStage(e.target.value)}
-            disabled={pending}
-          >
-            <option value="">{t("hr.notSaved")}</option>
-            {SHORTLIST_STAGES.map((s) => (
-              <option key={s} value={s}>
-                {t(`shortlist.stages.${s}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      {reason && <p className={styles.reason}>{reason}</p>}
-      {details && (
-        <dl className={styles.details}>
-          <dt>{t("ai.risks")}</dt>
-          <dd>{details.risks}</dd>
-          <dt>{t("hr.askAbout")}</dt>
-          <dd>{details.askAbout}</dd>
-        </dl>
-      )}
-
-      {answers.length > 0 && (
-        <section className={styles.section}>
-          <h3>{t("interview.answersTitle")}</h3>
-          {answers.map((a) => (
-            <div key={a.questionIndex} className={styles.answer}>
-              <p className={styles.question}>
-                {a.questionIndex + 1}. {a.question}
-              </p>
-              <div className={styles.answerBody}>
-                <VideoNoteCircle
-                  src={a.videoUrl}
-                  poster={a.thumbUrl}
-                  size="sm"
-                  autoPlay={false}
-                />
-                <p className={a.transcript ? styles.transcript : styles.muted}>
-                  {a.transcript ?? t("interview.noTranscript")}
-                </p>
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-
-      <section className={styles.section}>
-        <h3>{t("profile.intro")}</h3>
-        {user.videoNoteUrl ? (
-          <VideoNoteCircle
-            src={user.videoNoteUrl}
-            poster={user.videoNoteThumbUrl}
-            size="md"
-            autoPlay={false}
+      <div className={styles.panelHeader}>
+        <div className={styles.panelIdentity}>
+          <Avatar
+            src={user.thumbnailUrl ?? user.videoNoteThumbUrl}
+            name={name}
+            className={styles.panelAvatar}
           />
-        ) : (
-          <p className={styles.muted}>{t("hr.noIntro")}</p>
-        )}
-      </section>
-
-      <section className={styles.section}>
-        <h3>{t("hr.about")}</h3>
-        <p className={styles.meta}>
-          {t("hr.experience", { count: user.experience })} ·{" "}
-          {t(`availability.${user.availability}`)}
-        </p>
-        {user.skills.length > 0 && (
-          <div className={styles.skills}>
-            {user.skills.map((s) => (
-              <span key={s}>{s}</span>
-            ))}
+          <div className={styles.panelTitle}>
+            <h2>{name}</h2>
+            <span>
+              {[user.title, user.location].filter(Boolean).join(" · ")}
+            </span>
           </div>
-        )}
-        {user.bio && <p className={styles.text}>{user.bio}</p>}
-      </section>
+          {score !== undefined && score > 0 && <ScoreMeter score={score} />}
+          {onClose && (
+            <button
+              type="button"
+              className={styles.iconButton}
+              onClick={onClose}
+              aria-label={t("common.close")}
+              title={`${t("common.close")} (Esc)`}
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
 
-      {(user.resumeText || user.resumeUrl) && (
-        <section className={styles.section}>
-          <h3>{t("profile.resume")}</h3>
+        <div className={styles.panelActions}>
+          <a
+            className={`${styles.primaryButton} ${user.tgUsername ? "" : styles.disabled}`}
+            href={
+              user.tgUsername ? `https://t.me/${user.tgUsername}` : undefined
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!user.tgUsername}
+          >
+            <PaperPlaneTilt size={16} weight="fill" />
+            {t("profile.writeInTelegram")}
+          </a>
           {user.resumeUrl && (
             <a
-              className={styles.action}
+              className={styles.ghostButton}
               href={user.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -182,13 +127,160 @@ export function CandidatePanel({
               <FilePdf size={16} /> {t("resume.download")}
             </a>
           )}
-          {user.resumeText && (
-            <p className={`${styles.text} ${styles.resume}`}>
-              {user.resumeText}
-            </p>
-          )}
-        </section>
-      )}
+          <button
+            type="button"
+            className={`${styles.ghostButton} ${styles.saveButton} ${stage ? styles.saved : ""}`}
+            onClick={() =>
+              stage
+                ? remove.mutate(user.id)
+                : upsert.mutate({ candidateId: user.id, stage: "new" })
+            }
+            disabled={pending}
+            aria-label={stage ? t("hr.removeFromShortlist") : t("hr.save")}
+            title={stage ? t("hr.removeFromShortlist") : t("hr.save")}
+          >
+            <BookmarkSimple size={16} weight={stage ? "fill" : "regular"} />
+            {stage ? t("hr.saved") : t("hr.save")}
+          </button>
+        </div>
+
+        <div className={styles.stagePicker}>
+          <div
+            className={styles.stageButtons}
+            role="group"
+            aria-label={t("shortlist.stage")}
+          >
+            {SHORTLIST_STAGES.map((s) => (
+              <button
+                key={s}
+                type="button"
+                className={`${styles.stageButton} ${styles[stageClass(s)]} ${stage === s ? styles.stageOn : ""}`}
+                aria-pressed={stage === s}
+                disabled={pending}
+                onClick={() => setStage(s)}
+              >
+                {t(`shortlist.stages.${s}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.panelBody}>
+        {(reason || details) && (
+          <section className={styles.aiCard}>
+            <h3>
+              <Sparkle size={14} weight="fill" /> {t("hr.aiAssessment")}
+            </h3>
+            {reason && <p>{reason}</p>}
+            {details && (
+              <dl>
+                <div>
+                  <dt>{t("ai.risks")}</dt>
+                  <dd>{details.risks}</dd>
+                </div>
+                <div>
+                  <dt>{t("hr.askAbout")}</dt>
+                  <dd>{details.askAbout}</dd>
+                </div>
+              </dl>
+            )}
+          </section>
+        )}
+
+        <div className={styles.tabs} role="tablist">
+          {tabs
+            .filter((x) => x.show)
+            .map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === x.id}
+                className={`${styles.tab} ${tab === x.id ? styles.tabOn : ""}`}
+                onClick={() => setTab(x.id)}
+              >
+                {x.label}
+              </button>
+            ))}
+        </div>
+
+        {tab === "answers" && (
+          <div className={styles.answers} role="tabpanel">
+            {answers.map((a) => (
+              <article key={a.questionIndex} className={styles.answer}>
+                <p className={styles.question}>
+                  {a.questionIndex + 1}. {a.question}
+                </p>
+                <div className={styles.answerBody}>
+                  <VideoNoteCircle
+                    src={a.videoUrl}
+                    poster={a.thumbUrl}
+                    size="sm"
+                    autoPlay={false}
+                  />
+                  <p
+                    className={a.transcript ? styles.transcript : styles.muted}
+                  >
+                    {a.transcript ?? t("interview.noTranscript")}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {tab === "profile" && (
+          <div className={styles.profile} role="tabpanel">
+            <div className={styles.introRow}>
+              {user.videoNoteUrl ? (
+                <VideoNoteCircle
+                  src={user.videoNoteUrl}
+                  poster={user.videoNoteThumbUrl}
+                  size="md"
+                  autoPlay={false}
+                />
+              ) : (
+                <p className={styles.muted}>{t("hr.noIntro")}</p>
+              )}
+              <dl className={styles.facts}>
+                <div>
+                  <dt>{t("hr.facts.experience")}</dt>
+                  <dd>{t("hr.experience", { count: user.experience })}</dd>
+                </div>
+                <div>
+                  <dt>{t("hr.facts.availability")}</dt>
+                  <dd>{t(`availability.${user.availability}`)}</dd>
+                </div>
+                {user.location && (
+                  <div>
+                    <dt>{t("hr.facts.location")}</dt>
+                    <dd>{user.location}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+            {user.skills.length > 0 && (
+              <div className={styles.skills}>
+                {user.skills.map((s) => (
+                  <span key={s}>{s}</span>
+                ))}
+              </div>
+            )}
+            {user.bio && <p className={styles.text}>{user.bio}</p>}
+          </div>
+        )}
+
+        {tab === "resume" && (
+          <div className={styles.resume} role="tabpanel">
+            {user.resumeText ? (
+              <p className={styles.text}>{user.resumeText}</p>
+            ) : (
+              <p className={styles.muted}>{t("hr.resumeOnlyFile")}</p>
+            )}
+          </div>
+        )}
+      </div>
     </aside>
   );
 }

@@ -9,9 +9,11 @@ import {
 import { LEGAL_VERSION } from "@cadry/types";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { usePlan } from "@/hooks/useBilling";
+import { useShortlist } from "@/hooks/useShortlist";
 import { Consent } from "@/pages/Consent/Consent";
 import { useAuthStore } from "@/stores/authStore";
 import { HrLogin } from "./HrLogin";
+import { useMyVacancies } from "./hooks";
 import styles from "./Hr.module.scss";
 
 /** The employers' browser workspace: sign-in through the bot, consent, then the sidebar shell. */
@@ -30,21 +32,31 @@ function HrShell() {
   const user = useAuthStore((s) => s.user)!;
   const logout = useAuthStore((s) => s.logout);
   const { plan } = usePlan();
+  const { data: vacancies } = useMyVacancies();
+  const { data: shortlist } = useShortlist();
   const name = user.name || user.tgFirstName;
 
   const nav = [
-    { to: "/hr", end: true, icon: Briefcase, label: t("hr.nav.vacancies") },
+    {
+      to: "/hr",
+      end: true,
+      icon: Briefcase,
+      label: t("hr.nav.vacancies"),
+      count: vacancies?.length,
+    },
     {
       to: "/hr/search",
       end: false,
       icon: MagnifyingGlass,
       label: t("hr.nav.search"),
+      count: undefined,
     },
     {
       to: "/hr/shortlist",
       end: false,
       icon: BookmarkSimple,
       label: t("hr.nav.shortlist"),
+      count: shortlist?.length,
     },
   ];
 
@@ -61,7 +73,7 @@ function HrShell() {
           <span className={styles.brandTag}>{t("hr.tag")}</span>
         </div>
         <nav className={styles.nav} aria-label={t("hr.nav.label")}>
-          {nav.map(({ to, end, icon: Icon, label }) => (
+          {nav.map(({ to, end, icon: Icon, label, count }) => (
             <NavLink
               key={to}
               to={to}
@@ -75,6 +87,11 @@ function HrShell() {
             >
               <Icon size={20} />
               <span>{label}</span>
+              {count !== undefined && count > 0 && (
+                <span className={styles.navCount} aria-hidden>
+                  {count}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -82,7 +99,7 @@ function HrShell() {
           <Avatar
             src={user.thumbnailUrl ?? user.videoNoteThumbUrl}
             name={name}
-            size="sm"
+            size="md"
           />
           <div className={styles.accountText}>
             <span className={styles.accountName}>{name}</span>

@@ -407,6 +407,51 @@
     "noIntro": "No video intro.",
     "about": "About",
     "experience_one": "{{count}} year of experience",
-    "experience_other": "{{count}} years of experience"
+    "experience_other": "{{count}} years of experience",
+    "selectCandidate": "Pick a candidate on the left",
+    "selectCandidateHint": "Click a row or use the arrow keys",
+    "filter": "Filter by stage",
+    "filterAll": "All",
+    "filterUnsorted": "No stage",
+    "sort": "Sort",
+    "sortScore": "Best match",
+    "sortNewest": "Newest first",
+    "emptyFilter": "Nobody in this filter yet.",
+    "noQuestionsHint": "Add questions to the vacancy: candidates answer with video notes and you read the transcripts here.",
+    "removeFromShortlist": "Remove from shortlist",
+    "aiAssessment": "AI assessment",
+    "tabs": {
+      "profile": "Profile"
+    },
+    "facts": {
+      "experience": "Experience",
+      "availability": "Available",
+      "location": "Location"
+    },
+    "resumeOnlyFile": "The resume is a file only: download the PDF above.",
+    "searchIntro": "Describe who you need in your own words: AI reads profiles and resumes and ranks candidates by fit.",
+    "results": "Search results",
+    "examplesTitle": "Try, for example:",
+    "example1": "React and TypeScript frontend developer, 4+ years, remote",
+    "example2": "Product designer with mobile apps and Figma experience",
+    "example3": "DevOps engineer: Kubernetes, CI/CD, cloud",
+    "found_one": "{{count}} candidate found",
+    "found_other": "{{count}} candidates found",
+    "boardHint": "Drag cards between stages, click to open a candidate",
+    "dropHere": "Drop here",
+    "stats": {
+      "vacancies": "Open vacancies",
+      "applicants": "Applications",
+      "shortlisted": "Shortlisted",
+      "interviews": "In interview"
+    },
+    "table": {
+      "vacancy": "Vacancy",
+      "applicants": "Applicants",
+      "questions": "Questions",
+      "posted": "Posted"
+    },
+    "save": "Shortlist",
+    "saved": "Shortlisted"
   }
 }

@@ -21,7 +21,7 @@ import { Consent } from "@/pages/Consent/Consent";
 import { ApplicantAnswers } from "@/pages/ApplicantAnswers/ApplicantAnswers";
 import { Legal } from "@/pages/Legal/Legal";
 import { HrRoot } from "@/hr/HrRoot";
-import { HrPage } from "@/hr/HrPage";
+import { HrNewVacancy } from "@/hr/HrPage";
 import { HrVacancies } from "@/hr/HrVacancies";
 import { HrVacancy } from "@/hr/HrVacancy";
 import { HrSearch } from "@/hr/HrSearch";
@@ -34,7 +34,7 @@ export function AppRoutes() {
       {/* Employers' browser workspace: its own shell and sign-in, no mobile chrome */}
       <Route path="/hr" element={<HrRoot />}>
         <Route index element={<HrVacancies />} />
-        <Route path="vacancies/new" element={<HrPage><CreateVacancy vacancyPath={(id) => `/hr/vacancies/${id}`} /></HrPage>} />
+        <Route path="vacancies/new" element={<HrNewVacancy />} />
         <Route path="vacancies/:id" element={<HrVacancy />} />
         <Route path="search" element={<HrSearch />} />
         <Route path="shortlist" element={<HrShortlist />} />
