@@ -1,4 +1,10 @@
-import { useState, useEffect, useLayoutEffect, useRef, useDeferredValue } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useDeferredValue,
+} from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Users, Sparkle } from "@phosphor-icons/react";
@@ -20,12 +26,24 @@ import styles from "./Search.module.scss";
 export function Search() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(() => searchParams.get("tab") || "ai");
+  const [activeTab, setActiveTab] = useState(
+    () => searchParams.get("tab") || "ai",
+  );
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
 
   const tabs = [
-    { id: "ai", label: t("search.tabAi"), icon: <Sparkle size={22} />, activeIcon: <Sparkle size={22} weight="fill" /> },
-    { id: "people", label: t("search.tabPeople"), icon: <Users size={22} />, activeIcon: <Users size={22} weight="fill" /> },
+    {
+      id: "ai",
+      label: t("search.tabAi"),
+      icon: <Sparkle size={22} />,
+      activeIcon: <Sparkle size={22} weight="fill" />,
+    },
+    {
+      id: "people",
+      label: t("search.tabPeople"),
+      icon: <Users size={22} />,
+      activeIcon: <Users size={22} weight="fill" />,
+    },
   ];
 
   const aiText = useAISearchStore((s) => s.text);
@@ -54,7 +72,9 @@ export function Search() {
   const [headerHeight, setHeaderHeight] = useState(0);
 
   useLayoutEffect(() => {
-    const header = headerWrapperRef.current?.querySelector("header") as HTMLElement | null;
+    const header = headerWrapperRef.current?.querySelector(
+      "header",
+    ) as HTMLElement | null;
     if (!header) return;
     const update = () => setHeaderHeight(header.offsetHeight);
     update();
@@ -64,7 +84,12 @@ export function Search() {
   }, []);
 
   useEffect(() => {
+    // Passive effect cleanups run after the next paint, so a tap on a row can
+    // navigate away before this timer is cleared; replacing the URL then would
+    // throw the user straight back here. Only sync while still on this page.
+    const path = window.location.pathname;
     const handle = setTimeout(() => {
+      if (window.location.pathname !== path) return;
       setSearchParams(
         (prev) => {
           const params = new URLSearchParams(prev);
@@ -100,7 +125,11 @@ export function Search() {
       value={isAiTab ? aiText : query}
       onChange={isAiTab ? setAiText : setQuery}
       onSubmit={isAiTab ? handleAiSubmit : undefined}
-      placeholders={isAiTab ? [t("search.aiPlaceholder")] : [t("search.peoplePlaceholder1"), t("search.peoplePlaceholder2")]}
+      placeholders={
+        isAiTab
+          ? [t("search.aiPlaceholder")]
+          : [t("search.peoplePlaceholder1"), t("search.peoplePlaceholder2")]
+      }
       aiMode={isAiTab}
       aiPlaceholder={t("search.aiPlaceholder")}
       aiChipPlaceholder={t("search.aiChipPlaceholder")}
@@ -108,16 +137,31 @@ export function Search() {
       showClear={isAiTab ? !!aiText || !!aiQuery : undefined}
       vacancyChip={
         isAiTab && selectedVacancy
-          ? { id: selectedVacancy.id, label: selectedVacancy.title, onRemove: () => setVacancyId(null) }
+          ? {
+              id: selectedVacancy.id,
+              label: selectedVacancy.title,
+              onRemove: () => setVacancyId(null),
+            }
           : null
       }
     />
   );
 
-  const headerVar = isAiTab ? "0px" : headerHeight ? `${headerHeight}px` : undefined;
+  const headerVar = isAiTab
+    ? "0px"
+    : headerHeight
+      ? `${headerHeight}px`
+      : undefined;
 
   return (
-    <div className={styles.search} style={headerVar ? ({ "--header-h": headerVar } as React.CSSProperties) : undefined}>
+    <div
+      className={styles.search}
+      style={
+        headerVar
+          ? ({ "--header-h": headerVar } as React.CSSProperties)
+          : undefined
+      }
+    >
       <SwipeTabs
         tabs={tabs}
         activeTab={activeTab}
@@ -129,7 +173,14 @@ export function Search() {
             <PageHeader
               position={isAiTab ? "sticky" : "fixed"}
               autoHide={!isAiTab}
-              center={<TabBar tabs={props.tabs} activeTab={props.activeTab} onTabChange={props.onTabChange} layoutId="searchTabs" />}
+              center={
+                <TabBar
+                  tabs={props.tabs}
+                  activeTab={props.activeTab}
+                  onTabChange={props.onTabChange}
+                  layoutId="searchTabs"
+                />
+              }
               bottom={bottomSlot}
             />
           </div>
