@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TelegramLogo } from "@phosphor-icons/react";
+import { QRCodeSVG } from "qrcode.react";
 import type { ApiResponse, AuthResponse } from "@cadry/types";
 import { Button } from "@/components/Button/Button";
 import { useAuthStore } from "@/stores/authStore";
@@ -11,7 +12,8 @@ type Login = { loginId: string; botUrl: string };
 
 /**
  * Sign-in for the browser: the bot confirms who you are. The page asks for a
- * one-time link, opens it in Telegram and polls until the bot confirms.
+ * one-time link, opens it in Telegram and polls until the bot confirms. On a
+ * big screen the same link is also a QR code for the phone's camera.
  */
 export function HrLogin() {
   const { t } = useTranslation();
@@ -86,6 +88,16 @@ export function HrLogin() {
             >
               {t("hr.login.openAgain")}
             </a>
+            <div className={styles.loginQr} aria-label={t("hr.login.scan")}>
+              <QRCodeSVG
+                value={login.botUrl}
+                size={160}
+                bgColor="#ffffff"
+                fgColor="#111111"
+                marginSize={0}
+              />
+              <span>{t("hr.login.scan")}</span>
+            </div>
           </div>
         ) : (
           <Button variant="primary" size="lg" onClick={start}>

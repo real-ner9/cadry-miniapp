@@ -143,6 +143,10 @@
     "location": "Location",
     "create": "Create vacancy",
     "creating": "Creating...",
+    "editTitle": "Edit vacancy",
+    "edit": "Edit",
+    "save": "Save changes",
+    "saving": "Saving...",
     "notFound": "Vacancy not found",
     "vacancy": "Vacancy",
     "justNow": "just now",
@@ -207,7 +211,8 @@
     "cancelled": "Payment cancelled",
     "failed": "Payment failed, try again",
     "devActivate": "Activate (dev)",
-    "unavailable": "Payments open inside Telegram",
+    "webHint": "Paid in Telegram Stars: the invoice opens in Telegram, and the plan switches on here by itself once it's paid. Cancel any time in Telegram → Settings → My Stars.",
+    "openedInTelegram": "Finish the payment in Telegram. This page updates by itself.",
     "usageToday": "Today: {{used}} of {{limit}} AI searches",
     "tiers": {
       "free": {
@@ -385,6 +390,7 @@
       "button": "Sign in with Telegram",
       "waiting": "Confirm the sign-in in the bot chat. This page continues by itself.",
       "openAgain": "Open Telegram",
+      "scan": "Or scan it with your phone's camera",
       "failed": "Couldn't start signing in. Please try again.",
       "expired": "The sign-in link expired. Press “Sign in” again.",
       "dev": "Dev: sign in as Savva"

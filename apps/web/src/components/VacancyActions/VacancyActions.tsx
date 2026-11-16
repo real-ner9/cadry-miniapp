@@ -13,17 +13,28 @@ interface VacancyActionsProps {
   applicationCount: number;
   /** Questions answered with video notes in the bot before the application is sent */
   questionCount?: number;
+  /** Owner's "edit" button: on the vacancy page, not on every card in a list */
+  showEdit?: boolean;
 }
 
 /** Back to the bot chat: it resends the question the candidate stopped at */
 async function continueInBot(vacancyId: string) {
-  const res = await apiFetch<ApiResponse<{ botUrl: string | null }>>(`/vacancies/${vacancyId}/interview/remind`, {
-    method: "POST",
-  });
+  const res = await apiFetch<ApiResponse<{ botUrl: string | null }>>(
+    `/vacancies/${vacancyId}/interview/remind`,
+    {
+      method: "POST",
+    },
+  );
   if (res.data?.botUrl) goToBotChat(res.data.botUrl);
 }
 
-export function VacancyActions({ vacancyId, vacancyUserId, applicationCount, questionCount = 0 }: VacancyActionsProps) {
+export function VacancyActions({
+  vacancyId,
+  vacancyUserId,
+  applicationCount,
+  questionCount = 0,
+  showEdit = false,
+}: VacancyActionsProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const authUser = useAuthStore((s) => s.user);
@@ -52,6 +63,17 @@ export function VacancyActions({ vacancyId, vacancyUserId, applicationCount, que
         >
           {t("jobs.aiMatch")}
         </button>
+        {showEdit && (
+          <button
+            className={styles.btn}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/vacancy/${vacancyId}/edit`);
+            }}
+          >
+            {t("jobs.edit")}
+          </button>
+        )}
       </div>
     );
   }
@@ -93,7 +115,11 @@ export function VacancyActions({ vacancyId, vacancyUserId, applicationCount, que
         }}
         disabled={loading}
       >
-        {applied ? t("jobs.applied") : questionCount > 0 ? t("interview.apply") : t("jobs.apply")}
+        {applied
+          ? t("jobs.applied")
+          : questionCount > 0
+            ? t("interview.apply")
+            : t("jobs.apply")}
       </button>
     </div>
   );

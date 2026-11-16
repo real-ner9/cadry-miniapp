@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Briefcase,
@@ -103,9 +103,13 @@ function HrShell() {
           />
           <div className={styles.accountText}>
             <span className={styles.accountName}>{name}</span>
-            <span className={styles.accountPlan}>
+            <Link
+              to="/hr/plans"
+              className={styles.accountPlan}
+              title={t("plans.title")}
+            >
               {t(`plans.tiers.${plan}.name`)}
-            </span>
+            </Link>
           </div>
           <button
             type="button"

@@ -81,3 +81,6 @@ export interface CreateVacancyPayload {
   location?: string;
   questions?: string[];
 }
+
+/** PATCH /vacancies/:id — only the fields sent change */
+export type UpdateVacancyPayload = Partial<CreateVacancyPayload>;

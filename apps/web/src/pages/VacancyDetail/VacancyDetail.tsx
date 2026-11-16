@@ -2,7 +2,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { VideoCamera } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import type { ApiResponse, VacancyDetail as VacancyDetailType } from "@cadry/types";
+import type {
+  ApiResponse,
+  VacancyDetail as VacancyDetailType,
+} from "@cadry/types";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { Avatar } from "@/components/Avatar/Avatar";
@@ -26,7 +29,10 @@ export function VacancyDetail() {
 
   const { data: vacancy, isLoading } = useQuery({
     queryKey: queryKeys.vacancies.byId(id!),
-    queryFn: () => apiFetch<ApiResponse<VacancyDetailType>>(`/vacancies/${id}`).then((r) => r.data ?? null),
+    queryFn: () =>
+      apiFetch<ApiResponse<VacancyDetailType>>(`/vacancies/${id}`).then(
+        (r) => r.data ?? null,
+      ),
     enabled: !!id,
   });
 
@@ -48,7 +54,8 @@ export function VacancyDetail() {
     );
   }
 
-  const authorName = vacancy.author.name || vacancy.author.tgUsername || t("jobs.anonymous");
+  const authorName =
+    vacancy.author.name || vacancy.author.tgUsername || t("jobs.anonymous");
   const openAuthor = () => navigate(`/user/${vacancy.author.id}`);
 
   return (
@@ -56,7 +63,9 @@ export function VacancyDetail() {
       <div className={styles.content}>
         <div className={styles.titleRow}>
           <h1 className={styles.vacancyTitle}>{vacancy.title}</h1>
-          <span className={`${styles.badge} ${styles[vacancy.type]}`}>{t(`jobs.${vacancy.type}`)}</span>
+          <span className={`${styles.badge} ${styles[vacancy.type]}`}>
+            {t(`jobs.${vacancy.type}`)}
+          </span>
         </div>
 
         <div className={styles.metaRow}>
@@ -76,10 +85,19 @@ export function VacancyDetail() {
           role="button"
           tabIndex={0}
         >
-          <Avatar src={vacancy.author.thumbnailUrl ?? vacancy.author.videoNoteThumbUrl} name={authorName} size="md" className={styles.authorAvatar} />
+          <Avatar
+            src={
+              vacancy.author.thumbnailUrl ?? vacancy.author.videoNoteThumbUrl
+            }
+            name={authorName}
+            size="md"
+            className={styles.authorAvatar}
+          />
           <div className={styles.authorInfo}>
             <span className={styles.authorName}>{authorName}</span>
-            {vacancy.author.title && <span className={styles.authorTitle}>{vacancy.author.title}</span>}
+            {vacancy.author.title && (
+              <span className={styles.authorTitle}>{vacancy.author.title}</span>
+            )}
           </div>
         </div>
 
@@ -96,7 +114,11 @@ export function VacancyDetail() {
                 <li key={q}>{q}</li>
               ))}
             </ol>
-            {vacancy.userId !== viewerId && <p className={styles.questionsHint}>{t("interview.howItWorks")}</p>}
+            {vacancy.userId !== viewerId && (
+              <p className={styles.questionsHint}>
+                {t("interview.howItWorks")}
+              </p>
+            )}
           </section>
         )}
 
@@ -105,8 +127,11 @@ export function VacancyDetail() {
           vacancyUserId={vacancy.userId}
           applicationCount={vacancy.applicationCount}
           questionCount={vacancy.questions.length}
+          showEdit
         />
-        {vacancy.userId !== viewerId && <ReportButton targetType="vacancy" targetId={vacancy.id} />}
+        {vacancy.userId !== viewerId && (
+          <ReportButton targetType="vacancy" targetId={vacancy.id} />
+        )}
       </div>
     </div>
   );

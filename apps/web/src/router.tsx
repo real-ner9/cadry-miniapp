@@ -1,6 +1,10 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/Layout/Layout";
-import { RequireAuth, RequireConsent, RequireOnboarded } from "@/components/RequireAuth/RequireAuth";
+import {
+  RequireAuth,
+  RequireConsent,
+  RequireOnboarded,
+} from "@/components/RequireAuth/RequireAuth";
 
 import { Search } from "@/pages/Search/Search";
 import { Jobs } from "@/pages/Jobs/Jobs";
@@ -11,6 +15,7 @@ import { Settings } from "@/pages/Settings/Settings";
 import { Resume } from "@/pages/Resume/Resume";
 import { VacancyDetail } from "@/pages/VacancyDetail/VacancyDetail";
 import { CreateVacancy } from "@/pages/CreateVacancy/CreateVacancy";
+import { EditVacancy } from "@/pages/CreateVacancy/EditVacancy";
 import { Onboarding } from "@/pages/Onboarding/Onboarding";
 import { Plans } from "@/pages/Plans/Plans";
 import { SavedSearches } from "@/pages/SavedSearches/SavedSearches";
@@ -21,7 +26,7 @@ import { Consent } from "@/pages/Consent/Consent";
 import { ApplicantAnswers } from "@/pages/ApplicantAnswers/ApplicantAnswers";
 import { Legal } from "@/pages/Legal/Legal";
 import { HrRoot } from "@/hr/HrRoot";
-import { HrNewVacancy } from "@/hr/HrPage";
+import { HrEditVacancy, HrNewVacancy, HrPlans } from "@/hr/HrPage";
 import { HrVacancies } from "@/hr/HrVacancies";
 import { HrVacancy } from "@/hr/HrVacancy";
 import { HrSearch } from "@/hr/HrSearch";
@@ -36,6 +41,8 @@ export function AppRoutes() {
         <Route index element={<HrVacancies />} />
         <Route path="vacancies/new" element={<HrNewVacancy />} />
         <Route path="vacancies/:id" element={<HrVacancy />} />
+        <Route path="vacancies/:id/edit" element={<HrEditVacancy />} />
+        <Route path="plans" element={<HrPlans />} />
         <Route path="search" element={<HrSearch />} />
         <Route path="shortlist" element={<HrShortlist />} />
         <Route path="*" element={<Navigate to="/hr" replace />} />
@@ -61,10 +68,17 @@ export function AppRoutes() {
               <Route path="/compare" element={<Compare />} />
               <Route path="/user/:id" element={<Profile />} />
               <Route path="/user/:id/resume" element={<Resume />} />
-              <Route path="/user/:id/analysis" element={<CandidateAnalysis />} />
+              <Route
+                path="/user/:id/analysis"
+                element={<CandidateAnalysis />}
+              />
               <Route path="/vacancy/new" element={<CreateVacancy />} />
               <Route path="/vacancy/:id" element={<VacancyDetail />} />
-              <Route path="/vacancy/:id/applicant/:userId" element={<ApplicantAnswers />} />
+              <Route path="/vacancy/:id/edit" element={<EditVacancy />} />
+              <Route
+                path="/vacancy/:id/applicant/:userId"
+                element={<ApplicantAnswers />}
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Route>

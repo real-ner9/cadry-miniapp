@@ -168,6 +168,11 @@ $rowAvatar: 40px;
 .accountPlan {
   font-size: $fontSize12;
   color: $accentPurple;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .iconButton {
@@ -1443,6 +1448,11 @@ $tableCols: minmax(0, 1fr) 140px 140px 140px 24px;
     max-width: 720px !important;
     margin: 0 !important;
     padding: 0 !important;
+
+    // Some keep that padding one level down (plans: .page > .content)
+    > :first-child {
+      padding-top: 0 !important;
+    }
   }
 }
 
@@ -1509,6 +1519,26 @@ $tableCols: minmax(0, 1fr) 140px 140px 140px 24px;
 .loginLink {
   font-weight: 600;
   color: $accentPurple;
+}
+
+// The sign-in link as a QR code: only useful on a screen you can point a phone at
+.loginQr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space3;
+  margin-top: $space3;
+  font-size: $fontSize12;
+
+  > svg {
+    padding: $space3;
+    background: #fff;
+    border-radius: $radiusMd;
+  }
+
+  @media (max-width: 900px) {
+    display: none;
+  }
 }
 
 .spinner {

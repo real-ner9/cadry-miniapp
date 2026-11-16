@@ -1,4 +1,10 @@
-export type { User, UserSummary, Language, TelegramAuthPayload, AuthResponse } from "./user.js";
+export type {
+  User,
+  UserSummary,
+  Language,
+  TelegramAuthPayload,
+  AuthResponse,
+} from "./user.js";
 export type { ApiResponse } from "./api-response.js";
 export type {
   Vacancy,
@@ -9,6 +15,7 @@ export type {
   VacancySearchResult,
   VacancySearchResponse,
   CreateVacancyPayload,
+  UpdateVacancyPayload,
   ApplicationStatus,
   InterviewAnswer,
   ApplyResult,
@@ -23,7 +30,11 @@ export type {
   PeopleSearchResult,
   PeopleSearchResponse,
 } from "./search.js";
-export type { ShortlistStage, ShortlistEntry, ShortlistUpsertPayload } from "./shortlist.js";
+export type {
+  ShortlistStage,
+  ShortlistEntry,
+  ShortlistUpsertPayload,
+} from "./shortlist.js";
 export { SHORTLIST_STAGES } from "./shortlist.js";
 export type {
   Plan,

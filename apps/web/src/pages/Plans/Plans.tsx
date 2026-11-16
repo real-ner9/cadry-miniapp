@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Minus } from "@phosphor-icons/react";
-import type { Plan, PlanFeature } from "@cadry/types";
+import type { BillingStatus, Plan, PlanFeature } from "@cadry/types";
 import { PLANS, PLAN_LIMITS } from "@cadry/types";
 import { Button } from "@/components/Button/Button";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
@@ -26,6 +26,10 @@ const FEATURES: PlanFeature[] = [
 
 const RANK: Record<Plan, number> = { free: 0, pro: 1, max: 2 };
 
+/** Outside Telegram: how often and how long the page checks whether the invoice got paid */
+const WATCH_EVERY_MS = 3000;
+const WATCH_TICKS = 60;
+
 export function Plans() {
   const { t, i18n } = useTranslation();
   const goBack = useBackNavigation("/profile/settings");
@@ -34,6 +38,7 @@ export function Plans() {
   const { data: billing } = useBilling();
   const [busy, setBusy] = useState<Plan | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const watcher = useRef<number | null>(null);
 
   useHeader({ title: t("plans.title"), onBack: goBack }, [goBack, t]);
 
@@ -42,11 +47,44 @@ export function Plans() {
     window.scrollTo(0, 0);
   }, []);
 
+  useEffect(() => () => stopWatching(), []);
+
   const current = billing?.plan ?? "free";
   const inTelegram = isInTelegram();
   const devMode = import.meta.env.DEV && !inTelegram;
+  // A plain browser (the employer workspace): the invoice link opens in the Telegram app
+  const web = !inTelegram && !devMode;
 
-  const refreshBilling = () => qc.invalidateQueries({ queryKey: queryKeys.billing });
+  const refreshBilling = () =>
+    qc.invalidateQueries({ queryKey: queryKeys.billing });
+
+  function stopWatching() {
+    if (watcher.current !== null) window.clearInterval(watcher.current);
+    watcher.current = null;
+  }
+
+  /** Payment happens in another app, so poll billing until the plan changes (or give up after a few minutes) */
+  const watchPlan = (before: BillingStatus | undefined, planName: string) => {
+    stopWatching();
+    let ticks = 0;
+    watcher.current = window.setInterval(async () => {
+      ticks += 1;
+      const now = await apiFetch<{ success: boolean; data: BillingStatus }>(
+        "/billing",
+      )
+        .then((r) => r.data)
+        .catch(() => null);
+      const changed =
+        !!now &&
+        (now.plan !== (before?.plan ?? "free") ||
+          now.planUntil !== (before?.planUntil ?? null));
+      if (changed) {
+        setNotice(t("plans.paid", { plan: planName }));
+        void refreshBilling();
+      }
+      if (changed || ticks >= WATCH_TICKS) stopWatching();
+    }, WATCH_EVERY_MS);
+  };
 
   const buy = async (plan: Exclude<Plan, "free">) => {
     const planName = t(`plans.tiers.${plan}.name`);
@@ -54,20 +92,33 @@ export function Plans() {
     setNotice(null);
     try {
       if (devMode) {
-        await apiFetch("/billing/dev-activate", { method: "POST", body: JSON.stringify({ plan }) });
+        await apiFetch("/billing/dev-activate", {
+          method: "POST",
+          body: JSON.stringify({ plan }),
+        });
         setNotice(t("plans.paid", { plan: planName }));
         await refreshBilling();
         return;
       }
-      const res = await apiFetch<{ success: boolean; data: { url: string } }>("/billing/invoice", {
-        method: "POST",
-        body: JSON.stringify({ plan }),
-      });
+      const res = await apiFetch<{ success: boolean; data: { url: string } }>(
+        "/billing/invoice",
+        {
+          method: "POST",
+          body: JSON.stringify({ plan }),
+        },
+      );
+      if (web) {
+        window.open(res.data.url, "_blank", "noopener");
+        setNotice(t("plans.openedInTelegram"));
+        watchPlan(billing, planName);
+        return;
+      }
       const status = await openInvoice(res.data.url);
       if (status === "paid") {
         setNotice(t("plans.paid", { plan: planName }));
         // The bot applies the payment when Telegram delivers it, usually within a second or two
-        for (const delay of [800, 2500, 6000]) setTimeout(refreshBilling, delay);
+        for (const delay of [800, 2500, 6000])
+          setTimeout(refreshBilling, delay);
       } else if (status === "cancelled") {
         setNotice(t("plans.cancelled"));
       } else if (status === "failed") {
@@ -81,17 +132,22 @@ export function Plans() {
   };
 
   const untilDate = billing?.planUntil
-    ? new Date(billing.planUntil).toLocaleDateString(i18n.language === "ru" ? "ru-RU" : "en-GB", {
-        day: "numeric",
-        month: "long",
-      })
+    ? new Date(billing.planUntil).toLocaleDateString(
+        i18n.language === "ru" ? "ru-RU" : "en-GB",
+        {
+          day: "numeric",
+          month: "long",
+        },
+      )
     : null;
 
   return (
     <div className={styles.page}>
       <div className={styles.content}>
         <p className={styles.subtitle}>{t("plans.subtitle")}</p>
-        {searchParams.get("limit") && <div className={styles.limitBanner}>{t("upgrade.limit")}</div>}
+        {searchParams.get("limit") && (
+          <div className={styles.limitBanner}>{t("upgrade.limit")}</div>
+        )}
         {notice && <div className={styles.notice}>{notice}</div>}
 
         {PLANS.map((plan) => {
@@ -99,20 +155,39 @@ export function Plans() {
           const isCurrent = plan === current;
           const planName = t(`plans.tiers.${plan}.name`);
           return (
-            <section key={plan} className={`${styles.card} ${styles[plan]} ${isCurrent ? styles.current : ""}`} data-plan={plan}>
+            <section
+              key={plan}
+              className={`${styles.card} ${styles[plan]} ${isCurrent ? styles.current : ""}`}
+              data-plan={plan}
+            >
               <div className={styles.cardHead}>
                 <div className={styles.nameRow}>
                   <h2 className={styles.name}>{planName}</h2>
-                  {isCurrent && <span className={styles.currentBadge}>{t("plans.current")}</span>}
+                  {isCurrent && (
+                    <span className={styles.currentBadge}>
+                      {t("plans.current")}
+                    </span>
+                  )}
                 </div>
-                <span className={styles.tagline}>{t(`plans.tiers.${plan}.tagline`)}</span>
-                <span className={styles.price}>
-                  {limits.priceStars ? t("plans.perMonth", { stars: limits.priceStars }) : t("plans.free")}
+                <span className={styles.tagline}>
+                  {t(`plans.tiers.${plan}.tagline`)}
                 </span>
-                {isCurrent && untilDate && <span className={styles.until}>{t("plans.until", { date: untilDate })}</span>}
+                <span className={styles.price}>
+                  {limits.priceStars
+                    ? t("plans.perMonth", { stars: limits.priceStars })
+                    : t("plans.free")}
+                </span>
+                {isCurrent && untilDate && (
+                  <span className={styles.until}>
+                    {t("plans.until", { date: untilDate })}
+                  </span>
+                )}
                 {isCurrent && billing && (
                   <span className={styles.until}>
-                    {t("plans.usageToday", { used: billing.usage.search, limit: limits.daily.search })}
+                    {t("plans.usageToday", {
+                      used: billing.usage.search,
+                      limit: limits.daily.search,
+                    })}
                   </span>
                 )}
               </div>
@@ -140,7 +215,11 @@ export function Plans() {
                   const on = limits.features.includes(f);
                   return (
                     <li key={f} className={on ? "" : styles.off}>
-                      {on ? <Check size={16} weight="bold" className={styles.on} /> : <Minus size={16} />}
+                      {on ? (
+                        <Check size={16} weight="bold" className={styles.on} />
+                      ) : (
+                        <Minus size={16} />
+                      )}
                       {t(`plans.feature.${f}`)}
                     </li>
                   );
@@ -152,7 +231,10 @@ export function Plans() {
                   variant={plan === "max" ? "primary" : "secondary"}
                   size="md"
                   className={styles.buy}
-                  disabled={busy !== null || (!devMode && billing?.paymentsEnabled === false)}
+                  disabled={
+                    busy !== null ||
+                    (!devMode && billing?.paymentsEnabled === false)
+                  }
                   onClick={() => buy(plan)}
                 >
                   {devMode
@@ -166,7 +248,9 @@ export function Plans() {
           );
         })}
 
-        <p className={styles.hint}>{inTelegram || devMode ? t("plans.renewHint") : t("plans.unavailable")}</p>
+        <p className={styles.hint}>
+          {web ? t("plans.webHint") : t("plans.renewHint")}
+        </p>
       </div>
     </div>
   );

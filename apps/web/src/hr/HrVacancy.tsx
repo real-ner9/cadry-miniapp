@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { PencilSimple } from "@phosphor-icons/react";
 import type { ShortlistStage, VacancyDetail } from "@cadry/types";
 import { SHORTLIST_STAGES } from "@cadry/types";
 import { UpgradeCard } from "@/components/UpgradeCard/UpgradeCard";
@@ -79,15 +80,23 @@ export function HrVacancy() {
             .join(" · ")
         }
         actions={
-          <select
-            className={styles.select}
-            value={sort}
-            onChange={(e) => setSort(e.target.value as Sort)}
-            aria-label={t("hr.sort")}
-          >
-            <option value="score">{t("hr.sortScore")}</option>
-            <option value="newest">{t("hr.sortNewest")}</option>
-          </select>
+          <>
+            <select
+              className={styles.select}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as Sort)}
+              aria-label={t("hr.sort")}
+            >
+              <option value="score">{t("hr.sortScore")}</option>
+              <option value="newest">{t("hr.sortNewest")}</option>
+            </select>
+            <Link
+              to={`/hr/vacancies/${id}/edit`}
+              className={styles.ghostButton}
+            >
+              <PencilSimple size={16} /> {t("jobs.edit")}
+            </Link>
+          </>
         }
       />
 
