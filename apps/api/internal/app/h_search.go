@@ -1,0 +1,307 @@
+package app
+
+import (
+	"log/slog"
+	"net/http"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/ai"
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/search"
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/types"
+)
+
+// minScore keeps weak matches out of the results.
+const minScore = 25
+
+type scoredUser struct {
+	user    *types.User
+	score   int
+	reason  string
+	details *types.MatchDetails
+}
+
+// POST /api/search — AI candidate match: Claude ranks for signed-in users,
+// keyword scoring otherwise (and whenever AI is off, out of quota or fails).
+func (a *App) handleSearch(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Query     *string              `json:"query"`
+		Filters   *types.SearchFilters `json:"filters"`
+		VacancyID *string              `json:"vacancyId"`
+	}
+	if !readJSON(r, &body) {
+		fail(w, http.StatusBadRequest, "Invalid search request")
+		return
+	}
+	ctx := r.Context()
+	viewer := a.optionalUserID(r)
+	start := time.Now()
+
+	// A selected vacancy folds its text into the query, so scoring reflects the actual role
+	query := deref(body.Query)
+	if body.VacancyID != nil && *body.VacancyID != "" {
+		var title, description string
+		if err := a.db.QueryRow(ctx, `SELECT "title", "description" FROM "Vacancy" WHERE "id" = $1`, *body.VacancyID).Scan(&title, &description); err == nil {
+			if query != "" {
+				query = query + " " + title + " " + description
+			} else {
+				query = title + " " + description
+			}
+		}
+	}
+
+	rows, err := a.db.Query(ctx, `SELECT `+userColumns+` FROM "User" u WHERE `+visibleUserSQL+` ORDER BY u."createdAt", u."id"`)
+	if err != nil {
+		panic(err)
+	}
+	userRows, err := scanUsers(rows)
+	if err != nil {
+		panic(err)
+	}
+	users := make([]*types.User, len(userRows))
+	candidates := make([]search.Candidate, len(userRows))
+	for i, row := range userRows {
+		u := toUser(row, userOpts{})
+		users[i] = &u
+		candidates[i] = candidate(&u)
+	}
+
+	keyword := search.Users(candidates, query, body.Filters)
+	scored := []scoredUser{}
+	for _, s := range keyword {
+		if s.Score >= minScore {
+			scored = append(scored, scoredUser{user: users[s.Index], score: s.Score, reason: s.MatchReason})
+		}
+	}
+	ranking := "keyword"
+	aiLimitReached := false
+
+	if viewer != "" && a.aiEnabled(r) && strings.TrimSpace(query) != "" {
+		plan, language := a.aiViewer(ctx, viewer)
+
+		// The keyword score decides who reaches Claude when there are more
+		// candidates than fit in one request; zero-score users still qualify.
+		keywordScore := map[string]int{}
+		for _, s := range keyword {
+			keywordScore[users[s.Index].ID] = s.Score
+		}
+		pool := []*types.User{}
+		for i, u := range users {
+			if u.ID != viewer && search.ApplyFilters(candidates[i], body.Filters) {
+				pool = append(pool, u)
+			}
+		}
+		sort.SliceStable(pool, func(i, j int) bool { return keywordScore[pool[i].ID] > keywordScore[pool[j].ID] })
+		if len(pool) > ai.PoolSize {
+			pool = pool[:ai.PoolSize]
+		}
+
+		poolKey := make([][2]string, len(pool))
+		for i, u := range pool {
+			poolKey[i] = [2]string{u.ID, u.UpdatedAt}
+		}
+		key := hashKey(plan, language, query, poolKey)
+		var matches []ai.Match
+		if hit, found := a.rankingCache.get(key); found {
+			matches = hit.([]ai.Match)
+		} else if allowed, err := a.consumeAiUsage(ctx, viewer, types.UsageSearch, plan); err != nil {
+			panic(err)
+		} else if allowed {
+			m, ok, err := a.ai.Rank(ctx, query, pool, ai.RankOpts{Opts: ai.Opts{Plan: plan, Language: language}})
+			switch {
+			case err != nil:
+				slog.Error("AI match error, using keyword ranking", "err", err)
+				a.refundAiUsage(ctx, viewer, types.UsageSearch)
+			case !ok:
+				a.refundAiUsage(ctx, viewer, types.UsageSearch)
+			default:
+				matches = m
+				a.rankingCache.set(key, m)
+			}
+		} else {
+			aiLimitReached = true
+		}
+
+		if matches != nil {
+			byID := map[string]*types.User{}
+			for _, u := range pool {
+				byID[u.ID] = u
+			}
+			scored = []scoredUser{}
+			for _, m := range matches {
+				if u := byID[m.ID]; u != nil && m.Score >= minScore {
+					scored = append(scored, scoredUser{user: u, score: m.Score, reason: m.Reason, details: m.Details})
+				}
+			}
+			ranking = "ai"
+		}
+	}
+
+	// Never suggest the viewer to themselves
+	filtered := scored[:0]
+	for _, s := range scored {
+		if s.user.ID != viewer {
+			filtered = append(filtered, s)
+		}
+	}
+	scored = filtered
+	sort.SliceStable(scored, func(i, j int) bool { return scored[i].score > scored[j].score })
+
+	ids := make([]string, len(scored))
+	for i, s := range scored {
+		ids[i] = s.user.ID
+	}
+	stages, err := a.shortlistStages(ctx, viewer, ids)
+	if err != nil {
+		panic(err)
+	}
+	results := make([]types.SearchResult, len(scored))
+	for i, s := range scored {
+		u := *s.user
+		if viewer != "" {
+			u.Shortlist = stageRef(stageOf(stages, u.ID))
+		}
+		results[i] = types.SearchResult{UserID: u.ID, Score: s.score, MatchReason: s.reason, Details: s.details, User: u}
+	}
+	ok(w, types.SearchResponse{
+		Results: results, Query: query, TotalUsers: len(users), SearchTimeMs: time.Since(start).Milliseconds(),
+		Ranking: ranking, AiLimitReached: aiLimitReached,
+	})
+}
+
+// likePattern is an ILIKE pattern that matches s anywhere, with s taken literally.
+func likePattern(s string) string {
+	s = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
+	return "%" + s + "%"
+}
+
+// GET /api/search/people?q=&limit=&offset= — keyword people search
+func (a *App) handleSearchPeople(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	query := strings.TrimSpace(r.URL.Query().Get("q"))
+	limit := min(queryInt(r, "limit", 30), 60)
+	offset := max(queryInt(r, "offset", 0), 0)
+	viewer := a.optionalUserID(r)
+
+	where := visibleUserSQL
+	args := []any{}
+	if query != "" {
+		args = append(args, likePattern(query), query)
+		where += ` AND (u."tgUsername" ILIKE $1 OR u."name" ILIKE $1 OR u."title" ILIKE $1 OR $2 = ANY(u."skills"))`
+	}
+	total, err := a.count(ctx, `SELECT count(*) FROM "User" u WHERE `+where, args...)
+	if err != nil {
+		slog.Error("people search", "err", err)
+		fail(w, http.StatusInternalServerError, "Failed to search people")
+		return
+	}
+	args = append(args, limit, offset)
+	n := len(args)
+	rows, err := a.db.Query(ctx, `SELECT `+summaryColumns+` FROM "User" u WHERE `+where+
+		` ORDER BY u."verifiedAt" DESC, u."createdAt" DESC LIMIT $`+strconv.Itoa(n-1)+` OFFSET $`+strconv.Itoa(n), args...)
+	if err != nil {
+		slog.Error("people search", "err", err)
+		fail(w, http.StatusInternalServerError, "Failed to search people")
+		return
+	}
+	defer rows.Close()
+	list := []summaryRow{}
+	for rows.Next() {
+		var s summaryRow
+		if err := rows.Scan(s.scanTargets()...); err != nil {
+			panic(err)
+		}
+		list = append(list, s)
+	}
+	ids := make([]string, len(list))
+	for i := range list {
+		ids[i] = list[i].ID
+	}
+	stages, err := a.shortlistStages(ctx, viewer, ids)
+	if err != nil {
+		panic(err)
+	}
+	users := make([]types.UserSummary, len(list))
+	for i := range list {
+		users[i] = toSummary(&list[i])
+		if viewer != "" {
+			users[i].Shortlist = stageRef(stageOf(stages, list[i].ID))
+		}
+	}
+	ok(w, map[string]any{"users": users, "total": total})
+}
+
+// visibleVacancySQL: vacancies anyone but their owner may see.
+const visibleVacancySQL = `v."hiddenAt" IS NULL AND u."hiddenAt" IS NULL`
+
+const vacancyColumns = `v."id", v."userId", v."title", v."description", v."type", v."location", v."applicationCount", v."questions", v."createdAt"`
+const authorColumns = `u."id", u."name", u."tgUsername", u."thumbnailUrl", u."videoNoteThumbUrl", u."title"`
+
+func vacancyTargets(v *types.Vacancy, created *time.Time) []any {
+	return []any{&v.ID, &v.UserID, &v.Title, &v.Description, &v.Type, &v.Location, &v.ApplicationCount, &v.Questions, created}
+}
+
+func authorTargets(a *types.VacancyAuthor) []any {
+	return []any{&a.ID, &a.Name, &a.TgUsername, &a.ThumbnailURL, &a.VideoNoteThumbURL, &a.Title}
+}
+
+func finishVacancy(v *types.Vacancy, created time.Time) {
+	v.CreatedAt = types.ISO(created)
+	if v.Questions == nil {
+		v.Questions = []string{}
+	}
+}
+
+// GET /api/search/vacancies?q=&type=&location=&limit=&offset=
+func (a *App) handleSearchVacancies(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	qs := r.URL.Query()
+	limit := min(queryInt(r, "limit", 20), 60)
+	offset := max(queryInt(r, "offset", 0), 0)
+
+	where := visibleVacancySQL
+	args := []any{}
+	add := func(cond string, v any) {
+		args = append(args, v)
+		where += " AND " + strings.ReplaceAll(cond, "$?", "$"+strconv.Itoa(len(args)))
+	}
+	if q := strings.TrimSpace(qs.Get("q")); q != "" {
+		add(`(v."title" ILIKE $? OR v."description" ILIKE $?)`, likePattern(q))
+	}
+	if t := qs.Get("type"); t != "" {
+		add(`v."type" = $?`, t)
+	}
+	if loc := strings.TrimSpace(qs.Get("location")); loc != "" {
+		add(`v."location" ILIKE $?`, likePattern(loc))
+	}
+	from := ` FROM "Vacancy" v JOIN "User" u ON u."id" = v."userId" WHERE ` + where
+	total, err := a.count(ctx, `SELECT count(*)`+from, args...)
+	if err != nil {
+		slog.Error("vacancy search", "err", err)
+		fail(w, http.StatusInternalServerError, "Failed to search vacancies")
+		return
+	}
+	args = append(args, limit, offset)
+	n := len(args)
+	rows, err := a.db.Query(ctx, `SELECT `+vacancyColumns+`, `+authorColumns+from+
+		` ORDER BY v."createdAt" DESC LIMIT $`+strconv.Itoa(n-1)+` OFFSET $`+strconv.Itoa(n), args...)
+	if err != nil {
+		slog.Error("vacancy search", "err", err)
+		fail(w, http.StatusInternalServerError, "Failed to search vacancies")
+		return
+	}
+	defer rows.Close()
+	out := []types.VacancySearchResult{}
+	for rows.Next() {
+		var res types.VacancySearchResult
+		var created time.Time
+		if err := rows.Scan(append(vacancyTargets(&res.Vacancy, &created), authorTargets(&res.Author)...)...); err != nil {
+			panic(err)
+		}
+		finishVacancy(&res.Vacancy, created)
+		out = append(out, res)
+	}
+	ok(w, map[string]any{"vacancies": out, "total": total})
+}

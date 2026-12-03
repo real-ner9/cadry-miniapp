@@ -1,0 +1,19 @@
+# `npm run dev`: rebuild and restart the API when Go files or migrations change
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -tags nodynamic -o ./tmp/api.exe ./cmd/api"
+entrypoint = ["./tmp/api.exe"]
+include_ext = ["go", "sql", "json"]
+exclude_dir = ["tmp", "node_modules", "test", "samples"]
+exclude_regex = ["_test\\.go$"]
+delay = 300
+kill_delay = "2s"
+send_interrupt = true
+
+[log]
+main_only = true
+
+[misc]
+clean_on_exit = true

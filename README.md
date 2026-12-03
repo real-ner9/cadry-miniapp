@@ -7,17 +7,17 @@ Hiring inside Telegram: a short video note (кружок) as your intro, a resum
 | Path | Description |
 |------|-------------|
 | `apps/web` | Vite + React 19 mini app (port 3002) |
-| `apps/api` | Hono API + grammY bot (port 3003) |
-| `packages/types` | Shared TypeScript types |
+| `apps/api` | Go API + Telegram bot (port 3003) |
+| `packages/types` | TypeScript types for the web (the API mirrors them in Go) |
 | `packages/tsconfig` | Shared TS configurations |
 
 ## Getting started
 
 ```bash
-npm install
+npm install                           # also needs Go 1.27+ on PATH
 docker compose up -d                  # postgres :5435, SeaweedFS S3 :9004
 cp apps/api/.env.example apps/api/.env
-cd apps/api && npx prisma generate && npx prisma migrate deploy && npm run db:seed && cd ../..
+cd apps/api && npm run db:seed && npm run media:seed && cd ../..   # migrations run on API start too
 npm run dev
 ```
 
@@ -36,20 +36,20 @@ The onboarding flow asks new users to send a video note to the bot; the bot stor
 ## Testing
 
 ```bash
-cd apps/api && npm test            # vitest: unit (initData HMAC, search scoring, profile fields, PDF cleanup,
-                                   # mappers) + bot handlers + integration flows against the running dev API
+cd apps/api && npm test            # go test (unit, DB/S3 integration, bot handlers against a fake Bot API,
+                                   # Claude request shape) + HTTP contract tests against the running dev API
 cd apps/web && npm run test:e2e    # playwright: full user journeys with the mocked Telegram user on two
                                    # viewports (393px / 320px), screenshots in apps/web/e2e/screenshots/
 ```
 
 Both suites expect `docker compose up -d` and `npm run dev` to be running (Playwright starts the dev
-servers itself if they are not). They use throwaway accounts (`telegramId` 1 / 900001-900003) and leave
+servers itself if they are not). They use throwaway accounts (`telegramId` 1 and 900001-900099) and leave
 the seeded data intact.
 
 ## Scripts
 
 ```bash
-npm run dev               # web + api
+npm run dev               # web + api (the API rebuilds on change)
 npm run check-types
 npm run build
 cd apps/api && npm run db:seed              # reseed fixtures (36 users, vacancies, shortlist)

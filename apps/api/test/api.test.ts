@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { LEGAL_VERSION } from "@cadry/types";
+import { LEGAL_VERSION, PLANS, PLAN_LIMITS } from "@cadry/types";
 
 /**
  * Integration tests against the running dev API (npm run dev) with
@@ -726,6 +726,17 @@ describe("plans, limits and AI gates", () => {
       limits: { vacancies: 1, shortlist: 20 },
     });
     expect(r.json.data.usage.search).toBe(0);
+  });
+
+  it("serves exactly the plan table the web app shows", async () => {
+    // The API (Go) and the web (@cadry/types) each carry the table; this keeps them in step
+    for (const plan of PLANS) {
+      await call("POST", "/billing/dev-activate", { plan }, ann.token);
+      const r = await call("GET", "/billing", undefined, ann.token);
+      expect(r.json.data.plan).toBe(plan);
+      expect(r.json.data.limits).toEqual(PLAN_LIMITS[plan]);
+    }
+    await call("POST", "/billing/dev-activate", { plan: "free" }, ann.token);
   });
 
   it("caps vacancies on free with a plan_limit error", async () => {

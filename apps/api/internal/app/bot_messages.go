@@ -1,0 +1,254 @@
+package app
+
+import (
+	"fmt"
+	"strings"
+	"time"
+)
+
+// botStrings is everything the bot says, per language.
+type botStrings struct {
+	welcome, openApp, backToApp, requestVideoNote, notVideoNote, videoNoteSaved, needApp, processingFailed, fallback string
+	invoiceTitle, invoiceDescription                                                                                 map[string]string
+	planActivated, planRenewed                                                                                       func(plan, until string) string
+	paySupport                                                                                                       func(contact string) string
+	newApplicant                                                                                                     func(name, vacancy string) string
+	newApplicantScored                                                                                               func(name, vacancy string, score int, reason string) string
+	savedSearchMatches                                                                                               func(query string, lines []string) string
+	openApplicants, openSearch, needConsent                                                                          string
+	legal                                                                                                            func(privacyURL, termsURL string) string
+	accountDeleted                                                                                                   string
+	profileHidden                                                                                                    func(contact string) string
+	vacancyHidden                                                                                                    func(title, contact string) string
+	modReport                                                                                                        func(what, reason string, comment *string, total int, autoHidden bool) string
+	modTargetUser, modTargetVacancy                                                                                  func(string) string
+	modReasons                                                                                                       map[string]string
+	modOpen, modHide, modKeep, modHidden, modKept                                                                    string
+	cmdStart, cmdPrivacy, cmdPaysupport, cmdCancel                                                                   string
+	interviewQuestion                                                                                                func(vacancy string, n, total int, question string) string
+	interviewDone, interviewCancelled                                                                                func(vacancy string) string
+	nothingToCancel, webLoginConfirm, webLoginButton, webLoginDone, webLoginExpired                                  string
+}
+
+func (m *botStrings) label(key string) string {
+	switch key {
+	case "openApp":
+		return m.openApp
+	case "backToApp":
+		return m.backToApp
+	case "openApplicants":
+		return m.openApplicants
+	case "openSearch":
+		return m.openSearch
+	}
+	return m.openApp
+}
+
+func messagesFor(language string) *botStrings {
+	if language == "ru" {
+		return botRU
+	}
+	return botEN
+}
+
+var botEN = &botStrings{
+	welcome:          "Hi! Cadry is a hiring app that lives inside Telegram: a short video intro, your resume and AI-powered candidate search.\n\nTap the button below to open it.",
+	openApp:          "Open Cadry",
+	backToApp:        "Back to Cadry",
+	requestVideoNote: "Record a video note (up to 60 seconds) right here in this chat 🎥\n\nTell who you are, what you do and what you're looking for. It becomes the intro on your profile and confirms you're a real person.\n\nTip: hold the microphone button and tap it once to switch to the camera.",
+	notVideoNote:     "That's a regular video. Please send a video note — the round one. Hold the microphone button in the message bar and tap it once to switch to the camera.",
+	videoNoteSaved:   "Got it ✅ Your intro is saved. Go back to Cadry to finish your profile.",
+	needApp:          "Open Cadry first so I know who you are, then send your video note.",
+	processingFailed: "Couldn't save the video note, please try sending it again.",
+	fallback:         "Send a video note to update your intro, or open Cadry.",
+	invoiceTitle:     map[string]string{"pro": "Cadry Pro — 30 days", "max": "Cadry Max — 30 days"},
+	invoiceDescription: map[string]string{
+		"pro": "Sharper AI matching, applicant scoring, saved searches with alerts, who viewed your profile. Renews monthly, cancel any time in Telegram settings.",
+		"max": "Everything in Pro plus deep candidate analysis, side-by-side comparison, AI vacancy writer and the strongest model. Renews monthly, cancel any time in Telegram settings.",
+	},
+	planActivated: func(plan, until string) string {
+		return fmt.Sprintf("Cadry %s is on ✨ Active until %s.", plan, until)
+	},
+	planRenewed: func(plan, until string) string {
+		return fmt.Sprintf("Cadry %s renewed, active until %s. Thanks for staying!", plan, until)
+	},
+	paySupport: func(contact string) string {
+		return fmt.Sprintf("Payment questions: write to %s with your payment date. Refunds are possible within 7 days if you didn't use the paid features. Subscriptions can be cancelled any time in Telegram → Settings → My Stars.", contact)
+	},
+	newApplicant: func(name, vacancy string) string { return fmt.Sprintf("New applicant for «%s»: %s.", vacancy, name) },
+	newApplicantScored: func(name, vacancy string, score int, reason string) string {
+		return fmt.Sprintf("New applicant for «%s»: %s — %d%% match.\n\n%s", vacancy, name, score, reason)
+	},
+	savedSearchMatches: func(query string, lines []string) string {
+		return fmt.Sprintf("New candidates for your search «%s»:\n\n%s", query, strings.Join(lines, "\n"))
+	},
+	openApplicants: "Open applicants",
+	openSearch:     "Open search",
+	needConsent:    "Open Cadry and accept the terms first, then send your video note.",
+	legal: func(privacyURL, termsURL string) string {
+		return fmt.Sprintf("Privacy policy: %s\nTerms of use: %s", privacyURL, termsURL)
+	},
+	accountDeleted: "Your Cadry account is deleted: profile, video note, resume, vacancies and shortlist are gone. Thanks for trying Cadry. Open the app any time to start over.",
+	profileHidden: func(contact string) string {
+		return fmt.Sprintf("Your profile was hidden from search after complaints from other users: it seems to break the Cadry rules. If you think this is a mistake, write to %s.", contact)
+	},
+	vacancyHidden: func(title, contact string) string {
+		return fmt.Sprintf("Your vacancy «%s» was hidden after complaints from other users. If you think this is a mistake, write to %s.", title, contact)
+	},
+	modReport: func(what, reason string, comment *string, total int, autoHidden bool) string {
+		s := fmt.Sprintf("⚠️ Report: %s\nReason: %s", what, reason)
+		if comment != nil && *comment != "" {
+			s += "\nComment: " + *comment
+		}
+		s += fmt.Sprintf("\nOpen reports: %d", total)
+		if autoHidden {
+			s += "\n\nHidden automatically until you decide."
+		}
+		return s
+	},
+	modTargetUser:    func(name string) string { return "profile " + name },
+	modTargetVacancy: func(title string) string { return "vacancy «" + title + "»" },
+	modReasons: map[string]string{
+		"video": "inappropriate video", "fake": "fake or someone else's identity", "spam": "spam or ads",
+		"offensive": "offensive content", "other": "other",
+	},
+	modOpen:       "Open",
+	modHide:       "Hide",
+	modKeep:       "Keep",
+	modHidden:     "Hidden ✅ The owner was notified.",
+	modKept:       "Kept ✅ Reports closed.",
+	cmdStart:      "Open Cadry",
+	cmdPrivacy:    "Privacy policy and terms",
+	cmdPaysupport: "Payment support",
+	cmdCancel:     "Stop answering a vacancy",
+	interviewQuestion: func(vacancy string, n, total int, question string) string {
+		s := ""
+		if n == 1 {
+			count := "one question"
+			if total != 1 {
+				count = fmt.Sprintf("%d questions", total)
+			}
+			s = fmt.Sprintf("Applying for «%s». Answer %s with video notes, up to a minute each.\n\n", vacancy, count)
+		}
+		return s + fmt.Sprintf("Question %d of %d:\n%s\n\nRecord a video note to answer. /cancel to stop.", n, total, question)
+	},
+	interviewDone: func(vacancy string) string {
+		return fmt.Sprintf("Done ✅ Your application for «%s» is sent with your answers. The employer will see it in Cadry.", vacancy)
+	},
+	interviewCancelled: func(vacancy string) string {
+		return fmt.Sprintf("Application for «%s» cancelled. You can apply again any time.", vacancy)
+	},
+	nothingToCancel: "There is nothing to cancel: you're not answering any vacancy right now.",
+	webLoginConfirm: "Sign in to the Cadry workspace in your browser?\n\nConfirm only if you are signing in on the site yourself right now. Never confirm a link someone sent you.",
+	webLoginButton:  "Yes, sign me in",
+	webLoginDone:    "Signed in ✅ Go back to the browser.",
+	webLoginExpired: "This sign-in link has expired. Open the site and try again.",
+}
+
+var botRU = &botStrings{
+	welcome:          "Привет! Cadry — приложение для найма внутри Telegram: короткий кружок о себе, резюме и AI-поиск кандидатов.\n\nНажми кнопку ниже, чтобы открыть.",
+	openApp:          "Открыть Cadry",
+	backToApp:        "Вернуться в Cadry",
+	requestVideoNote: "Запиши кружок (до 60 секунд) прямо здесь, в этом чате 🎥\n\nРасскажи, кто ты, чем занимаешься и что ищешь. Кружок станет визиткой в твоём профиле и подтвердит, что ты реальный человек.\n\nПодсказка: зажми кнопку микрофона и коснись её один раз, чтобы переключиться на камеру.",
+	notVideoNote:     "Это обычное видео. Нужен именно кружок — круглое видеосообщение. Зажми кнопку микрофона в строке ввода и коснись её один раз, чтобы переключиться на камеру.",
+	videoNoteSaved:   "Готово ✅ Кружок сохранён. Вернись в Cadry, чтобы заполнить профиль.",
+	needApp:          "Сначала открой Cadry, чтобы я понял, кто ты, а потом отправь кружок.",
+	processingFailed: "Не удалось сохранить кружок, попробуй отправить ещё раз.",
+	fallback:         "Отправь кружок, чтобы обновить визитку, или открой Cadry.",
+	invoiceTitle:     map[string]string{"pro": "Cadry Pro — 30 дней", "max": "Cadry Max — 30 дней"},
+	invoiceDescription: map[string]string{
+		"pro": "Точнее AI-подбор, авторазбор откликов, сохранённые поиски с уведомлениями, кто смотрел профиль. Продлевается раз в месяц, отменить можно в настройках Telegram.",
+		"max": "Всё из Pro, плюс глубокий разбор кандидата, сравнение, AI-вакансия и самая сильная модель. Продлевается раз в месяц, отменить можно в настройках Telegram.",
+	},
+	planActivated: func(plan, until string) string {
+		return fmt.Sprintf("Cadry %s подключён ✨ Действует до %s.", plan, until)
+	},
+	planRenewed: func(plan, until string) string {
+		return fmt.Sprintf("Cadry %s продлён до %s. Спасибо, что остаёшься!", plan, until)
+	},
+	paySupport: func(contact string) string {
+		return fmt.Sprintf("Вопросы по оплате: напиши %s и укажи дату платежа. Вернём звёзды в течение 7 дней, если платными функциями не пользовались. Подписку можно отменить в любой момент: Telegram → Настройки → Мои звёзды.", contact)
+	},
+	newApplicant: func(name, vacancy string) string {
+		return fmt.Sprintf("Новый отклик на «%s»: %s.", vacancy, name)
+	},
+	newApplicantScored: func(name, vacancy string, score int, reason string) string {
+		return fmt.Sprintf("Новый отклик на «%s»: %s — совпадение %d%%.\n\n%s", vacancy, name, score, reason)
+	},
+	savedSearchMatches: func(query string, lines []string) string {
+		return fmt.Sprintf("Новые кандидаты по поиску «%s»:\n\n%s", query, strings.Join(lines, "\n"))
+	},
+	openApplicants: "Открыть отклики",
+	openSearch:     "Открыть поиск",
+	needConsent:    "Сначала открой Cadry и прими условия, а потом отправь кружок.",
+	legal: func(privacyURL, termsURL string) string {
+		return fmt.Sprintf("Политика конфиденциальности: %s\nПользовательское соглашение: %s", privacyURL, termsURL)
+	},
+	accountDeleted: "Аккаунт Cadry удалён: профиль, кружок, резюме, вакансии и избранное стёрты. Спасибо, что попробовал Cadry. Открой приложение в любой момент, чтобы начать заново.",
+	profileHidden: func(contact string) string {
+		return fmt.Sprintf("Твой профиль скрыт из поиска после жалоб других пользователей: похоже, он нарушает правила Cadry. Если это ошибка, напиши %s.", contact)
+	},
+	vacancyHidden: func(title, contact string) string {
+		return fmt.Sprintf("Вакансия «%s» скрыта после жалоб других пользователей. Если это ошибка, напиши %s.", title, contact)
+	},
+	modReport: func(what, reason string, comment *string, total int, autoHidden bool) string {
+		s := fmt.Sprintf("⚠️ Жалоба: %s\nПричина: %s", what, reason)
+		if comment != nil && *comment != "" {
+			s += "\nКомментарий: " + *comment
+		}
+		s += fmt.Sprintf("\nОткрытых жалоб: %d", total)
+		if autoHidden {
+			s += "\n\nСкрыто автоматически до твоего решения."
+		}
+		return s
+	},
+	modTargetUser:    func(name string) string { return "профиль " + name },
+	modTargetVacancy: func(title string) string { return "вакансия «" + title + "»" },
+	modReasons: map[string]string{
+		"video": "неприемлемое видео", "fake": "фейк или чужая личность", "spam": "спам или реклама",
+		"offensive": "оскорбительный контент", "other": "другое",
+	},
+	modOpen:       "Открыть",
+	modHide:       "Скрыть",
+	modKeep:       "Оставить",
+	modHidden:     "Скрыто ✅ Владельцу отправлено уведомление.",
+	modKept:       "Оставлено ✅ Жалобы закрыты.",
+	cmdStart:      "Открыть Cadry",
+	cmdPrivacy:    "Политика и условия",
+	cmdPaysupport: "Помощь с оплатой",
+	cmdCancel:     "Отменить ответы на вакансию",
+	interviewQuestion: func(vacancy string, n, total int, question string) string {
+		s := ""
+		if n == 1 {
+			count := "вопрос"
+			if total != 1 {
+				count = fmt.Sprintf("%d вопроса", total)
+			}
+			s = fmt.Sprintf("Отклик на «%s». Ответь на %s кружками, до минуты каждый.\n\n", vacancy, count)
+		}
+		return s + fmt.Sprintf("Вопрос %d из %d:\n%s\n\nЗапиши кружок, чтобы ответить. /cancel — отменить.", n, total, question)
+	},
+	interviewDone: func(vacancy string) string {
+		return fmt.Sprintf("Готово ✅ Отклик на «%s» отправлен вместе с ответами. Работодатель увидит его в Cadry.", vacancy)
+	},
+	interviewCancelled: func(vacancy string) string {
+		return fmt.Sprintf("Отклик на «%s» отменён. Откликнуться заново можно в любой момент.", vacancy)
+	},
+	nothingToCancel: "Отменять нечего: сейчас ты не отвечаешь ни на одну вакансию.",
+	webLoginConfirm: "Войти в кабинет Cadry в браузере?\n\nПодтверждай, только если ты сам сейчас входишь на сайте. Никогда не подтверждай ссылку, которую тебе прислали.",
+	webLoginButton:  "Да, войти",
+	webLoginDone:    "Вход выполнен ✅ Вернись в браузер.",
+	webLoginExpired: "Ссылка для входа устарела. Открой сайт и попробуй ещё раз.",
+}
+
+var monthsRU = []string{"января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"}
+
+// formatDate is "30 December 2026" or "30 декабря 2026 г.", like toLocaleDateString
+// with day, long month and year (dates are shown in UTC).
+func formatDate(t time.Time, language string) string {
+	t = t.UTC()
+	if language == "ru" {
+		return fmt.Sprintf("%d %s %d г.", t.Day(), monthsRU[t.Month()-1], t.Year())
+	}
+	return fmt.Sprintf("%d %s %d", t.Day(), t.Month().String(), t.Year())
+}

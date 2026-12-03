@@ -1,3 +1,2 @@
-// Loads apps/api/.env so modules that validate env at import time (lib/env.ts,
-// lib/s3.ts) work inside vitest the same way they do under tsx.
+// Loads apps/api/.env: the tests read TELEGRAM_BOT_USERNAME to check the bot sign-in link
 import "dotenv/config";

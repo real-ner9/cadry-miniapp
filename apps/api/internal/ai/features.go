@@ -1,0 +1,169 @@
+package ai
+
+import (
+	"context"
+	"sort"
+	"strings"
+
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/types"
+)
+
+// Long resumes are rare; this only guards the prompt against a pathological PDF.
+const (
+	fullResumeChars    = 20000
+	compareResumeChars = 4000
+)
+
+func strings_() map[string]any { return arrayOf(str()) }
+
+// AnalyzeCandidate is the Max recruiter-grade read of one candidate, optionally against a role.
+func (c *Client) AnalyzeCandidate(ctx context.Context, candidate *types.User, role string, opts Opts) (*types.CandidateAnalysis, error) {
+	fitFor := "as a hire for their stated title and seniority"
+	if role != "" {
+		fitFor = "for the role"
+	}
+	system := `You are a senior technical recruiter writing a candidate assessment for a hiring manager.
+Base every point on the profile and resume; never invent facts. Be direct and specific.
+- summary: two or three sentences on who this person is professionally.
+- fitScore: 0-100 fit ` + fitFor + `.
+- strengths, risks: three to five short points each.
+- inconsistencies: places where the stated title, years of experience, skills and resume disagree (empty if none).
+- interviewQuestions: five questions that probe the risks and verify the claims, specific to this person.
+- verdict: one sentence recommendation.`
+	parts := []string{"<candidate>\n" + DescribeCandidate(candidate, fullResumeChars) + "\n</candidate>"}
+	if role != "" {
+		parts = append(parts, "<role>\n"+role+"\n</role>")
+	}
+	parts = append(parts, "Write all text in "+ReplyLanguage(opts.Language)+".")
+
+	schema := object(map[string]any{
+		"summary": str(), "fitScore": num(), "strengths": strings_(), "risks": strings_(),
+		"inconsistencies": strings_(), "interviewQuestions": strings_(), "verdict": str(),
+	})
+	var raw struct {
+		Summary            string   `json:"summary"`
+		FitScore           float64  `json:"fitScore"`
+		Strengths          []string `json:"strengths"`
+		Risks              []string `json:"risks"`
+		Inconsistencies    []string `json:"inconsistencies"`
+		InterviewQuestions []string `json:"interviewQuestions"`
+		Verdict            string   `json:"verdict"`
+	}
+	ok, err := c.askStructured(ctx, opts.Plan, system, strings.Join(parts, "\n\n"), schema, EffortMedium, &raw)
+	if err != nil || !ok {
+		return nil, err
+	}
+	return &types.CandidateAnalysis{
+		Summary: raw.Summary, FitScore: ClampScore(raw.FitScore), Strengths: nonNil(raw.Strengths), Risks: nonNil(raw.Risks),
+		Inconsistencies: nonNil(raw.Inconsistencies), InterviewQuestions: nonNil(raw.InterviewQuestions), Verdict: raw.Verdict,
+	}, nil
+}
+
+// CompareCandidates is the Max side-by-side comparison of 2-4 candidates with a pick.
+func (c *Client) CompareCandidates(ctx context.Context, candidates []*types.User, role string, opts Opts) (*types.CompareResult, error) {
+	system := `You compare shortlisted candidates for a hiring manager and recommend whom to move forward.
+Rank every candidate (1 = best). For each, a two-sentence summary of how they stack up against the others:
+what they bring and what they lack. Then a recommendation of two or three sentences naming who to pick and why.
+Base everything on the profiles; never invent facts.`
+	profiles := make([]string, 0, len(candidates))
+	for _, u := range candidates {
+		profiles = append(profiles, DescribeCandidate(u, compareResumeChars))
+	}
+	roleText := "There is no specific role: compare them as hires for their shared field."
+	if role != "" {
+		roleText = "<role>\n" + role + "\n</role>"
+	}
+	prompt := strings.Join([]string{
+		"<candidates>\n" + strings.Join(profiles, "\n\n---\n\n") + "\n</candidates>",
+		roleText,
+		"Use the candidate ids exactly as given. Write all text in " + ReplyLanguage(opts.Language) + ".",
+	}, "\n\n")
+
+	schema := object(map[string]any{
+		"ranking":        arrayOf(object(map[string]any{"userId": str(), "rank": num(), "summary": str()})),
+		"recommendation": str(),
+	})
+	var raw struct {
+		Ranking []struct {
+			UserID  string  `json:"userId"`
+			Rank    float64 `json:"rank"`
+			Summary string  `json:"summary"`
+		} `json:"ranking"`
+		Recommendation string `json:"recommendation"`
+	}
+	ok, err := c.askStructured(ctx, opts.Plan, system, prompt, schema, EffortMedium, &raw)
+	if err != nil || !ok {
+		return nil, err
+	}
+	known := map[string]bool{}
+	for _, u := range candidates {
+		known[u.ID] = true
+	}
+	out := &types.CompareResult{Ranking: []types.CompareRank{}, Recommendation: raw.Recommendation}
+	for _, r := range raw.Ranking {
+		if known[r.UserID] {
+			out.Ranking = append(out.Ranking, types.CompareRank{UserID: r.UserID, Rank: int(r.Rank), Summary: r.Summary})
+		}
+	}
+	sort.SliceStable(out.Ranking, func(i, j int) bool { return out.Ranking[i].Rank < out.Ranking[j].Rank })
+	return out, nil
+}
+
+// DraftVacancy turns a recruiter's rough brief into a vacancy post (Max).
+func (c *Client) DraftVacancy(ctx context.Context, brief string, opts Opts) (*types.VacancyDraft, error) {
+	system := `You write job vacancy posts for a Telegram hiring app from a recruiter's rough brief.
+- title: the role, at most 80 characters, no emoji.
+- description: plain text, no markdown headings or asterisks. Short intro, then sections for tasks,
+  requirements, nice to have and conditions, each a heading line in the reply language followed by lines
+  starting with "• ". Leave out a section the brief gives nothing for. At most 2500 characters.
+  Keep only facts the brief gives or clearly implies; do not invent salary, company names or benefits.
+- type: employment type; fulltime when the brief does not say.
+- location: city or "Remote" as the brief says, empty string when not mentioned.`
+	prompt := "<brief>\n" + brief + "\n</brief>\n\nWrite in " + ReplyLanguage(opts.Language) + "."
+	schema := object(map[string]any{
+		"title": str(), "description": str(),
+		"type":     map[string]any{"type": "string", "enum": []string{"fulltime", "parttime", "contract", "freelance"}},
+		"location": str(),
+	})
+	var raw types.VacancyDraft
+	ok, err := c.askStructured(ctx, opts.Plan, system, prompt, schema, EffortMedium, &raw)
+	if err != nil || !ok {
+		return nil, err
+	}
+	raw.Title = utf16Prefix(raw.Title, 120)
+	raw.Description = utf16Prefix(raw.Description, 5000)
+	raw.Location = utf16Prefix(raw.Location, 80)
+	return &raw, nil
+}
+
+// ReviewProfile tells a candidate how recruiters will see their profile and what to fix.
+func (c *Client) ReviewProfile(ctx context.Context, user *types.User, opts Opts) (*types.ProfileReview, error) {
+	system := `You review a job seeker's profile on a hiring app where recruiters find people through AI search.
+Recruiters see the title, skills, experience, location, bio and resume.
+- score: 0-100 for how complete and convincing the profile is to a recruiter.
+- summary: one or two sentences on how the profile comes across.
+- strengths: two to four points.
+- improvements: three to five concrete, actionable fixes in priority order (which field, what to write),
+  e.g. a vague title, missing skills that the resume shows, an empty bio, experience that disagrees with the resume.
+Address the person directly. Never invent experience they do not have.`
+	prompt := "<profile>\n" + DescribeCandidate(user, fullResumeChars) + "\n</profile>\n\nWrite in " + ReplyLanguage(opts.Language) + "."
+	schema := object(map[string]any{"score": num(), "summary": str(), "strengths": strings_(), "improvements": strings_()})
+	var raw struct {
+		Score        float64  `json:"score"`
+		Summary      string   `json:"summary"`
+		Strengths    []string `json:"strengths"`
+		Improvements []string `json:"improvements"`
+	}
+	ok, err := c.askStructured(ctx, opts.Plan, system, prompt, schema, EffortLow, &raw)
+	if err != nil || !ok {
+		return nil, err
+	}
+	return &types.ProfileReview{Score: ClampScore(raw.Score), Summary: raw.Summary, Strengths: nonNil(raw.Strengths), Improvements: nonNil(raw.Improvements)}, nil
+}
+
+func nonNil(s []string) []string {
+	if s == nil {
+		return []string{}
+	}
+	return s
+}
