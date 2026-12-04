@@ -54,3 +54,7 @@ npm run check-types
 npm run build
 cd apps/api && npm run db:seed              # reseed fixtures (36 users, vacancies, shortlist)
 ```
+
+## License
+
+[MIT](LICENSE)
