@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -69,7 +70,7 @@ func (c *Client) Call(ctx context.Context, method string, params any, out any) e
 	req.Header.Set("Content-Type", "application/json")
 	res, err := c.HTTP.Do(req)
 	if err != nil {
-		return fmt.Errorf("telegram %s: %w", method, err)
+		return fmt.Errorf("telegram %s: %w", method, stripURL(err))
 	}
 	defer res.Body.Close()
 	var env envelope
@@ -113,7 +114,7 @@ func (c *Client) Download(ctx context.Context, fileID string) ([]byte, error) {
 	}
 	res, err := c.HTTP.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("telegram file download: %w", stripURL(err))
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
@@ -222,4 +223,14 @@ func (c *Client) SetWebhook(ctx context.Context, url, secret string) error {
 func (c *Client) GetUpdates(ctx context.Context, offset int64, timeoutSec int) ([]Update, error) {
 	var updates []Update
 	return updates, c.Call(ctx, "getUpdates", map[string]any{"offset": offset, "timeout": timeoutSec}, &updates)
+}
+
+// stripURL drops the request URL from a transport error: Bot API URLs carry
+// the token, and these errors end up in logs.
+func stripURL(err error) error {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return ue.Err
+	}
+	return err
 }

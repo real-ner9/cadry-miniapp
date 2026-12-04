@@ -177,3 +177,15 @@ func TestTranscriberSendsAnOpenAICompatibleForm(t *testing.T) {
 		t.Fatal("no key means off")
 	}
 }
+
+func TestBlankRankingIsTreatedAsNoResult(t *testing.T) {
+	f := newFakeClaude(t)
+	f.reply = `{"matches":[{"id":"u1","score":0,"reason":"","risks":"","askAbout":""}]}`
+	if m, ok, err := f.client().Rank(context.Background(), "q", []*types.User{candidateUser("u1", "x")}, RankOpts{Opts: Opts{Plan: types.PlanPro}}); ok || err != nil || m != nil {
+		t.Fatalf("blank entries: m=%v ok=%v err=%v", m, ok, err)
+	}
+	f.reply = `{"matches":[]}`
+	if m, ok, err := f.client().Rank(context.Background(), "q", []*types.User{candidateUser("u1", "x")}, RankOpts{Opts: Opts{Plan: types.PlanPro}}); !ok || err != nil || len(m) != 0 {
+		t.Fatalf("no fits is a valid answer: m=%v ok=%v err=%v", m, ok, err)
+	}
+}

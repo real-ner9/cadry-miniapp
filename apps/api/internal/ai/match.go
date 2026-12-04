@@ -106,7 +106,9 @@ func (c *Client) Rank(ctx context.Context, query string, candidates []*types.Use
 	}
 	matches = []Match{}
 	for _, m := range parsed.Matches {
-		if !known[m.ID] {
+		// The model now and then fills the schema with blanks (empty reason,
+		// score 0); such an entry isn't a judgement, so it's dropped.
+		if !known[m.ID] || strings.TrimSpace(m.Reason) == "" {
 			continue
 		}
 		out := Match{ID: m.ID, Score: ClampScore(m.Score), Reason: m.Reason}
@@ -118,6 +120,11 @@ func (c *Client) Rank(ctx context.Context, query string, candidates []*types.Use
 			out.Details = &types.MatchDetails{Risks: *m.Risks, AskAbout: ask}
 		}
 		matches = append(matches, out)
+	}
+	// Entries came back but none usable: treat it like a decline so the caller
+	// falls back to keywords and refunds the quota.
+	if len(parsed.Matches) > 0 && len(matches) == 0 {
+		return nil, false, nil
 	}
 	return matches, true, nil
 }
