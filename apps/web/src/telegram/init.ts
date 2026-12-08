@@ -9,6 +9,7 @@ import {
   openTelegramLink as sdkOpenTelegramLink,
   postEvent,
   retrieveRawInitData,
+  swipeBehavior,
   viewport,
 } from "@tma.js/sdk-react";
 import type { Language } from "@cadry/types";
@@ -135,6 +136,15 @@ export function initTelegram(): void {
     });
   } catch (err) {
     console.warn("[telegram] viewport setup skipped:", err);
+  }
+
+  // Scrolling a page must never drag the whole app down and collapse it; it
+  // still closes by its header. Telegram before 7.7 has no such switch.
+  try {
+    swipeBehavior.mount();
+    swipeBehavior.disableVertical();
+  } catch {
+    /* older clients */
   }
 
   try {
