@@ -39,16 +39,3 @@
   color: $textPrimary;
 }
 
-.avatarWrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  padding: 2px;
-  border: 2px solid transparent;
-  transition: border-color $transitionFast;
-}
-
-.activeAvatar {
-  border-color: $accentPurple;
-}
