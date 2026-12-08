@@ -82,6 +82,7 @@ func (c *Client) Rank(ctx context.Context, query string, candidates []*types.Use
 	if detailed {
 		system = append(system, detailedNote)
 	}
+	system = append(system, LanguageRule(opts.Language))
 	prompt := "<candidates>\n" + strings.Join(profiles, "\n\n---\n\n") + "\n</candidates>\n\n<request>\n" + query +
 		"\n</request>\n\nWrite all text in " + ReplyLanguage(opts.Language) + "."
 

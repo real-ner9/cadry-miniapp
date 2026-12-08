@@ -59,6 +59,15 @@ func ReplyLanguage(lang string) string {
 	return "English"
 }
 
+// LanguageRule is the system-prompt line that fixes the reply language. The
+// profiles are often in another language than the reader's, and the smaller
+// model follows the material's language unless told this firmly.
+func LanguageRule(lang string) string {
+	name := ReplyLanguage(lang)
+	return "Language: write every sentence of your answer in " + name + ", whatever language the profiles and the request are in. " +
+		"Keep names, job titles and technology names as written; everything else must be " + name + "."
+}
+
 // askStructured sends one request whose reply must match schema and decodes
 // it into out. It returns false when the model declines or the reply doesn't
 // parse, so callers can fall back. Paid models get Anthropic's server-side

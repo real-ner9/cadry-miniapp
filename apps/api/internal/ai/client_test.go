@@ -77,6 +77,10 @@ func TestRankSendsPlanModelSchemaAndFallbacks(t *testing.T) {
 	if f.body["model"] != "claude-sonnet-5-5" {
 		t.Errorf("model %v", f.body["model"])
 	}
+	// the reply language is fixed in the system prompt, not only asked for after the profiles
+	if system, _ := json.Marshal(f.body["system"]); !strings.Contains(string(system), "write every sentence of your answer in Russian") {
+		t.Errorf("system prompt has no language rule: %s", system)
+	}
 	if f.body["fallbacks"] != "default" || !strings.Contains(f.betas, "server-side-fallback-2026-07-01") {
 		t.Errorf("fallbacks %v, betas %q", f.body["fallbacks"], f.betas)
 	}
