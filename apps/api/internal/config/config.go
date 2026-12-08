@@ -36,6 +36,8 @@ type Config struct {
 	SupportContact string
 	// Telegram ids that receive reports and may hide profiles and vacancies
 	ModeratorIDs []string
+	// AlertIDs are the Telegram ids that get error alerts from the bot
+	AlertIDs []string
 
 	// Dev only: accept initData without the HMAC check (browser + mocked Telegram)
 	AllowUnsignedInitData bool
@@ -107,6 +109,19 @@ func Load() (*Config, error) {
 		}
 	}
 
+	// Error alerts go to ALERT_TELEGRAM_IDS; production falls back to the
+	// moderators so a fresh deployment isn't silent. Dev stays quiet unless asked.
+	var alerts []string
+	for _, id := range strings.Split(get("ALERT_TELEGRAM_IDS"), ",") {
+		id = strings.TrimSpace(id)
+		if digits.MatchString(id) {
+			alerts = append(alerts, id)
+		}
+	}
+	if len(alerts) == 0 && isProd {
+		alerts = moderators
+	}
+
 	transcribeKey := get("TRANSCRIBE_API_KEY")
 	if transcribeKey == "" {
 		transcribeKey = get("OPENAI_API_KEY")
@@ -130,6 +145,7 @@ func Load() (*Config, error) {
 		WebhookSecret:         get("TELEGRAM_WEBHOOK_SECRET"),
 		SupportContact:        or(get("SUPPORT_CONTACT"), "@real_ner9"),
 		ModeratorIDs:          moderators,
+		AlertIDs:              alerts,
 		AllowUnsignedInitData: allowUnsigned,
 		AnthropicAPIKey:       get("ANTHROPIC_API_KEY"),
 		TranscribeAPIKey:      transcribeKey,

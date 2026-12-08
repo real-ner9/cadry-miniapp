@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 
 	api "github.com/real-ner9/cadry-miniapp/apps/api"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/ai"
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/alert"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/app"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/config"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/db"
@@ -70,6 +72,7 @@ func run() error {
 	}
 	if cfg.BotToken != "" {
 		deps.Telegram = tg.New(cfg.BotToken)
+		alertErrors(cfg, deps.Telegram)
 	}
 	a := app.New(deps)
 	a.Start(ctx)
@@ -95,6 +98,33 @@ func run() error {
 	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return server.Shutdown(shutdown)
+}
+
+// alertErrors copies every error-level log line to the configured Telegram
+// chats through the bot. The recipient must have started the bot once.
+func alertErrors(cfg *config.Config, bot *tg.Client) {
+	if len(cfg.AlertIDs) == 0 {
+		return
+	}
+	label := "dev"
+	if cfg.IsProd {
+		label = "production"
+	}
+	send := func(ctx context.Context, text string) error {
+		var failed error
+		for _, id := range cfg.AlertIDs {
+			chat, err := strconv.ParseInt(id, 10, 64)
+			if err != nil {
+				continue
+			}
+			if err := bot.SendMessage(ctx, chat, text, tg.SendOptions{DisableLinkPreview: true}); err != nil {
+				failed = err
+			}
+		}
+		return failed
+	}
+	slog.SetDefault(slog.New(alert.New(slog.Default().Handler(), label, send)))
+	slog.Info("error alerts on", "recipients", len(cfg.AlertIDs))
 }
 
 func healthcheck() int {
