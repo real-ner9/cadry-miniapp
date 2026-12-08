@@ -42,6 +42,7 @@
     "devVerify": "Skip (dev only)",
     "botUnavailable": "The bot is not configured yet. Set TELEGRAM_BOT_TOKEN on the server.",
     "formTitle": "Almost there",
+    "rerecordWaiting": "Waiting for the new video note…",
     "resumeHint": "Upload a PDF and the form fills itself in. You only check it.",
     "formText": "A few details so recruiters can find you.",
     "verified": "Video intro received",

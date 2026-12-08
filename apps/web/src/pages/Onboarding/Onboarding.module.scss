@@ -137,6 +137,28 @@
   font-weight: 600;
 }
 
+.rerecord {
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  min-height: 36px;
+  padding: 0 $space3;
+  border-radius: $radiusFull;
+  color: $textSecondary;
+  font-size: $fontSize13;
+  font-weight: 600;
+  transition: color $transitionFast;
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    color: $accentPurple;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
 .form {
   width: 100%;
   display: flex;

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle, VideoCamera } from "@phosphor-icons/react";
+import { ArrowsClockwise, CheckCircle, VideoCamera } from "@phosphor-icons/react";
 import type { ApiResponse, ResumeProfile, User } from "@cadry/types";
 
 import { Button } from "@/components/Button/Button";
@@ -113,6 +113,38 @@ function ProfileStep({ user }: { user: User }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const updateUser = useAuthStore((s) => s.updateUser);
+  const refresh = useAuthStore((s) => s.refresh);
+
+  // Re-recording: the bot takes any new video note as the intro, so ask for
+  // one, open the chat and watch for the note to change. The form keeps what
+  // has been typed.
+  const [rerecording, setRerecording] = useState<string | null>(null);
+  const [rerecordBusy, setRerecordBusy] = useState(false);
+
+  useEffect(() => {
+    if (rerecording === null) return;
+    if (user.videoNoteUrl !== rerecording) {
+      setRerecording(null);
+      return;
+    }
+    const id = setInterval(() => void refresh(), 3000);
+    return () => clearInterval(id);
+  }, [rerecording, user.videoNoteUrl, refresh]);
+
+  const handleRerecord = async () => {
+    setRerecordBusy(true);
+    try {
+      const res = await apiFetch<ApiResponse<{ botUrl: string | null }>>("/onboarding/request-video-note", {
+        method: "POST",
+      });
+      setRerecording(user.videoNoteUrl ?? "");
+      if (res.data?.botUrl) goToBotChat(res.data.botUrl);
+    } catch {
+      /* the bot may be off in dev */
+    } finally {
+      setRerecordBusy(false);
+    }
+  };
 
   // Telegram's display name is only a starting point: a nickname more often than a real name
   const telegramName = [user.tgFirstName, user.tgLastName].filter(Boolean).join(" ");
@@ -173,12 +205,23 @@ function ProfileStep({ user }: { user: User }) {
   return (
     <form className={styles.page} onSubmit={handleSubmit}>
       {user.videoNoteUrl && (
-        <VideoNoteCircle src={user.videoNoteUrl} poster={user.videoNoteThumbUrl} size="md" />
+        <VideoNoteCircle key={user.videoNoteUrl} src={user.videoNoteUrl} poster={user.videoNoteThumbUrl} size="md" />
       )}
       <div className={styles.verified}>
         <CheckCircle size={18} weight="fill" />
         {t("onboarding.verified")}
       </div>
+      {rerecording !== null ? (
+        <div className={styles.waiting}>
+          <span className={styles.spinner} />
+          {t("onboarding.rerecordWaiting")}
+        </div>
+      ) : (
+        <button type="button" className={styles.rerecord} onClick={handleRerecord} disabled={rerecordBusy}>
+          <ArrowsClockwise size={16} />
+          {t("profile.rerecord")}
+        </button>
+      )}
       <h1 className={styles.title}>{t("onboarding.formTitle")}</h1>
       <p className={styles.text}>{t("onboarding.formText")}</p>
 
