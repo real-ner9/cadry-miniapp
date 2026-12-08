@@ -9,6 +9,9 @@ import (
 // botStrings is everything the bot says, per language.
 type botStrings struct {
 	welcome, openApp, backToApp, requestVideoNote, notVideoNote, videoNoteSaved, needApp, processingFailed, fallback string
+	// loader steps (the spinner emoji is added in front) and the receipt for one interview answer
+	loaderWatching, loaderSaving string
+	answerSaved                  func(n, total int) string
 	invoiceTitle, invoiceDescription                                                                                 map[string]string
 	planActivated, planRenewed                                                                                       func(plan, until string) string
 	paySupport                                                                                                       func(contact string) string
@@ -62,6 +65,9 @@ var botEN = &botStrings{
 	videoNoteSaved:   "Got it ✅ Your intro is saved. Go back to Cadry to finish your profile.",
 	needApp:          "Open Cadry first so I know who you are, then send your video note.",
 	processingFailed: "Couldn't save the video note, please try sending it again.",
+	loaderWatching:   "Got your video note…",
+	loaderSaving:     "Saving it…",
+	answerSaved:      func(n, total int) string { return fmt.Sprintf("✅ Answer %d of %d saved", n, total) },
 	fallback:         "Send a video note to update your intro, or open Cadry.",
 	invoiceTitle:     map[string]string{"pro": "Cadry Pro — 30 days", "max": "Cadry Max — 30 days"},
 	invoiceDescription: map[string]string{
@@ -173,6 +179,9 @@ var botRU = &botStrings{
 	videoNoteSaved:   "Готово ✅ Кружок сохранён. Вернись в Cadry, чтобы заполнить профиль.",
 	needApp:          "Сначала открой Cadry, чтобы я понял, кто ты, а потом отправь кружок.",
 	processingFailed: "Не удалось сохранить кружок, попробуй отправить ещё раз.",
+	loaderWatching:   "Поймал кружок…",
+	loaderSaving:     "Сохраняю…",
+	answerSaved:      func(n, total int) string { return fmt.Sprintf("✅ Ответ %d из %d записан", n, total) },
 	fallback:         "Отправь кружок, чтобы обновить визитку, или открой Cadry.",
 	invoiceTitle:     map[string]string{"pro": "Cadry Pro — 30 дней", "max": "Cadry Max — 30 дней"},
 	invoiceDescription: map[string]string{

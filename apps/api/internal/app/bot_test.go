@@ -26,6 +26,7 @@ func botApp(t *testing.T) (*App, *fakeTelegram, []byte) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	loaderMinShow = 0
 	fake := newFakeTelegram(t, sample)
 	return newTestApp(t, fake), fake, sample
 }
@@ -112,7 +113,14 @@ func TestBotOnboardingMessages(t *testing.T) {
 		*u.VideoNoteDuration != 6 || deref(u.ThumbnailURL) != deref(u.VideoNoteThumbURL) {
 		t.Fatalf("stored: %+v", u)
 	}
-	if s := fake.sent(); s[0]["text"] != botEN.videoNoteSaved || !strings.Contains(markup(s[0]), a.cfg.WebAppURL) {
+	// the loader: a reaction on the note, a status line, then the answer in its place
+	if s := fake.sent(); len(s) != 1 || s[0]["text"] != "🌑 "+botEN.loaderWatching {
+		t.Fatalf("loader: %v", s)
+	}
+	if r := fake.byMethod("setMessageReaction"); len(r) != 2 || len(fake.byMethod("sendChatAction")) == 0 {
+		t.Fatalf("reactions: %v", r)
+	}
+	if s := fake.byMethod("editMessageText"); s[len(s)-1]["text"] != botEN.videoNoteSaved || !strings.Contains(markup(s[len(s)-1]), a.cfg.WebAppURL) {
 		t.Fatalf("saved reply: %v", s)
 	}
 	stored, err := a.s3.Download(ctx, storage.KeyFromMediaURL(*u.VideoNoteURL))
@@ -269,7 +277,10 @@ func TestBotInterview(t *testing.T) {
 
 	// video notes become answers; the next question follows
 	a.bot.handle(ctx, videoNote(candidateTG, "en", "a1", false))
-	if s := fake.sent(); s[0]["text"] != botEN.interviewQuestion("React dev", 2, 2, "Why us?") {
+	if e := fake.byMethod("editMessageText"); e[len(e)-1]["text"] != botEN.answerSaved(1, 2) {
+		t.Fatalf("receipt: %v", e)
+	}
+	if s := fake.sent(); s[len(s)-1]["text"] != botEN.interviewQuestion("React dev", 2, 2, "Why us?") {
 		t.Fatalf("next question: %v", s)
 	}
 	if u, _ := findUser(ctx, a.db, candidate); u.VideoNoteURL != nil {
@@ -277,7 +288,7 @@ func TestBotInterview(t *testing.T) {
 	}
 	fake.reset()
 	a.bot.handle(ctx, videoNote(candidateTG, "en", "a2", false))
-	if s := fake.sent(); s[0]["text"] != botEN.interviewDone("React dev") {
+	if s := fake.byMethod("editMessageText"); s[len(s)-1]["text"] != botEN.interviewDone("React dev") {
 		t.Fatalf("done: %v", s)
 	}
 

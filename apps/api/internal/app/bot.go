@@ -515,16 +515,22 @@ func (b *Bot) onVideoNote(ctx context.Context, m *tg.Message) error {
 	if err != nil {
 		return err
 	}
+	load := b.startLoader(ctx, m, msgs.loaderWatching)
 	if interview != nil {
+		load.step(ctx, msgs.loaderSaving)
 		next, err := b.saveInterviewAnswer(ctx, user.ID, interview, note, stamp)
 		if err != nil {
 			slog.Error("bot: interview answer failed", "err", err)
-			return b.reply(ctx, m, msgs.processingFailed, nil)
+			return load.fail(ctx, msgs.processingFailed)
 		}
 		if next >= 0 {
+			// The loader becomes a receipt; the next question is a message of its own
+			if err := load.done(ctx, msgs.answerSaved(next, len(interview.questions)), nil); err != nil {
+				slog.Error("bot: reply", "err", err)
+			}
 			return b.reply(ctx, m, msgs.interviewQuestion(interview.title, next+1, len(interview.questions), interview.questions[next]), nil)
 		}
-		if err := b.reply(ctx, m, msgs.interviewDone(interview.title), b.app.openAppKeyboard(language, appButton{label: "backToApp"})); err != nil {
+		if err := load.done(ctx, msgs.interviewDone(interview.title), b.app.openAppKeyboard(language, appButton{label: "backToApp"})); err != nil {
 			slog.Error("bot: reply", "err", err)
 		}
 		// Transcription, scoring and the owner's message take a few seconds; the candidate is done
@@ -539,12 +545,13 @@ func (b *Bot) onVideoNote(ctx context.Context, m *tg.Message) error {
 	video, err := b.api.Download(ctx, note.FileID)
 	if err != nil {
 		slog.Error("bot: video note download failed", "err", err)
-		return b.reply(ctx, m, msgs.processingFailed, nil)
+		return load.fail(ctx, msgs.processingFailed)
 	}
+	load.step(ctx, msgs.loaderSaving)
 	videoURL, err := b.app.s3.Upload(ctx, video, "video-notes/"+user.ID+"-"+stamp+".mp4", "video/mp4")
 	if err != nil {
 		slog.Error("bot: video note upload failed", "err", err)
-		return b.reply(ctx, m, msgs.processingFailed, nil)
+		return load.fail(ctx, msgs.processingFailed)
 	}
 	var thumbURL *string
 	if note.Thumbnail != nil {
@@ -565,9 +572,9 @@ func (b *Bot) onVideoNote(ctx context.Context, m *tg.Message) error {
 	}
 	if _, err := updateUser(ctx, b.app.db, user.ID, s); err != nil {
 		slog.Error("bot: video note save failed", "err", err)
-		return b.reply(ctx, m, msgs.processingFailed, nil)
+		return load.fail(ctx, msgs.processingFailed)
 	}
-	return b.reply(ctx, m, msgs.videoNoteSaved, b.app.openAppKeyboard(language, appButton{label: "backToApp"}))
+	return load.done(ctx, msgs.videoNoteSaved, b.app.openAppKeyboard(language, appButton{label: "backToApp"}))
 }
 
 func (b *Bot) saveInterviewAnswer(ctx context.Context, userID string, it *activeInterview, note *tg.VideoNote, stamp string) (int, error) {

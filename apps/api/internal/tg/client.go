@@ -133,6 +133,12 @@ type SendOptions struct {
 
 // SendMessage sends a text message.
 func (c *Client) SendMessage(ctx context.Context, chatID int64, text string, opts SendOptions) error {
+	_, err := c.Send(ctx, chatID, text, opts)
+	return err
+}
+
+// Send sends a text message and returns its id, for editing it later.
+func (c *Client) Send(ctx context.Context, chatID int64, text string, opts SendOptions) (int64, error) {
 	p := map[string]any{"chat_id": chatID, "text": text}
 	if opts.ReplyMarkup != nil {
 		p["reply_markup"] = opts.ReplyMarkup
@@ -140,7 +146,35 @@ func (c *Client) SendMessage(ctx context.Context, chatID int64, text string, opt
 	if opts.DisableLinkPreview {
 		p["link_preview_options"] = map[string]any{"is_disabled": true}
 	}
-	return c.Call(ctx, "sendMessage", p, nil)
+	var sent Message
+	if err := c.Call(ctx, "sendMessage", p, &sent); err != nil {
+		return 0, err
+	}
+	return sent.MessageID, nil
+}
+
+// EditMessage replaces a message's text and keyboard (nil removes the keyboard).
+func (c *Client) EditMessage(ctx context.Context, chatID, messageID int64, text string, markup *InlineKeyboardMarkup) error {
+	p := map[string]any{"chat_id": chatID, "message_id": messageID, "text": text}
+	if markup != nil {
+		p["reply_markup"] = markup
+	}
+	return c.Call(ctx, "editMessageText", p, nil)
+}
+
+// SetMessageReaction puts one emoji reaction on a message, replacing the bot's
+// previous one. Telegram accepts only its standard reaction emoji.
+func (c *Client) SetMessageReaction(ctx context.Context, chatID, messageID int64, emoji string) error {
+	return c.Call(ctx, "setMessageReaction", map[string]any{
+		"chat_id": chatID, "message_id": messageID,
+		"reaction": []map[string]string{{"type": "emoji", "emoji": emoji}},
+	}, nil)
+}
+
+// SendChatAction shows "typing", "upload_video_note" and the like under the
+// bot's name for about five seconds.
+func (c *Client) SendChatAction(ctx context.Context, chatID int64, action string) error {
+	return c.Call(ctx, "sendChatAction", map[string]any{"chat_id": chatID, "action": action}, nil)
 }
 
 // Photo is a picture to send: a file id Telegram already has, or bytes to upload.
