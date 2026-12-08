@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * E2E against the dev servers (web :3002 proxies /api → :3003; media comes through /api/media).
- * The web app runs with its mocked Telegram user (Savva, telegramId=1) and the
+ * The web app runs with its mocked Telegram user (the dev account from apps/api/.env, DEV_TELEGRAM_*) and the
  * API accepts that unsigned initData because ALLOW_UNSIGNED_INIT_DATA=true.
  * Requests carry X-Cadry-No-AI, so AI features answer from the keyword fallback
  * (search) or with their "AI unavailable" state (analysis, compare, review).

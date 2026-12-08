@@ -8,10 +8,11 @@ import { LEGAL_VERSION, PLANS, PLAN_LIMITS } from "@cadry/types";
  * 900002) so the seeded accounts stay untouched, and clean up what they create.
  */
 const API = process.env.API_URL ?? "http://localhost:3003";
-const SAVVA = {
-  id: 1,
-  first_name: "Savva",
-  username: "savva",
+// The dev account from .env (DEV_TELEGRAM_*): owns the seeded vacancies
+const DEV = {
+  id: Number(process.env.DEV_TELEGRAM_ID) || 1,
+  first_name: process.env.DEV_TELEGRAM_NAME || "Dev",
+  username: (process.env.DEV_TELEGRAM_USERNAME || "dev_user").replace(/^@/, ""),
   language_code: "ru",
 };
 const ANN = {
@@ -33,7 +34,7 @@ const DEE = {
   username: "dee_test",
   language_code: "en",
 };
-const SARAH_ID = "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d";
+const CANDIDATE_ID = "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d";
 
 type Json = { success: boolean; data?: any; error?: string };
 
@@ -75,7 +76,7 @@ async function login(user: object) {
 
 let ann: { token: string; user: any };
 let bob: { token: string; user: any };
-let savva: { token: string; user: any };
+let dev: { token: string; user: any };
 const createdVacancies: string[] = [];
 
 beforeAll(async () => {
@@ -84,7 +85,7 @@ beforeAll(async () => {
     throw new Error(`API not reachable at ${API} — start it with npm run dev`);
   ann = await login(ANN);
   bob = await login(BOB);
-  savva = await login(SAVVA);
+  dev = await login(DEV);
   // Re-runs reuse the same throwaway accounts — start every run from "just signed up"
   await call("POST", "/onboarding/dev-reset", undefined, ann.token);
   await call("POST", "/onboarding/dev-reset", undefined, bob.token);
@@ -93,7 +94,7 @@ beforeAll(async () => {
 afterAll(async () => {
   for (const id of createdVacancies)
     await call("DELETE", `/vacancies/${id}`, undefined, ann.token);
-  await call("DELETE", `/shortlist/${SARAH_ID}`, undefined, ann.token);
+  await call("DELETE", `/shortlist/${CANDIDATE_ID}`, undefined, ann.token);
 });
 
 describe("public", () => {
@@ -259,27 +260,30 @@ describe("search", () => {
     const r = await call(
       "POST",
       "/search",
-      { query: "", vacancyId: "savva-vacancy-004" },
+      { query: "", vacancyId: "dev-vacancy-004" },
       ann.token,
     );
     expect(r.json.data.query).toContain("DevOps");
   });
 
   it("people search matches name, username, title and skills", async () => {
-    const byName = await call("GET", "/search/people?q=Emily");
-    expect(byName.json.data.users[0].name).toBe("Emily Rodriguez");
+    const byName = await call(
+      "GET",
+      `/search/people?q=${encodeURIComponent("Камила")}`,
+    );
+    expect(byName.json.data.users[0].name).toBe("Камила Юсупова");
     const bySkill = await call("GET", "/search/people?q=Kubernetes");
     expect(bySkill.json.data.total).toBeGreaterThan(0);
   });
 
   it("vacancy search filters by type and keyword", async () => {
-    const r = await call("GET", "/search/vacancies?q=python&type=contract");
+    const r = await call("GET", "/search/vacancies?q=node&type=contract");
     expect(r.json.data.vacancies.every((v: any) => v.type === "contract")).toBe(
       true,
     );
     expect(
       r.json.data.vacancies.some((v: any) =>
-        /python/i.test(v.title + v.description),
+        /node/i.test(v.title + v.description),
       ),
     ).toBe(true);
   });
@@ -289,19 +293,19 @@ describe("shortlist", () => {
   it("upserts with a stage and note, is visible on the candidate, then removes", async () => {
     const add = await call(
       "PUT",
-      `/shortlist/${SARAH_ID}`,
+      `/shortlist/${CANDIDATE_ID}`,
       { note: "strong" },
       ann.token,
     );
     expect(add.json.data).toMatchObject({
-      candidateId: SARAH_ID,
+      candidateId: CANDIDATE_ID,
       stage: "new",
       note: "strong",
     });
 
     const stage = await call(
       "PUT",
-      `/shortlist/${SARAH_ID}`,
+      `/shortlist/${CANDIDATE_ID}`,
       { stage: "interview" },
       ann.token,
     );
@@ -310,14 +314,14 @@ describe("shortlist", () => {
 
     const profile = await call(
       "GET",
-      `/users/${SARAH_ID}`,
+      `/users/${CANDIDATE_ID}`,
       undefined,
       ann.token,
     );
     expect(profile.json.data.shortlist).toEqual({ stage: "interview" });
     const otherView = await call(
       "GET",
-      `/users/${SARAH_ID}`,
+      `/users/${CANDIDATE_ID}`,
       undefined,
       bob.token,
     );
@@ -329,10 +333,10 @@ describe("shortlist", () => {
       undefined,
       ann.token,
     );
-    expect(list.json.data.map((e: any) => e.candidateId)).toContain(SARAH_ID);
+    expect(list.json.data.map((e: any) => e.candidateId)).toContain(CANDIDATE_ID);
 
     expect(
-      (await call("DELETE", `/shortlist/${SARAH_ID}`, undefined, ann.token))
+      (await call("DELETE", `/shortlist/${CANDIDATE_ID}`, undefined, ann.token))
         .status,
     ).toBe(200);
     expect(
@@ -351,7 +355,7 @@ describe("shortlist", () => {
       (
         await call(
           "PUT",
-          `/shortlist/${SARAH_ID}`,
+          `/shortlist/${CANDIDATE_ID}`,
           { stage: "hired" },
           ann.token,
         )
@@ -420,7 +424,7 @@ describe("vacancies & applications", () => {
       (
         await call(
           "GET",
-          `/vacancies/savva-vacancy-001/applicants`,
+          `/vacancies/dev-vacancy-001/applicants`,
           undefined,
           ann.token,
         )
@@ -428,9 +432,9 @@ describe("vacancies & applications", () => {
     ).toBe(403);
     const r = await call(
       "GET",
-      `/vacancies/savva-vacancy-001/applicants`,
+      `/vacancies/dev-vacancy-001/applicants`,
       undefined,
-      savva.token,
+      dev.token,
     );
     expect(r.status).toBe(200);
     const apps = r.json.data.applicants as any[];
@@ -768,8 +772,8 @@ describe("plans, limits and AI gates", () => {
 
   it("locks paid AI features by plan before anything else", async () => {
     for (const [path, body] of [
-      ["/ai/analysis", { candidateId: SARAH_ID }],
-      ["/ai/compare", { userIds: [SARAH_ID, bob.user.id] }],
+      ["/ai/analysis", { candidateId: CANDIDATE_ID }],
+      ["/ai/compare", { userIds: [CANDIDATE_ID, bob.user.id] }],
       ["/ai/vacancy-draft", { brief: "Senior Go developer, remote" }],
       ["/saved-searches", { query: "go" }],
     ] as const) {
@@ -785,7 +789,7 @@ describe("plans, limits and AI gates", () => {
       (await call("GET", "/billing", undefined, ann.token)).json.data.plan,
     ).toBe("max");
     expect(
-      (await call("POST", "/ai/analysis", { candidateId: SARAH_ID }, ann.token))
+      (await call("POST", "/ai/analysis", { candidateId: CANDIDATE_ID }, ann.token))
         .status,
     ).toBe(503);
 
@@ -870,7 +874,7 @@ describe("consent, reports and account deletion", () => {
     const bad = await call(
       "POST",
       "/reports",
-      { targetType: "user", targetId: SARAH_ID, reason: "boring" },
+      { targetType: "user", targetId: CANDIDATE_ID, reason: "boring" },
       ann.token,
     );
     expect(bad.status).toBe(400);

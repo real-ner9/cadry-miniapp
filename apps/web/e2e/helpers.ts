@@ -1,17 +1,48 @@
+import { readFileSync } from "node:fs";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import ru from "../src/i18n/ru.json" with { type: "json" };
 
 /** Russian UI strings — the mocked Telegram user has language_code "ru". */
 export const t = ru;
 
-/** Same identity the web app mocks in telegram/init.ts (seeded Savva). */
-export const DEV_USER = { id: 1, first_name: "Savva", username: "savva", language_code: "ru" };
+/** apps/api/.env, where the dev account is configured (DEV_TELEGRAM_*). */
+function apiEnv(): Record<string, string> {
+  try {
+    const text = readFileSync(new URL("../../api/.env", import.meta.url), "utf8");
+    return Object.fromEntries(
+      text
+        .split(/\r?\n/)
+        .map((line) => line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/))
+        .filter((m): m is RegExpMatchArray => m !== null)
+        .map((m) => [m[1], m[2].replace(/^(["'])(.*)\1$/, "$2")]),
+    );
+  } catch {
+    return {};
+  }
+}
 
+const env = apiEnv();
+
+/** The dev account: the same identity the web app mocks (vite.config.ts) and the seed keeps. */
+export const DEV_USER = {
+  id: Number(env.DEV_TELEGRAM_ID) || 1,
+  first_name: env.DEV_TELEGRAM_NAME || "Dev",
+  username: (env.DEV_TELEGRAM_USERNAME || "dev_user").replace(/^@/, ""),
+  language_code: "ru",
+};
+
+/** People and vacancies from the seed (apps/api/cmd/seed/seed_data.json) the tests rely on. */
 export const SEED = {
-  savvaId: "savva-main-user-id-000",
-  sarahId: "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
-  sarahName: "Sarah Chen",
-  emilyName: "Emily Rodriguez",
+  /** Has a video note and a resume, applied to the dev account's first vacancy */
+  candidateId: "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+  candidateName: "Анна Соколова",
+  /** The only person with this first name */
+  searchName: "Камила",
+  searchFullName: "Камила Юсупова",
+  /** The dev account's vacancy that has applicants */
+  vacancyId: "dev-vacancy-001",
+  /** A heading every seeded resume has */
+  resumeHeading: "ОПЫТ РАБОТЫ",
 };
 
 /** A second account for flows that need another person (applicant, vacancy owner) */
@@ -35,6 +66,12 @@ export async function apiLogin(request: APIRequestContext, user: { id: number; f
 export async function api(request: APIRequestContext, token: string, method: "get" | "post" | "put" | "delete", path: string, data?: unknown) {
   const res = await request[method](`/api${path}`, { headers: { Authorization: `Bearer ${token}` }, data });
   return { status: res.status(), json: await res.json().catch(() => null) };
+}
+
+/** The signed-in account's id and the name the app shows for it. */
+export async function whoAmI(request: APIRequestContext, token: string): Promise<{ id: string; name: string }> {
+  const me = (await api(request, token, "get", "/auth/me")).json.data as { id: string; name: string | null; tgFirstName: string };
+  return { id: me.id, name: me.name || me.tgFirstName };
 }
 
 /** Put the shared dev account back to "just signed up". */

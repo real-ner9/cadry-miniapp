@@ -3,6 +3,7 @@ import {
   t,
   SEED,
   OTHER_USER,
+  whoAmI,
   resetDevUser,
   waitForApp,
   shot,
@@ -19,12 +20,12 @@ test.describe.configure({ mode: "serial" });
 const VACANCY = "Shift lead, coffee bar";
 
 async function cleanup(request: Parameters<typeof apiLogin>[0]) {
-  const savva = await apiLogin(request);
+  const dev = await apiLogin(request);
   const list = (
-    await api(request, savva, "get", `/vacancies?userId=${SEED.savvaId}`)
+    await api(request, dev, "get", `/vacancies?userId=${(await whoAmI(request, dev)).id}`)
   ).json.data as { id: string; title: string }[];
   for (const v of list.filter((v) => v.title === VACANCY))
-    await api(request, savva, "delete", `/vacancies/${v.id}`);
+    await api(request, dev, "delete", `/vacancies/${v.id}`);
 }
 
 test.beforeAll(async ({ request }) => {
@@ -36,8 +37,8 @@ test.beforeAll(async ({ request }) => {
   await cleanup(request);
 
   // A vacancy with questions and one applicant who answered them
-  const savva = await apiLogin(request);
-  const created = await api(request, savva, "post", "/vacancies", {
+  const dev = await apiLogin(request);
+  const created = await api(request, dev, "post", "/vacancies", {
     title: VACANCY,
     description: "Run the morning shift, train new baristas.",
     questions: [

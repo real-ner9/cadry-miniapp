@@ -21,7 +21,7 @@ cd apps/api && npm run db:seed && npm run media:seed && cd ../..   # migrations 
 npm run dev
 ```
 
-- Web: http://localhost:3002 — runs in a plain browser with a mocked Telegram user (Savva, `telegramId=1`) as long as `ALLOW_UNSIGNED_INIT_DATA=true`
+- Web: http://localhost:3002 — runs in a plain browser with a mocked Telegram user (the dev account: `DEV_TELEGRAM_*` in `apps/api/.env`, a made-up user with id 1 by default) as long as `ALLOW_UNSIGNED_INIT_DATA=true`
 - API: http://localhost:3003/health
 
 ## Running inside Telegram
@@ -52,7 +52,7 @@ the seeded data intact.
 npm run dev               # web + api (the API rebuilds on change)
 npm run check-types
 npm run build
-cd apps/api && npm run db:seed              # reseed fixtures (36 users, vacancies, shortlist)
+cd apps/api && npm run db:seed              # reseed demo data (35 people, vacancies, shortlist); keeps the dev account
 cd apps/web && node scripts/brand-images.mjs  # re-render the bot banners, og.png and the BotFather pictures in /brand
 ```
 

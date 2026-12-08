@@ -393,7 +393,7 @@
       "scan": "Or scan it with your phone's camera",
       "failed": "Couldn't start signing in. Please try again.",
       "expired": "The sign-in link expired. Press “Sign in” again.",
-      "dev": "Dev: sign in as Savva"
+      "dev": "Dev: sign in as the dev account"
     },
     "noVacancies": "No vacancies yet",
     "noVacanciesHint": "Post your first one: add questions and candidates answer them with video notes.",
@@ -514,7 +514,6 @@
         "title": "A video note instead of a cover letter",
         "text": "Record a video note about yourself in Telegram and it becomes your calling card. You answer an employer's questions the same way: in person, without long forms.",
         "cta": "Open in Telegram",
-        "cta2": "",
         "note": "Your profile is your Telegram account. Free to start."
       },
       "how": {

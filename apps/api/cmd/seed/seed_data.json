@@ -1,1204 +1,1066 @@
 {
- "users": [
-  {
-   "id": "savva-main-user-id-000",
-   "username": "savva",
-   "name": "Savva",
-   "title": "Frontend Developer",
-   "location": "Moscow, Russia",
-   "skills": [
-    "React",
-    "TypeScript",
-    "Next.js",
-    "SCSS",
-    "Vite",
-    "Motion",
-    "Zustand",
-    "React Query"
-   ],
-   "topSkills": [
-    "React",
-    "TypeScript",
-    "Next.js"
-   ],
-   "experience": 3,
-   "availability": "immediately",
-   "bio": "Frontend developer passionate about creating smooth, pixel-perfect interfaces. Building modern web apps with React ecosystem.",
-   "resumeText": "SAVVA\nFrontend Developer\n\nPROFESSIONAL SUMMARY\nFrontend developer with 3 years of experience building modern, responsive web applications. Passionate about clean code, smooth animations, and performance-first UI engineering. Deep expertise in the React ecosystem with hands-on experience shipping production apps.\n\nEXPERIENCE\nFrontend Developer — Cadry (2024–Present)\n• Built and maintained a video-first hiring platform using React 19, Vite, and TypeScript\n• Designed and implemented SCSS module-based design system with pixel-perfect fidelity\n• Integrated real-time features using WebSockets and BullMQ event queues\n• Implemented video reel upload flow with ffmpeg transcoding and S3 storage\n• Optimized Core Web Vitals achieving 95+ Lighthouse scores\n\nJunior Frontend Developer — Freelance (2022–2024)\n• Developed marketing sites and internal dashboards for small and mid-size clients\n• Built reusable component libraries reducing project setup time by 40%\n• Worked closely with designers to translate Figma mockups into production-ready React code\n• Implemented animations using Framer Motion and CSS transitions\n\nSKILLS\nLanguages: TypeScript, JavaScript, HTML5, CSS3/SCSS\nFrameworks: React, Next.js, Vite\nState Management: Zustand, React Query\nStyling: SCSS Modules, Tailwind CSS, Motion (Framer)\nTools: Git, Docker, Turborepo, Prisma, Hono\n\nEDUCATION\nB.S. Computer Science — Moscow State University, 2023",
-   "onboarded": true
-  },
-  {
-   "id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
-   "username": "sarahchen",
-   "email": "sarah.chen@email.com",
-   "name": "Sarah Chen",
-   "title": "Senior Full Stack Engineer",
-   "location": "San Francisco, CA",
-   "skills": [
-    "React",
-    "TypeScript",
-    "Node.js",
-    "GraphQL",
-    "PostgreSQL"
-   ],
-   "topSkills": [
-    "React",
-    "TypeScript",
-    "Node.js"
-   ],
-   "experience": 6,
-   "availability": "2weeks",
-   "bio": "Passionate about building scalable web applications with modern technologies. Led multiple high-impact projects from conception to deployment, focusing on performance and user experience.",
-   "resumeText": "SARAH CHEN\nSenior Full Stack Engineer\n\nPROFESSIONAL SUMMARY\nPassionate full-stack engineer with 6 years of experience building scalable web applications. Led cross-functional teams at two YC-backed startups, delivering products used by millions.\n\nEXPERIENCE\nSenior Engineer — Streamline (2023–Present)\n• Architected real-time collaboration platform serving 50K+ daily users\n• Reduced API response times by 40% through GraphQL optimization\n• Mentored 4 junior engineers through structured growth plans\n\nFull Stack Developer — CloudBase (2020–2023)\n• Built customer-facing dashboard from scratch using React and Node.js\n• Implemented CI/CD pipeline reducing deployment time by 60%\n\nEDUCATION\nB.S. Computer Science — UC Berkeley, 2019",
-   "videoUrl": "https://videos.pexels.com/video-files/4962731/4962731-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/4962731/pexels-photo-4962731.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "b2c3d4e5-f6a7-4b5c-9d0e-1f2a3b4c5d6e",
-   "username": "marcusjohnson",
-   "email": "marcus.johnson@email.com",
-   "name": "Marcus Johnson",
-   "title": "Lead Backend Engineer",
-   "location": "Austin, TX",
-   "skills": [
-    "Python",
-    "Django",
-    "AWS",
-    "Docker",
-    "Redis"
-   ],
-   "topSkills": [
-    "Python",
-    "Django",
-    "AWS"
-   ],
-   "experience": 8,
-   "availability": "1month",
-   "bio": "Specialized in building robust API services and microservices architecture. Strong focus on system reliability, security best practices, and cloud infrastructure optimization.",
-   "resumeText": "MARCUS JOHNSON\nLead Backend Engineer\n\nPROFESSIONAL SUMMARY\n8 years of experience designing and scaling backend systems. Expert in Python/Django ecosystem with deep AWS and DevOps knowledge.\n\nEXPERIENCE\nLead Backend Engineer — DataPulse (2022–Present)\n• Designed microservices architecture handling 10M+ requests/day\n• Led migration from monolith to event-driven system on AWS\n• Reduced infrastructure costs by 35% through container optimization\n\nSenior Developer — TechFlow (2018–2022)\n• Built real-time data processing pipeline using Redis and Kafka\n• Implemented automated testing suite with 95% code coverage\n\nEDUCATION\nM.S. Computer Science — UT Austin, 2018",
-   "videoUrl": "https://videos.pexels.com/video-files/3209828/3209828-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209828/free-video-3209828.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "c3d4e5f6-a7b8-4c5d-0e1f-2a3b4c5d6e7f",
-   "username": "emilyrodriguez",
-   "email": "emily.rodriguez@email.com",
-   "name": "Emily Rodriguez",
-   "title": "Frontend Developer",
-   "location": "New York, NY",
-   "skills": [
-    "Vue.js",
-    "JavaScript",
-    "Tailwind CSS",
-    "Figma"
-   ],
-   "topSkills": [
-    "Vue.js",
-    "Tailwind CSS"
-   ],
-   "experience": 4,
-   "availability": "immediate",
-   "bio": "Creative developer with an eye for design and user interface. Love translating beautiful designs into pixel-perfect, accessible web experiences that users enjoy.",
-   "resumeText": "EMILY RODRIGUEZ\nFrontend Developer\n\nPROFESSIONAL SUMMARY\nCreative frontend developer with 4 years of experience crafting pixel-perfect, accessible interfaces. Strong design sense with Figma proficiency.\n\nEXPERIENCE\nFrontend Developer — PixelCraft Studio (2022–Present)\n• Built component library used across 5 product teams\n• Achieved 98 Lighthouse accessibility score on main product\n• Collaborated directly with design team on design system\n\nJunior Developer — WebForge (2020–2022)\n• Developed responsive marketing sites for Fortune 500 clients\n• Implemented A/B testing framework increasing conversions by 22%\n\nEDUCATION\nB.A. Interactive Media — NYU, 2020",
-   "videoUrl": "https://videos.pexels.com/video-files/3255275/3255275-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3255275/free-video-3255275.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "d4e5f6a7-b8c9-4d5e-1f2a-3b4c5d6e7f8a",
-   "username": "alexkim",
-   "email": "alex.kim@email.com",
-   "name": "Alex Kim",
-   "title": "Mobile Engineer",
-   "location": "Seattle, WA",
-   "skills": [
-    "React Native",
-    "Swift",
-    "Kotlin",
-    "Firebase",
-    "GraphQL",
-    "TypeScript"
-   ],
-   "topSkills": [
-    "React Native",
-    "Swift",
-    "Kotlin"
-   ],
-   "experience": 5,
-   "availability": "2weeks",
-   "bio": "Cross-platform mobile development expert with a track record of shipping successful apps to millions of users. Strong advocate for mobile-first design and performance optimization.",
-   "resumeText": "ALEX KIM\nMobile Engineer\n\nPROFESSIONAL SUMMARY\n5 years building native and cross-platform mobile applications. Published 10+ apps with 2M+ combined downloads.\n\nEXPERIENCE\nMobile Engineer — AppFlow (2021–Present)\n• Built React Native app serving 1M+ active users\n• Reduced app size by 40% through code splitting\n• Implemented offline-first architecture\n\nEDUCATION\nB.S. Computer Science — University of Washington, 2020",
-   "videoUrl": "https://videos.pexels.com/video-files/5442623/5442623-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/5442623/pexels-photo-5442623.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "e5f6a7b8-c9d0-4e5f-2a3b-4c5d6e7f8a9b",
-   "username": "priyapatel",
-   "email": "priya.patel@email.com",
-   "name": "Priya Patel",
-   "title": "Senior Backend Developer",
-   "location": "Boston, MA",
-   "skills": [
-    "Java",
-    "Spring Boot",
-    "Kubernetes",
-    "MongoDB"
-   ],
-   "topSkills": [
-    "Java",
-    "Spring Boot",
-    "Kubernetes"
-   ],
-   "experience": 7,
-   "availability": "1month",
-   "bio": "Enterprise software engineer with expertise in building scalable microservices. Experienced in leading technical initiatives and mentoring junior developers in agile environments.",
-   "resumeText": "PRIYA PATEL\nSenior Backend Developer\n\nPROFESSIONAL SUMMARY\n7 years specializing in Java and Spring Boot microservices. Led migration of monolith to microservices architecture.\n\nEXPERIENCE\nSenior Backend Developer — EnterpriseFlow (2020–Present)\n• Architected microservices handling 5M+ daily transactions\n• Reduced deployment time by 60% with Kubernetes\n• Mentored team of 5 junior developers\n\nEDUCATION\nM.S. Software Engineering — Boston University, 2019",
-   "videoUrl": "https://videos.pexels.com/video-files/3251806/3251806-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3251806/free-video-3251806.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "f6a7b8c9-d0e1-4f5a-3b4c-5d6e7f8a9b0c",
-   "username": "jordantaylor",
-   "email": "jordan.taylor@email.com",
-   "name": "Jordan Taylor",
-   "title": "Staff Systems Engineer",
-   "location": "Denver, CO",
-   "skills": [
-    "Go",
-    "Rust",
-    "gRPC",
-    "Kafka"
-   ],
-   "topSkills": [
-    "Go",
-    "Rust",
-    "gRPC"
-   ],
-   "experience": 9,
-   "availability": "3months",
-   "bio": "Low-level systems programming specialist focused on high-performance distributed systems. Deep knowledge of network protocols, concurrency patterns, and infrastructure automation.",
-   "videoUrl": "https://videos.pexels.com/video-files/5452799/5452799-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/5452799/pexels-photo-5452799.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "a7b8c9d0-e1f2-4a5b-4c5d-6e7f8a9b0c1d",
-   "username": "lisaanderson",
-   "email": "lisa.anderson@email.com",
-   "name": "Lisa Anderson",
-   "title": "Frontend Engineer",
-   "location": "Chicago, IL",
-   "skills": [
-    "Angular",
-    "RxJS",
-    "TypeScript",
-    "Jest",
-    "Cypress"
-   ],
-   "topSkills": [
-    "Angular",
-    "TypeScript"
-   ],
-   "experience": 3,
-   "availability": "immediate",
-   "bio": "Detail-oriented developer passionate about writing clean, testable code. Strong focus on component architecture and building maintainable large-scale applications.",
-   "videoUrl": "https://videos.pexels.com/video-files/3209298/3209298-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209298/free-video-3209298.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e",
-   "username": "davidnguyen",
-   "email": "david.nguyen@email.com",
-   "name": "David Nguyen",
-   "title": "Full Stack Developer",
-   "location": "San Francisco, CA",
-   "skills": [
-    "React",
-    "Next.js",
-    "Vercel",
-    "TailwindCSS",
-    "Prisma",
-    "PostgreSQL"
-   ],
-   "topSkills": [
-    "React",
-    "Next.js",
-    "Vercel"
-   ],
-   "experience": 5,
-   "availability": "2weeks",
-   "bio": "Modern web developer specializing in the React ecosystem and serverless architectures. Experienced in building fast, SEO-friendly applications with excellent developer experience.",
-   "resumeText": "DAVID NGUYEN\nFull Stack Developer\n\nPROFESSIONAL SUMMARY\n5 years focused on React and Next.js. Built and deployed 15+ production apps on Vercel.\n\nEXPERIENCE\nFull Stack Developer — ModernWeb (2021–Present)\n• Built e-commerce platform processing $5M+ annually\n• Achieved 95+ Lighthouse scores across all metrics\n• Reduced time-to-interactive by 50%\n\nEDUCATION\nB.S. Computer Science — Stanford, 2020",
-   "videoUrl": "https://videos.pexels.com/video-files/3195440/3195440-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3195440/free-video-3195440.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
-   "username": "rachelbrooks",
-   "email": "rachel.brooks@email.com",
-   "name": "Rachel Brooks",
-   "title": "Machine Learning Engineer",
-   "location": "Palo Alto, CA",
-   "skills": [
-    "Python",
-    "TensorFlow",
-    "PyTorch",
-    "Pandas",
-    "Scikit-learn"
-   ],
-   "topSkills": [
-    "Python",
-    "TensorFlow",
-    "PyTorch"
-   ],
-   "experience": 6,
-   "availability": "1month",
-   "bio": "Data scientist turned ML engineer with experience deploying production models at scale. Passionate about applying AI to solve real-world business problems and improving model interpretability.",
-   "videoUrl": "https://videos.pexels.com/video-files/4435751/4435751-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/4435751/pexels-photo-4435751.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
-   "username": "kevinmartinez",
-   "email": "kevin.martinez@email.com",
-   "name": "Kevin Martinez",
-   "title": "Principal Software Engineer",
-   "location": "Redmond, WA",
-   "skills": [
-    "C#",
-    ".NET",
-    "Azure",
-    "SQL Server"
-   ],
-   "topSkills": [
-    "C#",
-    ".NET",
-    "Azure"
-   ],
-   "experience": 10,
-   "availability": "3months",
-   "bio": "Veteran engineer with over a decade of experience in enterprise software development. Expert in cloud architecture, legacy system modernization, and leading cross-functional technical teams.",
-   "resumeText": "KEVIN MARTINEZ\nPrincipal Software Engineer\n\nPROFESSIONAL SUMMARY\n10 years at Microsoft building large-scale cloud services. Expert in C#, .NET, and Azure ecosystem.\n\nEXPERIENCE\nPrincipal Engineer — Microsoft (2016–Present)\n• Led team of 20 engineers on Azure compute platform\n• Architected multi-region failover system\n• Published 3 patents in distributed systems\n\nEDUCATION\nPh.D. Computer Science — MIT, 2016",
-   "videoUrl": "https://videos.pexels.com/video-files/3191887/3191887-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3191887/free-video-3191887.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "e1f2a3b4-c5d6-4e5f-8a9b-0c1d2e3f4a5b",
-   "username": "ninawilliams",
-   "email": "nina.williams@email.com",
-   "name": "Nina Williams",
-   "title": "Junior Full Stack Developer",
-   "location": "Portland, OR",
-   "skills": [
-    "Svelte",
-    "SvelteKit",
-    "TypeScript",
-    "Supabase"
-   ],
-   "topSkills": [
-    "Svelte",
-    "TypeScript"
-   ],
-   "experience": 2,
-   "availability": "immediate",
-   "bio": "Recent bootcamp graduate with a strong foundation in modern web technologies. Quick learner with a growth mindset, eager to contribute to innovative projects and expand technical skills.",
-   "videoUrl": "https://videos.pexels.com/video-files/8426324/8426324-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/8426324/pexels-photo-8426324.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "f2a3b4c5-d6e7-4f5a-9b0c-1d2e3f4a5b6c",
-   "username": "carlossantos",
-   "email": "carlos.santos@email.com",
-   "name": "Carlos Santos",
-   "title": "Senior Web Developer",
-   "location": "Miami, FL",
-   "skills": [
-    "PHP",
-    "Laravel",
-    "MySQL",
-    "Redis",
-    "Vue.js"
-   ],
-   "topSkills": [
-    "PHP",
-    "Laravel",
-    "MySQL"
-   ],
-   "experience": 7,
-   "availability": "2weeks",
-   "bio": "Full-stack developer with extensive experience in e-commerce and content management systems. Strong background in database optimization and building performant web applications.",
-   "resumeText": "CARLOS SANTOS\nSenior Web Developer\n\nPROFESSIONAL SUMMARY\n7 years specializing in Laravel and Vue.js. Built high-traffic e-commerce platforms and SaaS applications.\n\nEXPERIENCE\nSenior Developer — ShopFlow (2020–Present)\n• Built e-commerce platform handling 50K+ orders monthly\n• Optimized database reducing query times by 70%\n• Mentored 3 junior developers\n\nEDUCATION\nB.S. Information Technology — FIU, 2018",
-   "videoUrl": "https://videos.pexels.com/video-files/3209552/3209552-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209552/free-video-3209552.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "0a1b2c3d-4e5f-4013-8a9b-c0d1e2f3a4b5",
-   "username": "jessicamiller",
-   "email": "jessica.miller@email.com",
-   "name": "Jessica Miller",
-   "title": "DevOps Engineer",
-   "location": "Atlanta, GA",
-   "skills": [
-    "Kubernetes",
-    "Terraform",
-    "Jenkins",
-    "AWS",
-    "Docker"
-   ],
-   "topSkills": [
-    "Kubernetes",
-    "Terraform",
-    "AWS"
-   ],
-   "experience": 5,
-   "availability": "1month",
-   "bio": "DevOps engineer passionate about infrastructure as code and CI/CD automation. Love streamlining deployment pipelines and reducing friction for development teams.",
-   "resumeText": "JESSICA MILLER\nDevOps Engineer\n\nPROFESSIONAL SUMMARY\n5 years building automated deployment pipelines. Reduced deployment time by 70% through CI/CD optimization. Expert in Kubernetes and AWS.\n\nEXPERIENCE\nDevOps Engineer — CloudOps (2021–Present)\n• Managed Kubernetes clusters serving 100+ microservices\n• Built terraform modules for AWS infrastructure\n• Reduced cloud costs by 40%\n\nEDUCATION\nB.S. Computer Engineering — Georgia Tech, 2020",
-   "videoUrl": "https://videos.pexels.com/video-files/4962731/4962731-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/4962731/pexels-photo-4962731.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "1b2c3d4e-5f6a-4014-9b0c-d1e2f3a4b5c6",
-   "username": "michaelwong",
-   "email": "michael.wong@email.com",
-   "name": "Michael Wong",
-   "title": "Data Engineer",
-   "location": "San Francisco, CA",
-   "skills": [
-    "Python",
-    "Spark",
-    "Airflow",
-    "Snowflake",
-    "dbt"
-   ],
-   "topSkills": [
-    "Python",
-    "Spark",
-    "Airflow"
-   ],
-   "experience": 6,
-   "availability": "2weeks",
-   "bio": "Data engineer building robust ETL pipelines at scale. Experience processing petabytes of data daily for analytics and machine learning workloads.",
-   "videoUrl": "https://videos.pexels.com/video-files/3209828/3209828-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209828/free-video-3209828.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7",
-   "username": "sophialee",
-   "email": "sophia.lee@email.com",
-   "name": "Sophia Lee",
-   "title": "UX Engineer",
-   "location": "Los Angeles, CA",
-   "skills": [
-    "React",
-    "Figma",
-    "Framer",
-    "Accessibility",
-    "Design Systems"
-   ],
-   "topSkills": [
-    "React",
-    "Figma",
-    "Accessibility"
-   ],
-   "experience": 4,
-   "availability": "immediate",
-   "bio": "UX engineer bridging design and development. Passionate about accessibility and creating inclusive experiences that work for everyone.",
-   "resumeText": "SOPHIA LEE\nUX Engineer\n\nPROFESSIONAL SUMMARY\n4 years implementing pixel-perfect designs with accessibility first. Built design systems used by teams of 50+ developers.\n\nEXPERIENCE\nUX Engineer — DesignTech (2022–Present)\n• Built accessible component library (WCAG 2.1 AAA)\n• Collaborated with design team on Figma workflows\n• Reduced design-to-dev handoff time by 50%\n\nEDUCATION\nB.A. Human-Computer Interaction — UCLA, 2021",
-   "videoUrl": "https://videos.pexels.com/video-files/3255275/3255275-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3255275/free-video-3255275.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "3d4e5f6a-7b8c-4016-1d2e-f3a4b5c6d7e8",
-   "username": "jamesharris",
-   "email": "james.harris@email.com",
-   "name": "James Harris",
-   "title": "QA Automation Engineer",
-   "location": "Boston, MA",
-   "skills": [
-    "Selenium",
-    "Cypress",
-    "Jest",
-    "Python",
-    "CI/CD"
-   ],
-   "topSkills": [
-    "Selenium",
-    "Cypress",
-    "Python"
-   ],
-   "experience": 5,
-   "availability": "1month",
-   "bio": "QA engineer obsessed with test coverage and quality. Built test frameworks used across multiple products, catching bugs before they reach production.",
-   "videoUrl": "https://videos.pexels.com/video-files/5442623/5442623-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/5442623/pexels-photo-5442623.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "4e5f6a7b-8c9d-4017-2e3f-a4b5c6d7e8f9",
-   "username": "oliviagarcia",
-   "email": "olivia.garcia@email.com",
-   "name": "Olivia Garcia",
-   "title": "Security Engineer",
-   "location": "Washington, DC",
-   "skills": [
-    "Penetration Testing",
-    "OWASP",
-    "AWS Security",
-    "Python"
-   ],
-   "topSkills": [
-    "Penetration Testing",
-    "AWS Security"
-   ],
-   "experience": 6,
-   "availability": "2weeks",
-   "bio": "Security engineer focused on application security and cloud infrastructure hardening. OSCP certified with experience finding and fixing vulnerabilities at scale.",
-   "resumeText": "OLIVIA GARCIA\nSecurity Engineer\n\nPROFESSIONAL SUMMARY\n6 years performing security audits and penetration testing. Found and fixed 100+ vulnerabilities across enterprise applications.\n\nEXPERIENCE\nSecurity Engineer — SecureCloud (2020–Present)\n• Performed pentests on 50+ applications\n• Built automated security scanning pipeline\n• Achieved SOC 2 Type II compliance\n\nCERTIFICATIONS\nOSCP, CISSP\n\nEDUCATION\nB.S. Cybersecurity — Georgetown, 2019",
-   "videoUrl": "https://videos.pexels.com/video-files/3251806/3251806-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3251806/free-video-3251806.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "5f6a7b8c-9d0e-4018-3f4a-b5c6d7e8f9a0",
-   "username": "danielthompson",
-   "email": "daniel.thompson@email.com",
-   "name": "Daniel Thompson",
-   "title": "Technical Product Manager",
-   "location": "Seattle, WA",
-   "skills": [
-    "Product Strategy",
-    "Agile",
-    "SQL",
-    "Data Analysis",
-    "Roadmapping"
-   ],
-   "topSkills": [
-    "Product Strategy",
-    "Agile"
-   ],
-   "experience": 7,
-   "availability": "3months",
-   "bio": "Technical PM with engineering background. Love defining product vision and working closely with engineering teams to deliver impact.",
-   "videoUrl": "https://videos.pexels.com/video-files/5452799/5452799-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/5452799/pexels-photo-5452799.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "6a7b8c9d-0e1f-4019-4a5b-c6d7e8f9a0b1",
-   "username": "avasanchez",
-   "email": "ava.sanchez@email.com",
-   "name": "Ava Sanchez",
-   "title": "iOS Developer",
-   "location": "Austin, TX",
-   "skills": [
-    "Swift",
-    "SwiftUI",
-    "Combine",
-    "Core Data",
-    "XCTest"
-   ],
-   "topSkills": [
-    "Swift",
-    "SwiftUI",
-    "Combine"
-   ],
-   "experience": 4,
-   "availability": "immediate",
-   "bio": "iOS developer who loves crafting native experiences. Strong focus on performance, battery efficiency, and delightful user interactions.",
-   "videoUrl": "https://videos.pexels.com/video-files/3209298/3209298-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209298/free-video-3209298.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "7b8c9d0e-1f2a-4020-5b6c-d7e8f9a0b1c2",
-   "username": "ethanmoore",
-   "email": "ethan.moore@email.com",
-   "name": "Ethan Moore",
-   "title": "Android Developer",
-   "location": "New York, NY",
-   "skills": [
-    "Kotlin",
-    "Jetpack Compose",
-    "Coroutines",
-    "Room",
-    "Retrofit"
-   ],
-   "topSkills": [
-    "Kotlin",
-    "Jetpack Compose",
-    "Coroutines"
-   ],
-   "experience": 5,
-   "availability": "2weeks",
-   "bio": "Android engineer passionate about Material Design and modern Android development. Love Jetpack Compose and building reactive UIs.",
-   "resumeText": "ETHAN MOORE\nAndroid Developer\n\nPROFESSIONAL SUMMARY\n5 years building high-quality native apps. Migrated 3 large apps to Kotlin and Jetpack Compose. Published apps with 1M+ downloads.\n\nEXPERIENCE\nAndroid Developer — MobileFirst (2021–Present)\n• Built social networking app with 500K+ users\n• Reduced crash rate from 2% to 0.1%\n• Implemented offline-first architecture\n\nEDUCATION\nB.S. Computer Science — Columbia, 2020",
-   "videoUrl": "https://videos.pexels.com/video-files/3195440/3195440-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3195440/free-video-3195440.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "8c9d0e1f-2a3b-4021-6c7d-e8f9a0b1c2d3",
-   "username": "isabellamartin",
-   "email": "isabella.martin@email.com",
-   "name": "Isabella Martin",
-   "title": "Cloud Architect",
-   "location": "Denver, CO",
-   "skills": [
-    "AWS",
-    "GCP",
-    "Azure",
-    "Terraform",
-    "Kubernetes"
-   ],
-   "topSkills": [
-    "AWS",
-    "Terraform",
-    "Kubernetes"
-   ],
-   "experience": 8,
-   "availability": "1month",
-   "bio": "Cloud architect designing multi-cloud solutions. Specialized in cost optimization, high availability architectures, and cloud migrations.",
-   "videoUrl": "https://videos.pexels.com/video-files/4435751/4435751-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/4435751/pexels-photo-4435751.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "9d0e1f2a-3b4c-4022-7d8e-f9a0b1c2d3e4",
-   "username": "williamjackson",
-   "email": "william.jackson@email.com",
-   "name": "William Jackson",
-   "title": "AI/NLP Engineer",
-   "location": "San Francisco, CA",
-   "skills": [
-    "Python",
-    "Transformers",
-    "BERT",
-    "PyTorch",
-    "LangChain"
-   ],
-   "topSkills": [
-    "Python",
-    "Transformers",
-    "PyTorch"
-   ],
-   "experience": 5,
-   "availability": "2weeks",
-   "bio": "NLP engineer working on LLM applications. Experience fine-tuning models and building RAG systems for production use cases.",
-   "resumeText": "WILLIAM JACKSON\nAI/NLP Engineer\n\nPROFESSIONAL SUMMARY\n5 years building production NLP systems. Fine-tuned BERT models achieving 95%+ accuracy. Built chatbots handling 1M+ conversations monthly.\n\nEXPERIENCE\nAI Engineer — AIFlow (2021–Present)\n• Built RAG system for enterprise knowledge base\n• Fine-tuned LLMs for domain-specific tasks\n• Reduced inference costs by 60%\n\nEDUCATION\nM.S. Artificial Intelligence — Stanford, 2021",
-   "videoUrl": "https://videos.pexels.com/video-files/3191887/3191887-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3191887/free-video-3191887.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "0e1f2a3b-4c5d-4023-8e9f-a0b1c2d3e4f5",
-   "username": "miawhite",
-   "email": "mia.white@email.com",
-   "name": "Mia White",
-   "title": "Blockchain Developer",
-   "location": "Miami, FL",
-   "skills": [
-    "Solidity",
-    "Web3.js",
-    "Ethereum",
-    "Smart Contracts",
-    "Hardhat"
-   ],
-   "topSkills": [
-    "Solidity",
-    "Ethereum",
-    "Smart Contracts"
-   ],
-   "experience": 3,
-   "availability": "immediate",
-   "bio": "Blockchain developer building decentralized applications. Passionate about Web3 and the future of decentralized finance and governance.",
-   "videoUrl": "https://videos.pexels.com/video-files/8426324/8426324-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/8426324/pexels-photo-8426324.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "1f2a3b4c-5d6e-4024-9f0a-b1c2d3e4f5a6",
-   "username": "noahbrown",
-   "email": "noah.brown@email.com",
-   "name": "Noah Brown",
-   "title": "Game Developer",
-   "location": "Los Angeles, CA",
-   "skills": [
-    "Unity",
-    "C#",
-    "Unreal Engine",
-    "Blender",
-    "Game Design"
-   ],
-   "topSkills": [
-    "Unity",
-    "C#",
-    "Unreal Engine"
-   ],
-   "experience": 6,
-   "availability": "1month",
-   "bio": "Game developer with shipped titles on multiple platforms. Love creating immersive experiences and optimizing performance for smooth gameplay.",
-   "videoUrl": "https://videos.pexels.com/video-files/3209552/3209552-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209552/free-video-3209552.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "2a3b4c5d-6e7f-4025-0a1b-c2d3e4f5a6b7",
-   "username": "charlottedavis",
-   "email": "charlotte.davis@email.com",
-   "name": "Charlotte Davis",
-   "title": "Technical Writer",
-   "location": "Portland, OR",
-   "skills": [
-    "Documentation",
-    "Markdown",
-    "API Docs",
-    "Docusaurus",
-    "Technical Communication"
-   ],
-   "topSkills": [
-    "Documentation",
-    "API Docs"
-   ],
-   "experience": 4,
-   "availability": "2weeks",
-   "bio": "Technical writer helping engineers communicate complex ideas simply. Love creating comprehensive docs that developers actually read and use.",
-   "resumeText": "CHARLOTTE DAVIS\nTechnical Writer\n\nPROFESSIONAL SUMMARY\n4 years documenting APIs and SDKs for developer products. Created documentation portals used by 10K+ developers monthly.\n\nEXPERIENCE\nTechnical Writer — DevDocs (2022–Present)\n• Wrote API documentation for 20+ endpoints\n• Built interactive examples and tutorials\n• Improved developer onboarding by 50%\n\nEDUCATION\nB.A. English & Computer Science — Reed College, 2021",
-   "videoUrl": "https://videos.pexels.com/video-files/4962731/4962731-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/4962731/pexels-photo-4962731.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "3b4c5d6e-7f8a-4026-1b2c-d3e4f5a6b7c8",
-   "username": "lucasanderson",
-   "email": "lucas.anderson@email.com",
-   "name": "Lucas Anderson",
-   "title": "Embedded Systems Engineer",
-   "location": "San Jose, CA",
-   "skills": [
-    "C",
-    "C++",
-    "ARM",
-    "RTOS",
-    "Embedded Linux"
-   ],
-   "topSkills": [
-    "C",
-    "ARM",
-    "RTOS"
-   ],
-   "experience": 7,
-   "availability": "3months",
-   "bio": "Embedded engineer working on IoT devices and firmware. Experience with low-power designs and real-time systems for mission-critical applications.",
-   "videoUrl": "https://videos.pexels.com/video-files/3209828/3209828-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209828/free-video-3209828.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "4c5d6e7f-8a9b-4027-2c3d-e4f5a6b7c8d9",
-   "username": "harperclark",
-   "email": "harper.clark@email.com",
-   "name": "Harper Clark",
-   "title": "Database Administrator",
-   "location": "Chicago, IL",
-   "skills": [
-    "PostgreSQL",
-    "MySQL",
-    "Performance Tuning",
-    "Replication",
-    "Backup Recovery"
-   ],
-   "topSkills": [
-    "PostgreSQL",
-    "Performance Tuning"
-   ],
-   "experience": 8,
-   "availability": "1month",
-   "bio": "DBA focused on database performance and reliability. Experience managing databases with 100TB+ data and ensuring 99.99% uptime.",
-   "resumeText": "HARPER CLARK\nDatabase Administrator\n\nPROFESSIONAL SUMMARY\n8 years optimizing database performance. Reduced query times by 80% through indexing strategies and query optimization. Managed 99.99% uptime.\n\nEXPERIENCE\nDBA — DataCorp (2018–Present)\n• Managed PostgreSQL clusters handling 100TB+ data\n• Built automated backup and recovery system\n• Reduced cloud database costs by 45%\n\nEDUCATION\nB.S. Database Systems — UIUC, 2017",
-   "videoUrl": "https://videos.pexels.com/video-files/3255275/3255275-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3255275/free-video-3255275.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "5d6e7f8a-9b0c-4028-3d4e-f5a6b7c8d9e0",
-   "username": "elijahlewis",
-   "email": "elijah.lewis@email.com",
-   "name": "Elijah Lewis",
-   "title": "Solutions Architect",
-   "location": "Dallas, TX",
-   "skills": [
-    "System Design",
-    "AWS",
-    "Microservices",
-    "Event-Driven Architecture"
-   ],
-   "topSkills": [
-    "System Design",
-    "AWS",
-    "Microservices"
-   ],
-   "experience": 9,
-   "availability": "2weeks",
-   "bio": "Solutions architect helping companies design scalable systems. Love working on greenfield projects and complex migrations.",
-   "videoUrl": "https://videos.pexels.com/video-files/5442623/5442623-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/5442623/pexels-photo-5442623.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "6e7f8a9b-0c1d-4029-4e5f-a6b7c8d9e0f1",
-   "username": "ameliawalker",
-   "email": "amelia.walker@email.com",
-   "name": "Amelia Walker",
-   "title": "Site Reliability Engineer",
-   "location": "Seattle, WA",
-   "skills": [
-    "Kubernetes",
-    "Prometheus",
-    "Grafana",
-    "On-Call",
-    "Incident Response"
-   ],
-   "topSkills": [
-    "Kubernetes",
-    "Prometheus",
-    "Incident Response"
-   ],
-   "experience": 5,
-   "availability": "immediate",
-   "bio": "SRE ensuring systems stay up and performant. Love building observability and reducing toil through automation.",
-   "videoUrl": "https://videos.pexels.com/video-files/3251806/3251806-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3251806/free-video-3251806.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "7f8a9b0c-1d2e-4030-5f6a-b7c8d9e0f1a2",
-   "username": "benjaminhill",
-   "email": "benjamin.hill@email.com",
-   "name": "Benjamin Hill",
-   "title": "React Specialist",
-   "location": "San Francisco, CA",
-   "skills": [
-    "React",
-    "Redux",
-    "React Query",
-    "Testing Library",
-    "Webpack"
-   ],
-   "topSkills": [
-    "React",
-    "Redux",
-    "React Query"
-   ],
-   "experience": 6,
-   "availability": "1month",
-   "bio": "React expert focused on state management and performance optimization. Contributed to open source React libraries and tools.",
-   "resumeText": "BENJAMIN HILL\nReact Specialist\n\nPROFESSIONAL SUMMARY\n6 years building complex single-page applications. Optimized React apps serving 10M+ users. Open source contributor to React ecosystem.\n\nEXPERIENCE\nSenior Frontend Engineer — ReactFlow (2020–Present)\n• Built data visualization platform with React\n• Reduced bundle size by 50% through code splitting\n• Contributed to React Query core library\n\nEDUCATION\nB.S. Computer Science — UC Berkeley, 2019",
-   "videoUrl": "https://videos.pexels.com/video-files/5452799/5452799-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/5452799/pexels-photo-5452799.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "8a9b0c1d-2e3f-4031-6a7b-c8d9e0f1a2b3",
-   "username": "everlyyoung",
-   "email": "everly.young@email.com",
-   "name": "Everly Young",
-   "title": "Node.js Backend Engineer",
-   "location": "Austin, TX",
-   "skills": [
-    "Node.js",
-    "Express",
-    "NestJS",
-    "MongoDB",
-    "RabbitMQ"
-   ],
-   "topSkills": [
-    "Node.js",
-    "Express",
-    "NestJS"
-   ],
-   "experience": 5,
-   "availability": "2weeks",
-   "bio": "Backend engineer specialized in Node.js ecosystem. Built APIs handling millions of requests per day with focus on performance.",
-   "videoUrl": "https://videos.pexels.com/video-files/3209298/3209298-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3209298/free-video-3209298.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "9b0c1d2e-3f4a-4032-7b8c-d9e0f1a2b3c4",
-   "username": "henryking",
-   "email": "henry.king@email.com",
-   "name": "Henry King",
-   "title": "Data Scientist",
-   "location": "New York, NY",
-   "skills": [
-    "Python",
-    "R",
-    "Machine Learning",
-    "Statistics",
-    "SQL"
-   ],
-   "topSkills": [
-    "Python",
-    "Machine Learning",
-    "Statistics"
-   ],
-   "experience": 6,
-   "availability": "immediate",
-   "bio": "Data scientist turning data into actionable insights. PhD in Statistics. Experience with A/B testing, causal inference, and predictive modeling.",
-   "resumeText": "HENRY KING\nData Scientist\n\nPROFESSIONAL SUMMARY\n6 years building ML models for business impact. Developed recommendation systems increasing revenue by 25%. PhD in Statistics from MIT.\n\nEXPERIENCE\nData Scientist — DataInsights (2020–Present)\n• Built churn prediction model (89% accuracy)\n• Designed A/B testing framework\n• Mentored junior data scientists\n\nEDUCATION\nPh.D. Statistics — MIT, 2020",
-   "videoUrl": "https://videos.pexels.com/video-files/3195440/3195440-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3195440/free-video-3195440.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "0c1d2e3f-4a5b-4033-8c9d-e0f1a2b3c4d5",
-   "username": "scarlettwright",
-   "email": "scarlett.wright@email.com",
-   "name": "Scarlett Wright",
-   "title": "Platform Engineer",
-   "location": "San Francisco, CA",
-   "skills": [
-    "Kubernetes",
-    "Service Mesh",
-    "GitOps",
-    "ArgoCD",
-    "Helm"
-   ],
-   "topSkills": [
-    "Kubernetes",
-    "Service Mesh",
-    "GitOps"
-   ],
-   "experience": 5,
-   "availability": "1month",
-   "bio": "Platform engineer building developer platforms and tooling. Love enabling teams to ship faster with better reliability and developer experience.",
-   "videoUrl": "https://videos.pexels.com/video-files/4435751/4435751-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/4435751/pexels-photo-4435751.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "1d2e3f4a-5b6c-4034-9d0e-f1a2b3c4d5e6",
-   "username": "sebastianlopez",
-   "email": "sebastian.lopez@email.com",
-   "name": "Sebastian Lopez",
-   "title": "Engineering Manager",
-   "location": "Seattle, WA",
-   "skills": [
-    "Leadership",
-    "Agile",
-    "System Design",
-    "Performance Reviews",
-    "Mentorship"
-   ],
-   "topSkills": [
-    "Leadership",
-    "System Design"
-   ],
-   "experience": 10,
-   "availability": "3months",
-   "bio": "Engineering manager with hands-on technical background. Love growing teams and creating high-performing engineering cultures that deliver impact.",
-   "resumeText": "SEBASTIAN LOPEZ\nEngineering Manager\n\nPROFESSIONAL SUMMARY\n10 years leading teams of 5-20 engineers. Grew team from 3 to 15 people while maintaining high performance. Strong technical background in distributed systems.\n\nEXPERIENCE\nEngineering Manager — TechLead (2019–Present)\n• Built and scaled engineering team to 15 people\n• Improved sprint velocity by 40%\n• Established technical hiring process\n\nEDUCATION\nM.S. Computer Science — University of Washington, 2015",
-   "videoUrl": "https://videos.pexels.com/video-files/3191887/3191887-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/3191887/free-video-3191887.jpg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  },
-  {
-   "id": "2e3f4a5b-6c7d-4035-0e1f-a2b3c4d5e6f7",
-   "username": "gracegonzalez",
-   "email": "grace.gonzalez@email.com",
-   "name": "Grace Gonzalez",
-   "title": "Junior Backend Developer",
-   "location": "Austin, TX",
-   "skills": [
-    "Python",
-    "Flask",
-    "PostgreSQL",
-    "Docker"
-   ],
-   "topSkills": [
-    "Python",
-    "Flask"
-   ],
-   "experience": 1,
-   "availability": "immediate",
-   "bio": "Junior developer with a bootcamp background eager to learn backend development. Strong fundamentals in Python and SQL, ready to contribute and grow.",
-   "videoUrl": "https://videos.pexels.com/video-files/8426324/8426324-sd_640_360_25fps.mp4",
-   "thumbnailUrl": "https://images.pexels.com/videos/8426324/pexels-photo-8426324.jpeg?auto=compress&cs=tinysrgb&w=400",
-   "onboarded": true
-  }
- ],
- "vacancies": [
-  {
-   "id": "savva-vacancy-001",
-   "userId": "savva-main-user-id-000",
-   "type": "fulltime",
-   "title": "Senior React Developer",
-   "location": "Remote",
-   "description": "We are looking for a Senior React Developer to join our fast-growing product team. You will architect and implement complex frontend features, lead code reviews, and mentor junior developers in a remote-first environment.",
-   "applicationCount": 0,
-   "createdAt": "2026-04-01T10:00:00.000Z"
-  },
-  {
-   "id": "savva-vacancy-002",
-   "userId": "savva-main-user-id-000",
-   "type": "fulltime",
-   "title": "UI/UX Designer",
-   "location": "Moscow, Russia",
-   "description": "Seeking a talented UI/UX Designer to join our Moscow office. You will own the design process from research to high-fidelity Figma prototypes, working closely with frontend engineers to ensure pixel-perfect delivery.",
-   "applicationCount": 0,
-   "createdAt": "2026-04-02T11:00:00.000Z"
-  },
-  {
-   "id": "savva-vacancy-003",
-   "userId": "savva-main-user-id-000",
-   "type": "contract",
-   "title": "Node.js Backend Engineer",
-   "location": "Remote",
-   "description": "6-month contract for an experienced Node.js engineer to help build and scale our backend APIs. Strong knowledge of TypeScript, REST or GraphQL, and relational databases is required.",
-   "applicationCount": 0,
-   "createdAt": "2026-04-03T09:00:00.000Z"
-  },
-  {
-   "id": "savva-vacancy-004",
-   "userId": "savva-main-user-id-000",
-   "type": "fulltime",
-   "title": "DevOps Engineer",
-   "location": "Berlin, Germany",
-   "description": "Join our Berlin engineering hub as a DevOps Engineer to own our CI/CD pipelines, Kubernetes clusters, and infrastructure-as-code on AWS. Experience with Terraform and GitOps workflows is essential.",
-   "applicationCount": 0,
-   "createdAt": "2026-04-04T14:00:00.000Z"
-  },
-  {
-   "id": "savva-vacancy-005",
-   "userId": "savva-main-user-id-000",
-   "type": "freelance",
-   "title": "Mobile Developer (React Native)",
-   "location": "Remote",
-   "description": "Freelance opportunity to build a cross-platform mobile app from scratch using React Native. Ideal for an independent developer who can work autonomously and deliver production-quality code within agreed milestones.",
-   "applicationCount": 0,
-   "createdAt": "2026-04-05T12:00:00.000Z"
-  },
-  {
-   "userId": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
-   "type": "fulltime",
-   "title": "Senior React Developer",
-   "description": "Looking for an experienced React developer to join our frontend team. Must have 5+ years experience with React, TypeScript, and modern state management.",
-   "createdAt": "2026-03-10T10:00:00.000Z"
-  },
-  {
-   "userId": "b2c3d4e5-f6a7-4b5c-9d0e-1f2a3b4c5d6e",
-   "type": "contract",
-   "title": "Python Backend Engineer",
-   "description": "6-month contract for an experienced Python engineer. Will be working on API development and database optimization. Django experience required.",
-   "createdAt": "2026-03-08T14:00:00.000Z"
-  },
-  {
-   "userId": "d4e5f6a7-b8c9-4d5e-1f2a-3b4c5d6e7f8a",
-   "type": "fulltime",
-   "title": "iOS Engineer",
-   "description": "Join our mobile team to build the next generation of our iOS app. SwiftUI and Combine experience strongly preferred.",
-   "createdAt": "2026-03-05T09:00:00.000Z"
-  },
-  {
-   "userId": "e5f6a7b8-c9d0-4e5f-2a3b-4c5d6e7f8a9b",
-   "type": "parttime",
-   "title": "Java Consultant",
-   "description": "Part-time position helping migrate legacy Java applications to Spring Boot. Remote work, 20 hours per week.",
-   "createdAt": "2026-03-12T11:00:00.000Z"
-  },
-  {
-   "userId": "f6a7b8c9-d0e1-4f5a-3b4c-5d6e7f8a9b0c",
-   "type": "fulltime",
-   "title": "Systems Engineer",
-   "description": "Looking for a systems engineer with Go and Rust experience. Will be working on high-performance distributed systems.",
-   "createdAt": "2026-02-28T08:00:00.000Z"
-  },
-  {
-   "userId": "b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e",
-   "type": "freelance",
-   "title": "Next.js Developer",
-   "description": "Freelance project to build a marketing site with Next.js 15. Estimated 2-3 weeks of work. Must have Vercel deployment experience.",
-   "createdAt": "2026-03-14T13:00:00.000Z"
-  },
-  {
-   "userId": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
-   "type": "fulltime",
-   "title": "Machine Learning Engineer",
-   "description": "Join our AI team working on computer vision problems. TensorFlow or PyTorch required. PhD preferred but not required.",
-   "createdAt": "2026-03-07T10:00:00.000Z"
-  },
-  {
-   "userId": "0a1b2c3d-4e5f-4013-8a9b-c0d1e2f3a4b5",
-   "type": "fulltime",
-   "title": "DevOps Engineer",
-   "description": "Seeking a DevOps engineer to help scale our infrastructure. Kubernetes and Terraform experience required. AWS preferred.",
-   "createdAt": "2026-03-11T15:00:00.000Z"
-  },
-  {
-   "userId": "1b2c3d4e-5f6a-4014-9b0c-d1e2f3a4b5c6",
-   "type": "contract",
-   "title": "Data Engineer",
-   "description": "3-month contract building ETL pipelines with Airflow and Spark. Experience with Snowflake is a plus.",
-   "createdAt": "2026-03-09T12:00:00.000Z"
-  },
-  {
-   "userId": "2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7",
-   "type": "fulltime",
-   "title": "UX Engineer",
-   "description": "Bridge the gap between design and engineering. Strong React skills and Figma proficiency required.",
-   "createdAt": "2026-03-06T14:00:00.000Z"
-  },
-  {
-   "userId": "4e5f6a7b-8c9d-4017-2e3f-a4b5c6d7e8f9",
-   "type": "fulltime",
-   "title": "Security Engineer",
-   "description": "Looking for a security engineer to perform penetration testing and security audits. OSCP certification preferred.",
-   "createdAt": "2026-02-25T09:00:00.000Z"
-  },
-  {
-   "userId": "6a7b8c9d-0e1f-4019-4a5b-c6d7e8f9a0b1",
-   "type": "freelance",
-   "title": "iOS Freelancer",
-   "description": "Need help building a SwiftUI prototype. 1-2 weeks of work. Must be available to start immediately.",
-   "createdAt": "2026-03-13T16:00:00.000Z"
-  },
-  {
-   "userId": "7b8c9d0e-1f2a-4020-5b6c-d7e8f9a0b1c2",
-   "type": "fulltime",
-   "title": "Android Developer",
-   "description": "Join our mobile team to work on our Android app. Jetpack Compose experience required.",
-   "createdAt": "2026-03-04T10:00:00.000Z"
-  },
-  {
-   "userId": "8c9d0e1f-2a3b-4021-6c7d-e8f9a0b1c2d3",
-   "type": "contract",
-   "title": "Cloud Architect",
-   "description": "6-month contract helping design multi-region cloud architecture on AWS. Terraform and Kubernetes required.",
-   "createdAt": "2026-03-02T11:00:00.000Z"
-  },
-  {
-   "userId": "9d0e1f2a-3b4c-4022-7d8e-f9a0b1c2d3e4",
-   "type": "fulltime",
-   "title": "NLP Engineer",
-   "description": "Work on our LLM-powered features. Experience fine-tuning transformers and building RAG systems required.",
-   "createdAt": "2026-03-01T13:00:00.000Z"
-  },
-  {
-   "userId": "5d6e7f8a-9b0c-4028-3d4e-f5a6b7c8d9e0",
-   "type": "fulltime",
-   "title": "Solutions Architect",
-   "description": "Help enterprise clients design scalable cloud architectures. Strong communication skills and AWS expertise required.",
-   "createdAt": "2026-02-27T14:00:00.000Z"
-  },
-  {
-   "userId": "7f8a9b0c-1d2e-4030-5f6a-b7c8d9e0f1a2",
-   "type": "parttime",
-   "title": "React Consultant",
-   "description": "Part-time consulting helping teams adopt React best practices. 15-20 hours per week, remote.",
-   "createdAt": "2026-03-15T10:00:00.000Z"
-  },
-  {
-   "userId": "1d2e3f4a-5b6c-4034-9d0e-f1a2b3c4d5e6",
-   "type": "fulltime",
-   "title": "Engineering Manager",
-   "description": "Lead a team of 8 engineers building our core platform. Strong technical background and people management skills required.",
-   "createdAt": "2026-02-26T09:00:00.000Z"
-  }
- ],
- "applications": [
-  {
-   "vacancyId": "savva-vacancy-001",
-   "userId": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
-   "createdAt": "2026-04-06T09:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-001",
-   "userId": "b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e",
-   "createdAt": "2026-04-07T11:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-001",
-   "userId": "7f8a9b0c-1d2e-4030-5f6a-b7c8d9e0f1a2",
-   "createdAt": "2026-04-08T14:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-001",
-   "userId": "2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7",
-   "createdAt": "2026-04-09T10:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-002",
-   "userId": "c3d4e5f6-a7b8-4c5d-0e1f-2a3b4c5d6e7f",
-   "createdAt": "2026-04-06T12:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-002",
-   "userId": "2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7",
-   "createdAt": "2026-04-07T15:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-002",
-   "userId": "2a3b4c5d-6e7f-4025-0a1b-c2d3e4f5a6b7",
-   "createdAt": "2026-04-10T09:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-003",
-   "userId": "8a9b0c1d-2e3f-4031-6a7b-c8d9e0f1a2b3",
-   "createdAt": "2026-04-07T10:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-003",
-   "userId": "b2c3d4e5-f6a7-4b5c-9d0e-1f2a3b4c5d6e",
-   "createdAt": "2026-04-08T09:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-003",
-   "userId": "e5f6a7b8-c9d0-4e5f-2a3b-4c5d6e7f8a9b",
-   "createdAt": "2026-04-09T13:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-003",
-   "userId": "2e3f4a5b-6c7d-4035-0e1f-a2b3c4d5e6f7",
-   "createdAt": "2026-04-10T11:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-004",
-   "userId": "0a1b2c3d-4e5f-4013-8a9b-c0d1e2f3a4b5",
-   "createdAt": "2026-04-07T08:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-004",
-   "userId": "8c9d0e1f-2a3b-4021-6c7d-e8f9a0b1c2d3",
-   "createdAt": "2026-04-08T16:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-004",
-   "userId": "6e7f8a9b-0c1d-4029-4e5f-a6b7c8d9e0f1",
-   "createdAt": "2026-04-11T10:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-005",
-   "userId": "d4e5f6a7-b8c9-4d5e-1f2a-3b4c5d6e7f8a",
-   "createdAt": "2026-04-08T10:00:00.000Z"
-  },
-  {
-   "vacancyId": "savva-vacancy-005",
-   "userId": "7b8c9d0e-1f2a-4020-5b6c-d7e8f9a0b1c2",
-   "createdAt": "2026-04-09T14:00:00.000Z"
-  }
- ]
+  "dev": {
+    "title": "Frontend-разработчик",
+    "location": "Удалённо",
+    "experience": 3,
+    "availability": "immediate",
+    "skills": [
+      "React",
+      "TypeScript",
+      "Next.js",
+      "SCSS",
+      "Vite",
+      "Motion",
+      "Zustand",
+      "React Query"
+    ],
+    "bio": "Делаю интерфейсы на React: быстрые, аккуратные и с вниманием к анимациям."
+  },
+  "users": [
+    {
+      "id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+      "username": "anna_sokolova",
+      "name": "Анна Соколова",
+      "title": "Senior Fullstack-разработчик",
+      "location": "Москва",
+      "skills": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "GraphQL",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "experience": 6,
+      "availability": "2weeks",
+      "bio": "Шесть лет делаю веб-продукты от макета до продакшена. Люблю, когда фронт и бэк говорят на одном языке, поэтому пишу оба.",
+      "resumeText": "АННА СОКОЛОВА\nSenior Fullstack-разработчик\nМосква\n\nО СЕБЕ\nFullstack-разработчик с шестью годами коммерческого опыта. Вела фронтенд B2B-платформы на 50 тысяч пользователей, проектировала GraphQL API и занималась производительностью.\n\nОПЫТ РАБОТЫ\nSenior Fullstack-разработчик — CloudBase (2023 — н.в.)\n• Перевела кабинет клиента на React 18 и React Query, время первой отрисовки упало с 3,1 до 1,4 с\n• Спроектировала GraphQL-схему для платёжного модуля\n• Ввела код-ревью и чек-лист релиза, откатов стало вдвое меньше\n\nFrontend-разработчик — Студия «Мост» (2019 — 2023)\n• Сделала с нуля дашборд аналитики на React и TypeScript\n• Написала UI-кит из 40 компонентов, которым пользуются три команды\n\nОБРАЗОВАНИЕ\nМГТУ им. Баумана, прикладная информатика, 2019\n\nНАВЫКИ\nReact, TypeScript, Node.js, GraphQL, PostgreSQL, Docker",
+      "videoUrl": "https://videos.pexels.com/video-files/4962731/4962731-sd_640_360_25fps.mp4",
+      "thumbnailUrl": "https://images.pexels.com/videos/4962731/pexels-photo-4962731.jpeg?auto=compress&cs=tinysrgb&w=400"
+    },
+    {
+      "id": "b2c3d4e5-f6a7-4b5c-9d0e-1f2a3b4c5d6e",
+      "username": "mark_volkov",
+      "name": "Марк Волков",
+      "title": "Lead Backend-разработчик",
+      "location": "Санкт-Петербург",
+      "skills": [
+        "Go",
+        "PostgreSQL",
+        "Kafka",
+        "Kubernetes",
+        "gRPC",
+        "Redis"
+      ],
+      "experience": 9,
+      "availability": "1month",
+      "bio": "Пишу на Go с 2017 года, последние три года руковожу командой из шести человек. Интересны высоконагруженные сервисы и нормальные процессы без героизма.",
+      "resumeText": "МАРК ВОЛКОВ\nLead Backend-разработчик\nСанкт-Петербург\n\nО СЕБЕ\nBackend-разработчик и тимлид. Строил сервисы биллинга и очередей с нагрузкой до 12 тысяч запросов в секунду.\n\nОПЫТ РАБОТЫ\nLead Backend-разработчик — Финтех-сервис «Ладья» (2022 — н.в.)\n• Руковожу командой из 6 разработчиков, веду найм и планирование\n• Разбил монолит биллинга на 7 сервисов без остановки платежей\n• Снизил p99 ответа API с 480 до 120 мс\n\nBackend-разработчик — Яндекс (2017 — 2022)\n• Разрабатывал сервис очередей задач на Go и Kafka\n• Дежурил в on-call, написал половину ранбуков команды\n\nОБРАЗОВАНИЕ\nИТМО, программная инженерия, 2016\n\nНАВЫКИ\nGo, PostgreSQL, Kafka, Kubernetes, gRPC, Redis",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/20.jpg"
+    },
+    {
+      "id": "c3d4e5f6-a7b8-4c5d-0e1f-2a3b4c5d6e7f",
+      "username": "kamila_dev",
+      "name": "Камила Юсупова",
+      "title": "Frontend-разработчик",
+      "location": "Казань",
+      "skills": [
+        "React",
+        "TypeScript",
+        "Next.js",
+        "SCSS",
+        "Figma",
+        "Jest"
+      ],
+      "experience": 3,
+      "availability": "immediate",
+      "bio": "Три года во фронтенде, пришла из дизайна. Внимательна к деталям интерфейса и анимациям, ищу продуктовую команду.",
+      "resumeText": "КАМИЛА ЮСУПОВА\nFrontend-разработчик\nКазань\n\nО СЕБЕ\nFrontend-разработчик с дизайнерским бэкграундом. Собираю интерфейсы на React и Next.js, слежу за доступностью и скоростью.\n\nОПЫТ РАБОТЫ\nFrontend-разработчик — Маркетплейс «Ярмарка» (2023 — н.в.)\n• Переписала карточку товара на Next.js, конверсия в корзину выросла на 9%\n• Покрыла тестами оформление заказа\n\nВерстальщик, затем frontend-разработчик — Веб-студия Rocket (2021 — 2023)\n• Сверстала 30+ лендингов и два интернет-магазина\n• Перевела команду с jQuery на React\n\nОБРАЗОВАНИЕ\nКФУ, дизайн, 2021\n\nНАВЫКИ\nReact, TypeScript, Next.js, SCSS, Figma, Jest",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/2.jpg"
+    },
+    {
+      "id": "d4e5f6a7-b8c9-4d5e-1f2a-3b4c5d6e7f8a",
+      "username": "alina_kravets",
+      "name": "Алина Кравец",
+      "title": "Product-дизайнер (UX/UI)",
+      "location": "Минск",
+      "skills": [
+        "Figma",
+        "UX-исследования",
+        "Прототипирование",
+        "Дизайн-системы",
+        "Mobile UI"
+      ],
+      "experience": 5,
+      "availability": "2weeks",
+      "bio": "Проектирую мобильные и веб-продукты. Сначала разговариваю с пользователями, потом открываю Figma.",
+      "resumeText": "АЛИНА КРАВЕЦ\nProduct-дизайнер (UX/UI)\nМинск\n\nО СЕБЕ\nProduct-дизайнер, пять лет в финтехе и e-commerce. Веду задачи от исследования до передачи в разработку.\n\nОПЫТ РАБОТЫ\nProduct-дизайнер — Банк «Вектор» (2022 — н.в.)\n• Переработала онбординг в мобильном приложении, доля дошедших до конца выросла с 61 до 78%\n• Собрала дизайн-систему из 120 компонентов\n\nUX/UI-дизайнер — Агентство Pixel (2020 — 2022)\n• Провела 40+ интервью с пользователями для трёх продуктов\n• Спроектировала личный кабинет страховой компании\n\nОБРАЗОВАНИЕ\nБГУ, графический дизайн, 2019\n\nНАВЫКИ\nFigma, UX-исследования, Прототипирование, Дизайн-системы, Mobile UI",
+      "videoUrl": "https://videos.pexels.com/video-files/5442623/5442623-sd_640_360_25fps.mp4",
+      "thumbnailUrl": "https://images.pexels.com/videos/5442623/pexels-photo-5442623.jpeg?auto=compress&cs=tinysrgb&w=400"
+    },
+    {
+      "id": "e5f6a7b8-c9d0-4e5f-2a3b-4c5d6e7f8a9b",
+      "username": "polina_zhukova",
+      "name": "Полина Жукова",
+      "title": "Python-разработчик",
+      "location": "Новосибирск",
+      "skills": [
+        "Python",
+        "Django",
+        "FastAPI",
+        "PostgreSQL",
+        "Celery",
+        "Docker"
+      ],
+      "experience": 4,
+      "availability": "1month",
+      "bio": "Backend на Python: API, интеграции, фоновые задачи. Хочу в команду, где пишут тесты и читают чужой код.",
+      "resumeText": "ПОЛИНА ЖУКОВА\nPython-разработчик\nНовосибирск\n\nО СЕБЕ\nBackend-разработчик на Python. Делала интеграции с платёжными системами и CRM, оптимизировала тяжёлые отчёты.\n\nОПЫТ РАБОТЫ\nPython-разработчик — Сервис доставки «Сова» (2022 — н.в.)\n• Написала сервис расчёта маршрутов курьеров на FastAPI\n• Ускорила выгрузку отчётов в 14 раз за счёт индексов и материализованных представлений\n\nМладший разработчик — 2ГИС (2021 — 2022)\n• Поддерживала внутренние инструменты на Django\n\nОБРАЗОВАНИЕ\nНГУ, математика и компьютерные науки, 2021\n\nНАВЫКИ\nPython, Django, FastAPI, PostgreSQL, Celery, Docker",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/26.jpg"
+    },
+    {
+      "id": "f6a7b8c9-d0e1-4f5a-3b4c-5d6e7f8a9b0c",
+      "username": "timur_support",
+      "name": "Тимур Ахметов",
+      "title": "Руководитель группы поддержки",
+      "location": "Алматы",
+      "skills": [
+        "Клиентская поддержка",
+        "Zendesk",
+        "Telegram",
+        "Обучение новичков",
+        "Английский B2"
+      ],
+      "experience": 4,
+      "availability": "immediate",
+      "bio": "Четыре года в поддержке: начинал оператором первой линии, сейчас веду смену из восьми человек. Спокойно разговариваю с теми, кто пришёл ругаться.",
+      "resumeText": "ТИМУР АХМЕТОВ\nРуководитель группы поддержки\nАлматы\n\nО СЕБЕ\nСпециалист клиентской поддержки. Умею строить работу смены, писать базу знаний и учить новичков.\n\nОПЫТ РАБОТЫ\nРуководитель группы поддержки — Онлайн-школа Skillway (2024 — н.в.)\n• Веду смену из 8 операторов в чатах и Telegram\n• Сократил среднее время первого ответа с 11 до 3 минут\n• Написал 60 статей базы знаний\n\nОператор поддержки — Kaspi (2021 — 2024)\n• Обрабатывал до 90 обращений за смену\n• Три квартала подряд лучший CSAT в отделе\n\nОБРАЗОВАНИЕ\nКазНУ, менеджмент, 2021\n\nНАВЫКИ\nКлиентская поддержка, Zendesk, Telegram, Обучение новичков, Английский B2",
+      "videoUrl": "https://videos.pexels.com/video-files/5452799/5452799-sd_640_360_25fps.mp4",
+      "thumbnailUrl": "https://images.pexels.com/videos/5452799/pexels-photo-5452799.jpeg?auto=compress&cs=tinysrgb&w=400"
+    },
+    {
+      "id": "a7b8c9d0-e1f2-4a5b-4c5d-6e7f8a9b0c1d",
+      "username": "liza_qa",
+      "name": "Елизавета Морозова",
+      "title": "QA-инженер",
+      "location": "Екатеринбург",
+      "skills": [
+        "Ручное тестирование",
+        "Postman",
+        "SQL",
+        "Charles",
+        "Тест-дизайн"
+      ],
+      "experience": 2,
+      "availability": "immediate",
+      "bio": "Тестирую веб и мобилки, пишу понятные баг-репорты. Начала разбираться с автотестами на Python.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/29.jpg"
+    },
+    {
+      "id": "b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e",
+      "username": "david_gev",
+      "name": "Давид Геворкян",
+      "title": "Fullstack-разработчик",
+      "location": "Ереван",
+      "skills": [
+        "React",
+        "Node.js",
+        "TypeScript",
+        "MongoDB",
+        "AWS",
+        "NestJS"
+      ],
+      "experience": 5,
+      "availability": "2weeks",
+      "bio": "Делаю продукты целиком: от базы до интерфейса. Последние два года работаю удалённо с командами из Европы.",
+      "resumeText": "ДАВИД ГЕВОРКЯН\nFullstack-разработчик\nЕреван\n\nО СЕБЕ\nFullstack-разработчик, пять лет опыта в стартапах. Запускал MVP за шесть недель и доводил их до платящих клиентов.\n\nОПЫТ РАБОТЫ\nFullstack-разработчик — Booking-стартап Trivo (2023 — н.в.)\n• Написал бэкенд бронирования на NestJS и фронтенд на React\n• Настроил CI/CD и мониторинг в AWS\n\nРазработчик — EPAM (2020 — 2023)\n• Работал над порталом страховой компании в команде из 12 человек\n\nОБРАЗОВАНИЕ\nЕреванский государственный университет, информатика, 2020\n\nНАВЫКИ\nReact, Node.js, TypeScript, MongoDB, AWS, NestJS",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/9.jpg"
+    },
+    {
+      "id": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
+      "username": "irina_belova",
+      "name": "Ирина Белова",
+      "title": "HR-менеджер, рекрутер",
+      "location": "Москва",
+      "skills": [
+        "Подбор персонала",
+        "Собеседования",
+        "Адаптация",
+        "HR-аналитика",
+        "Массовый найм"
+      ],
+      "experience": 7,
+      "availability": "1month",
+      "bio": "Семь лет нанимаю людей: от линейного персонала до руководителей. Знаю, как закрыть 40 вакансий за месяц и не выгореть.",
+      "resumeText": "ИРИНА БЕЛОВА\nHR-менеджер, рекрутер\nМосква\n\nО СЕБЕ\nРекрутер с опытом массового и точечного подбора в ритейле и IT.\n\nОПЫТ РАБОТЫ\nВедущий рекрутер — Сеть магазинов «Лента» (2021 — н.в.)\n• Закрываю 35–40 вакансий линейного персонала в месяц\n• Сократила срок закрытия вакансии с 19 до 11 дней\n• Запустила реферальную программу, по ней пришло 18% новичков\n\nРекрутер — Кадровое агентство «Анкор» (2018 — 2021)\n• Подбирала IT-специалистов для 12 компаний-клиентов\n\nОБРАЗОВАНИЕ\nРГГУ, управление персоналом, 2018\n\nНАВЫКИ\nПодбор персонала, Собеседования, Адаптация, HR-аналитика, Массовый найм",
+      "videoUrl": "https://videos.pexels.com/video-files/4435751/4435751-sd_640_360_25fps.mp4",
+      "thumbnailUrl": "https://images.pexels.com/videos/4435751/pexels-photo-4435751.jpeg?auto=compress&cs=tinysrgb&w=400"
+    },
+    {
+      "id": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
+      "username": "kirill_nikitin",
+      "name": "Кирилл Никитин",
+      "title": "Руководитель разработки",
+      "location": "Москва",
+      "skills": [
+        "Управление командой",
+        "Архитектура",
+        "Go",
+        "Java",
+        "Найм",
+        "Agile"
+      ],
+      "experience": 11,
+      "availability": "3months",
+      "bio": "Одиннадцать лет в разработке, пять из них руковожу. Собираю команды и довожу проекты до релиза.",
+      "resumeText": "КИРИЛЛ НИКИТИН\nРуководитель разработки\nМосква\n\nО СЕБЕ\nРуководитель разработки. Вырастил команду с 4 до 22 человек, отвечаю за архитектуру и найм.\n\nОПЫТ РАБОТЫ\nРуководитель разработки — Логистическая платформа «Груз.Онлайн» (2021 — н.в.)\n• Команда выросла с 4 до 22 инженеров\n• Запустил мобильное приложение для водителей: 30 тысяч установок за год\n\nВедущий разработчик — Сбер (2014 — 2021)\n• Разрабатывал сервисы кредитного конвейера на Java\n\nОБРАЗОВАНИЕ\nМФТИ, прикладная математика и физика, 2014\n\nНАВЫКИ\nУправление командой, Архитектура, Go, Java, Найм, Agile",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/24.jpg"
+    },
+    {
+      "id": "e1f2a3b4-c5d6-4e5f-8a9b-0c1d2e3f4a5b",
+      "username": "oleg_kuznetsov",
+      "name": "Олег Кузнецов",
+      "title": "Руководитель отдела продаж",
+      "location": "Санкт-Петербург",
+      "skills": [
+        "B2B-продажи",
+        "Переговоры",
+        "CRM",
+        "Управление отделом",
+        "Холодные звонки"
+      ],
+      "experience": 12,
+      "availability": "1month",
+      "bio": "Строю отделы продаж с нуля. Последний вырос с трёх менеджеров до пятнадцати и удвоил выручку за полтора года.",
+      "resumeText": "ОЛЕГ КУЗНЕЦОВ\nРуководитель отдела продаж\nСанкт-Петербург\n\nО СЕБЕ\nРуководитель продаж в B2B. Нанимаю, обучаю и выстраиваю воронку.\n\nОПЫТ РАБОТЫ\nРуководитель отдела продаж — Поставщик оборудования «ТехноСнаб» (2020 — н.в.)\n• Отдел вырос с 3 до 15 менеджеров\n• Выручка выросла с 120 до 260 млн ₽ в год\n• Внедрил amoCRM и скрипты звонков\n\nСтарший менеджер по продажам — Билайн Бизнес (2013 — 2020)\n• Вёл 40 корпоративных клиентов\n\nОБРАЗОВАНИЕ\nСПбГЭУ, менеджмент, 2012\n\nНАВЫКИ\nB2B-продажи, Переговоры, CRM, Управление отделом, Холодные звонки",
+      "videoUrl": "https://videos.pexels.com/video-files/8426324/8426324-sd_640_360_25fps.mp4",
+      "thumbnailUrl": "https://images.pexels.com/videos/8426324/pexels-photo-8426324.jpeg?auto=compress&cs=tinysrgb&w=400"
+    },
+    {
+      "id": "f2a3b4c5-d6e7-4f5a-9b0c-1d2e3f4a5b6c",
+      "username": "arseniy_ops",
+      "name": "Арсений Лебедев",
+      "title": "DevOps-инженер",
+      "location": "Удалённо",
+      "skills": [
+        "Kubernetes",
+        "Terraform",
+        "AWS",
+        "GitLab CI",
+        "Prometheus",
+        "Linux"
+      ],
+      "experience": 6,
+      "availability": "2weeks",
+      "bio": "Автоматизирую всё, что приходится делать руками дважды. Kubernetes, Terraform, мониторинг и спокойные дежурства.",
+      "resumeText": "АРСЕНИЙ ЛЕБЕДЕВ\nDevOps-инженер\nУдалённо\n\nО СЕБЕ\nDevOps-инженер, шесть лет опыта. Переводил компании в облако и строил CI/CD с нуля.\n\nОПЫТ РАБОТЫ\nDevOps-инженер — EdTech-платформа Учи.Плюс (2022 — н.в.)\n• Перенёс 40 сервисов в Kubernetes\n• Сократил время деплоя с 40 до 6 минут\n• Снизил счёт за облако на 28%\n\nСистемный администратор — Хостинг-провайдер Selectel (2019 — 2022)\n• Обслуживал парк из 300 серверов\n\nОБРАЗОВАНИЕ\nУрФУ, информационная безопасность, 2019\n\nНАВЫКИ\nKubernetes, Terraform, AWS, GitLab CI, Prometheus, Linux",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/29.jpg"
+    },
+    {
+      "id": "0a1b2c3d-4e5f-4013-8a9b-c0d1e2f3a4b5",
+      "username": "dasha_orlova",
+      "name": "Дарья Орлова",
+      "title": "Аналитик данных",
+      "location": "Москва",
+      "skills": [
+        "SQL",
+        "Python",
+        "Tableau",
+        "A/B-тесты",
+        "Excel"
+      ],
+      "experience": 3,
+      "availability": "2weeks",
+      "bio": "Считаю метрики, строю дашборды и объясняю цифры людям, которые не любят цифры.",
+      "resumeText": "ДАРЬЯ ОРЛОВА\nАналитик данных\nМосква\n\nО СЕБЕ\nАналитик данных. Провожу A/B-тесты, строю отчётность и ищу, где продукт теряет деньги.\n\nОПЫТ РАБОТЫ\nАналитик данных — Сервис такси «Везёт» (2023 — н.в.)\n• Провела 25 A/B-тестов тарифов\n• Собрала дашборд юнит-экономики для руководства\n\nМладший аналитик — Ozon (2022 — 2023)\n• Готовила еженедельную отчётность по категории\n\nОБРАЗОВАНИЕ\nНИУ ВШЭ, экономика, 2022\n\nНАВЫКИ\nSQL, Python, Tableau, A/B-тесты, Excel",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/10.jpg"
+    },
+    {
+      "id": "1b2c3d4e-5f6a-4014-9b0c-d1e2f3a4b5c6",
+      "username": "misha_kim",
+      "name": "Михаил Ким",
+      "title": "Data-инженер",
+      "location": "Алматы",
+      "skills": [
+        "Python",
+        "Airflow",
+        "ClickHouse",
+        "Spark",
+        "dbt",
+        "SQL"
+      ],
+      "experience": 5,
+      "availability": "1month",
+      "bio": "Строю пайплайны данных, которые не падают по ночам.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/26.jpg"
+    },
+    {
+      "id": "2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7",
+      "username": "sonya_ux",
+      "name": "Софья Павлова",
+      "title": "UX-исследователь",
+      "location": "Санкт-Петербург",
+      "skills": [
+        "Глубинные интервью",
+        "Юзабилити-тесты",
+        "CJM",
+        "Опросы",
+        "Figma"
+      ],
+      "experience": 4,
+      "availability": "immediate",
+      "bio": "Провожу интервью и тесты, после которых команда перестаёт спорить и начинает делать.",
+      "resumeText": "СОФЬЯ ПАВЛОВА\nUX-исследователь\nСанкт-Петербург\n\nО СЕБЕ\nUX-исследователь, четыре года в продуктовых командах.\n\nОПЫТ РАБОТЫ\nUX-исследователь — Сервис объявлений «Юла» (2022 — н.в.)\n• Провела 150+ интервью и 30 юзабилити-тестов\n• По итогам исследования переделали подачу объявления: время подачи сократилось на треть\n\nМладший исследователь — Студия Aic (2021 — 2022)\n• Готовила гайды и расшифровки интервью\n\nОБРАЗОВАНИЕ\nСПбГУ, психология, 2021\n\nНАВЫКИ\nГлубинные интервью, Юзабилити-тесты, CJM, Опросы, Figma",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/19.jpg"
+    },
+    {
+      "id": "3d4e5f6a-7b8c-4016-1d2e-f3a4b5c6d7e8",
+      "username": "egor_zakharov",
+      "name": "Егор Захаров",
+      "title": "QA Automation Engineer",
+      "location": "Нижний Новгород",
+      "skills": [
+        "Python",
+        "Pytest",
+        "Playwright",
+        "Selenium",
+        "CI/CD",
+        "API-тесты"
+      ],
+      "experience": 4,
+      "availability": "1month",
+      "bio": "Пишу автотесты и настраиваю их запуск так, чтобы им доверяли. До этого два года тестировал руками.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/14.jpg"
+    },
+    {
+      "id": "4e5f6a7b-8c9d-4017-2e3f-a4b5c6d7e8f9",
+      "username": "vika_coffee",
+      "name": "Виктория Смирнова",
+      "title": "Бариста",
+      "location": "Москва",
+      "skills": [
+        "Эспрессо",
+        "Латте-арт",
+        "Альтернатива",
+        "Касса",
+        "Работа с гостями"
+      ],
+      "experience": 2,
+      "availability": "immediate",
+      "bio": "Два года за баром. Сама открываю смену, люблю утренний поток и постоянных гостей.",
+      "resumeText": "ВИКТОРИЯ СМИРНОВА\nБариста\nМосква\n\nО СЕБЕ\nБариста с двухлетним опытом в спешелти-кофейнях.\n\nОПЫТ РАБОТЫ\nБариста — Кофейня «Даблби» (2024 — н.в.)\n• Работаю на потоке до 300 чашек за смену\n• Открываю и закрываю смену, веду кассу\n• Обучила трёх стажёров\n\nМладший бариста — Кофейня при обжарщике «Рокет» (2023 — 2024)\n• Освоила альтернативные способы заваривания и каппинг\n\nОБРАЗОВАНИЕ\nКолледж сферы услуг №32, 2022\n\nНАВЫКИ\nЭспрессо, Латте-арт, Альтернатива, Касса, Работа с гостями",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/1.jpg"
+    },
+    {
+      "id": "5f6a7b8c-9d0e-4018-3f4a-b5c6d7e8f9a0",
+      "username": "danya_popov",
+      "name": "Даниил Попов",
+      "title": "Официант",
+      "location": "Сочи",
+      "skills": [
+        "Обслуживание гостей",
+        "R-Keeper",
+        "Английский A2",
+        "Работа в запаре"
+      ],
+      "experience": 1,
+      "availability": "immediate",
+      "bio": "Работал сезон в ресторане на набережной. Быстро запоминаю меню, не теряюсь в полной посадке.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/42.jpg"
+    },
+    {
+      "id": "6a7b8c9d-0e1f-4019-4a5b-c6d7e8f9a0b1",
+      "username": "alena_vas",
+      "name": "Алёна Васильева",
+      "title": "Администратор салона красоты",
+      "location": "Краснодар",
+      "skills": [
+        "Запись клиентов",
+        "YCLIENTS",
+        "Касса",
+        "Продажа косметики",
+        "Работа с отзывами"
+      ],
+      "experience": 4,
+      "availability": "2weeks",
+      "bio": "Четыре года администратором: расписание мастеров, касса, закупка материалов. Клиенты возвращаются, потому что помню, как их зовут.",
+      "resumeText": "АЛЁНА ВАСИЛЬЕВА\nАдминистратор салона красоты\nКраснодар\n\nО СЕБЕ\nАдминистратор салона красоты, четыре года опыта.\n\nОПЫТ РАБОТЫ\nСтарший администратор — Салон «Линия» (2023 — н.в.)\n• Веду расписание 12 мастеров в YCLIENTS\n• Подняла долю повторных записей с 48 до 63%\n• Отвечаю за кассу и закупки\n\nАдминистратор — Барбершоп Topgun (2021 — 2023)\n• Принимала гостей и вела запись\n\nОБРАЗОВАНИЕ\nКубГУ, сервис, 2021\n\nНАВЫКИ\nЗапись клиентов, YCLIENTS, Касса, Продажа косметики, Работа с отзывами",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/11.jpg"
+    },
+    {
+      "id": "7b8c9d0e-1f2a-4020-5b6c-d7e8f9a0b1c2",
+      "username": "rustam_g",
+      "name": "Рустам Галиев",
+      "title": "Курьер",
+      "location": "Казань",
+      "skills": [
+        "Велосипед",
+        "Личный автомобиль",
+        "Знание города",
+        "Пунктуальность"
+      ],
+      "experience": 2,
+      "availability": "immediate",
+      "bio": "Вожу заказы на велике и на своей машине. За два года ни одного потерянного заказа.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/4.jpg"
+    },
+    {
+      "id": "8c9d0e1f-2a3b-4021-6c7d-e8f9a0b1c2d3",
+      "username": "masha_fedorova",
+      "name": "Мария Фёдорова",
+      "title": "Продавец-консультант",
+      "location": "Екатеринбург",
+      "skills": [
+        "Продажи",
+        "Мерчандайзинг",
+        "Касса",
+        "1С",
+        "Работа с возражениями"
+      ],
+      "experience": 3,
+      "availability": "2weeks",
+      "bio": "Три года в магазине одежды. Умею продавать без навязывания, трижды была лучшим продавцом месяца.",
+      "resumeText": "МАРИЯ ФЁДОРОВА\nПродавец-консультант\nЕкатеринбург\n\nО СЕБЕ\nПродавец-консультант с опытом в fashion-ритейле.\n\nОПЫТ РАБОТЫ\nСтарший продавец — Магазин Zarina (2023 — н.в.)\n• Выполняю личный план на 110–125%\n• Отвечаю за выкладку зала и приёмку товара\n\nПродавец-кассир — Gloria Jeans (2022 — 2023)\n• Работала на кассе и в примерочной зоне\n\nОБРАЗОВАНИЕ\nУрГЭУ, торговое дело, 2022\n\nНАВЫКИ\nПродажи, Мерчандайзинг, Касса, 1С, Работа с возражениями",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/25.jpg"
+    },
+    {
+      "id": "9d0e1f2a-3b4c-4022-7d8e-f9a0b1c2d3e4",
+      "username": "sergey_chef",
+      "name": "Сергей Новиков",
+      "title": "Повар горячего цеха",
+      "location": "Санкт-Петербург",
+      "skills": [
+        "Горячий цех",
+        "Заготовки",
+        "ХАССП",
+        "Техкарты",
+        "Европейская кухня"
+      ],
+      "experience": 8,
+      "availability": "1month",
+      "bio": "Восемь лет на кухне. Держу раздачу в пятницу вечером и учу молодых не резать пальцы.",
+      "resumeText": "СЕРГЕЙ НОВИКОВ\nПовар горячего цеха\nСанкт-Петербург\n\nО СЕБЕ\nПовар горячего цеха, опыт в ресторанах на 80–150 посадок.\n\nОПЫТ РАБОТЫ\nСу-шеф — Ресторан «Тесто» (2022 — н.в.)\n• Руковожу сменой из 5 поваров\n• Переработал техкарты, фудкост снизился с 34 до 29%\n\nПовар горячего цеха — Гастробар «Комод» (2017 — 2022)\n• Работал на гриле и раздаче\n\nОБРАЗОВАНИЕ\nКолледж пищевых технологий, технолог, 2016\n\nНАВЫКИ\nГорячий цех, Заготовки, ХАССП, Техкарты, Европейская кухня",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/22.jpg"
+    },
+    {
+      "id": "0e1f2a3b-4c5d-4023-8e9f-a0b1c2d3e4f5",
+      "username": "ksenia_andreeva",
+      "name": "Ксения Андреева",
+      "title": "Управляющая кофейней",
+      "location": "Москва",
+      "skills": [
+        "Управление сменой",
+        "Найм",
+        "Закупки",
+        "P&L",
+        "Стандарты сервиса"
+      ],
+      "experience": 6,
+      "availability": "1month",
+      "bio": "Начинала бариста, сейчас управляю двумя точками. Нанимаю, обучаю и считаю, сколько мы зарабатываем с чашки.",
+      "resumeText": "КСЕНИЯ АНДРЕЕВА\nУправляющая кофейней\nМосква\n\nО СЕБЕ\nУправляющая кофейней. Отвечаю за команду из 14 человек и финансовый результат двух точек.\n\nОПЫТ РАБОТЫ\nУправляющая — Сеть кофеен «Зерно» (2022 — н.в.)\n• Две точки, 14 сотрудников\n• Выручка точки на Покровке выросла на 22% за год\n• Текучка упала с 60 до 25% в год\n\nБариста, старший бариста — Сеть кофеен «Зерно» (2019 — 2022)\n• Прошла путь от стажёра до старшего смены\n\nОБРАЗОВАНИЕ\nРЭУ им. Плеханова, гостиничное дело, 2019\n\nНАВЫКИ\nУправление сменой, Найм, Закупки, P&L, Стандарты сервиса",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/33.jpg"
+    },
+    {
+      "id": "1f2a3b4c-5d6e-4024-9f0a-b1c2d3e4f5a6",
+      "username": "nikita_bar",
+      "name": "Никита Соловьёв",
+      "title": "Бармен",
+      "location": "Москва",
+      "skills": [
+        "Классические коктейли",
+        "Авторская карта",
+        "Инвентаризация",
+        "Работа за стойкой"
+      ],
+      "experience": 4,
+      "availability": "2weeks",
+      "bio": "Четыре года за стойкой. Составлял сезонную карту, умею работать быстро и разговаривать с гостями.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/47.jpg"
+    },
+    {
+      "id": "2a3b4c5d-6e7f-4025-0a1b-c2d3e4f5a6b7",
+      "username": "katya_romanova",
+      "name": "Екатерина Романова",
+      "title": "Администратор ресторана",
+      "location": "Сочи",
+      "skills": [
+        "Встреча гостей",
+        "Бронирование",
+        "Банкеты",
+        "Английский B1",
+        "Решение конфликтов"
+      ],
+      "experience": 3,
+      "availability": "immediate",
+      "bio": "Встречаю гостей, веду бронь и банкеты. Летом работаю в две смены и остаюсь вежливой.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/43.jpg"
+    },
+    {
+      "id": "3b4c5d6e-7f8a-4026-1b2c-d3e4f5a6b7c8",
+      "username": "ilya_makarov",
+      "name": "Илья Макаров",
+      "title": "Кладовщик-комплектовщик",
+      "location": "Новосибирск",
+      "skills": [
+        "Сборка заказов",
+        "ТСД",
+        "Приёмка товара",
+        "Права категории B"
+      ],
+      "experience": 2,
+      "availability": "immediate",
+      "bio": "Собираю заказы на складе маркетплейса, норму выполняю с запасом. Ищу работу со сменным графиком.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/33.jpg"
+    },
+    {
+      "id": "4c5d6e7f-8a9b-4027-2c3d-e4f5a6b7c8d9",
+      "username": "aigerim_smm",
+      "name": "Айгерим Нурланова",
+      "title": "SMM-менеджер",
+      "location": "Алматы",
+      "skills": [
+        "Instagram",
+        "TikTok",
+        "Контент-план",
+        "Reels",
+        "Таргет"
+      ],
+      "experience": 3,
+      "availability": "2weeks",
+      "bio": "Веду соцсети кафе и магазинов: снимаю, монтирую, отвечаю в директ. Три аккаунта вырастила с нуля до 20 тысяч.",
+      "resumeText": "АЙГЕРИМ НУРЛАНОВА\nSMM-менеджер\nАлматы\n\nО СЕБЕ\nSMM-менеджер. Делаю контент сама и считаю, сколько заявок он приносит.\n\nОПЫТ РАБОТЫ\nSMM-менеджер — Фриланс (2023 — н.в.)\n• Веду 4 аккаунта: кофейня, цветочный, два магазина одежды\n• Reels кофейни набрали 1,2 млн просмотров за квартал\n\nКонтент-менеджер — Агентство Dala Digital (2022 — 2023)\n• Готовила контент-планы для 6 клиентов\n\nОБРАЗОВАНИЕ\nКИМЭП, маркетинг, 2022\n\nНАВЫКИ\nInstagram, TikTok, Контент-план, Reels, Таргет",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/17.jpg"
+    },
+    {
+      "id": "5d6e7f8a-9b0c-4028-3d4e-f5a6b7c8d9e0",
+      "username": "artem_buyer",
+      "name": "Артём Власов",
+      "title": "Медиабайер",
+      "location": "Удалённо",
+      "skills": [
+        "Facebook Ads",
+        "TikTok Ads",
+        "Трекеры",
+        "Креативы",
+        "Аналитика связок"
+      ],
+      "experience": 4,
+      "availability": "immediate",
+      "bio": "Закупаю трафик в Facebook и TikTok четыре года. Тестирую много и быстро, решения принимаю по цифрам, а не по ощущениям.",
+      "resumeText": "АРТЁМ ВЛАСОВ\nМедиабайер\nУдалённо\n\nО СЕБЕ\nМедиабайер. Работал с финансовыми офферами и мобильными приложениями.\n\nОПЫТ РАБОТЫ\nSenior-медиабайер — Арбитражная команда (2023 — н.в.)\n• Месячный бюджет до $80 тысяч\n• Средний ROI связок 45%\n• Обучил двух джунов\n\nТаргетолог — Агентство Adlab (2021 — 2023)\n• Вёл рекламные кабинеты 10 клиентов\n\nОБРАЗОВАНИЕ\nСамообразование, курсы по performance-маркетингу\n\nНАВЫКИ\nFacebook Ads, TikTok Ads, Трекеры, Креативы, Аналитика связок",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/46.jpg"
+    },
+    {
+      "id": "6e7f8a9b-0c1d-4029-4e5f-a6b7c8d9e0f1",
+      "username": "yulia_community",
+      "name": "Юлия Климова",
+      "title": "Комьюнити-менеджер",
+      "location": "Удалённо",
+      "skills": [
+        "Telegram",
+        "Discord",
+        "Модерация",
+        "Английский C1",
+        "Ивенты"
+      ],
+      "experience": 3,
+      "availability": "2weeks",
+      "bio": "Веду сообщества в Telegram и Discord: модерация, AMA-сессии, работа с амбассадорами. Три года в крипто-проектах.",
+      "resumeText": "ЮЛИЯ КЛИМОВА\nКомьюнити-менеджер\nУдалённо\n\nО СЕБЕ\nКомьюнити-менеджер с опытом в Web3-проектах.\n\nОПЫТ РАБОТЫ\nКомьюнити-менеджер — DeFi-протокол (2023 — н.в.)\n• Telegram-чат вырос с 4 до 31 тысячи участников\n• Собрала команду из 9 модераторов в трёх часовых поясах\n• Провела 20 AMA-сессий\n\nМодератор — NFT-маркетплейс (2022 — 2023)\n• Отвечала в чатах и тикетах\n\nОБРАЗОВАНИЕ\nМГЛУ, лингвистика, 2021\n\nНАВЫКИ\nTelegram, Discord, Модерация, Английский C1, Ивенты",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/49.jpg"
+    },
+    {
+      "id": "7f8a9b0c-1d2e-4030-5f6a-b7c8d9e0f1a2",
+      "username": "bogdan_react",
+      "name": "Богдан Шевчук",
+      "title": "Frontend-разработчик (React)",
+      "location": "Тбилиси",
+      "skills": [
+        "React",
+        "React Query",
+        "TypeScript",
+        "Redux",
+        "Vite",
+        "Storybook"
+      ],
+      "experience": 4,
+      "availability": "1month",
+      "bio": "Четыре года пишу на React. Нравится доводить компонент до состояния, когда его не стыдно показать дизайнеру.",
+      "resumeText": "БОГДАН ШЕВЧУК\nFrontend-разработчик (React)\nТбилиси\n\nО СЕБЕ\nFrontend-разработчик. Специализируюсь на React и сложных формах.\n\nОПЫТ РАБОТЫ\nFrontend-разработчик — SaaS для клиник MedFlow (2022 — н.в.)\n• Сделал конструктор расписания с drag-and-drop\n• Перевёл проект с Redux на React Query, кода стало на треть меньше\n\nJunior, затем middle — Аутсорс-компания SoftServe (2021 — 2022)\n• Работал на трёх проектах для клиентов из США\n\nОБРАЗОВАНИЕ\nКПИ, компьютерные науки, 2021\n\nНАВЫКИ\nReact, React Query, TypeScript, Redux, Vite, Storybook",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/37.jpg"
+    },
+    {
+      "id": "8a9b0c1d-2e3f-4031-6a7b-c8d9e0f1a2b3",
+      "username": "nika_text",
+      "name": "Вероника Тарасова",
+      "title": "Копирайтер, контент-редактор",
+      "location": "Удалённо",
+      "skills": [
+        "Тексты для лендингов",
+        "Редактура",
+        "Email-рассылки",
+        "SEO",
+        "Tone of voice"
+      ],
+      "experience": 5,
+      "availability": "immediate",
+      "bio": "Пишу коротко и по делу: лендинги, рассылки, интерфейсы. Пять лет работаю с IT и финансами.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/40.jpg"
+    },
+    {
+      "id": "9b0c1d2e-3f4a-4032-7b8c-d9e0f1a2b3c4",
+      "username": "gleb_tikhonov",
+      "name": "Глеб Тихонов",
+      "title": "Продуктовый аналитик",
+      "location": "Москва",
+      "skills": [
+        "SQL",
+        "Python",
+        "Amplitude",
+        "A/B-тесты",
+        "Юнит-экономика"
+      ],
+      "experience": 4,
+      "availability": "1month",
+      "bio": "Помогаю продукту принимать решения на данных. Умею сказать «мы не знаем» раньше, чем потратят квартал.",
+      "resumeText": "ГЛЕБ ТИХОНОВ\nПродуктовый аналитик\nМосква\n\nО СЕБЕ\nПродуктовый аналитик в мобильных продуктах.\n\nОПЫТ РАБОТЫ\nПродуктовый аналитик — Финансовое приложение «Копилка» (2022 — н.в.)\n• Построил систему метрик для команды роста\n• Нашёл точку оттока в онбординге: удержание первой недели выросло на 6 п.п.\n\nАналитик — МТС (2021 — 2022)\n• Считал эффективность маркетинговых кампаний\n\nОБРАЗОВАНИЕ\nМГУ, ВМК, 2021\n\nНАВЫКИ\nSQL, Python, Amplitude, A/B-тесты, Юнит-экономика",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/60.jpg"
+    },
+    {
+      "id": "0c1d2e3f-4a5b-4033-8c9d-e0f1a2b3c4d5",
+      "username": "natalia_ershova",
+      "name": "Наталья Ершова",
+      "title": "Бухгалтер",
+      "location": "Самара",
+      "skills": [
+        "1С:Бухгалтерия",
+        "УСН",
+        "Зарплата",
+        "Отчётность",
+        "Первичка"
+      ],
+      "experience": 10,
+      "availability": "1month",
+      "bio": "Десять лет веду учёт малого бизнеса: ИП и ООО на упрощёнке. Сдаю отчётность вовремя и объясняю директору простыми словами.",
+      "resumeText": "НАТАЛЬЯ ЕРШОВА\nБухгалтер\nСамара\n\nО СЕБЕ\nБухгалтер малого бизнеса. Веду учёт полностью: от первички до отчётности.\n\nОПЫТ РАБОТЫ\nГлавный бухгалтер — ООО «Самара-Трейд» (2019 — н.в.)\n• Веду учёт трёх юрлиц\n• Прошла две камеральные проверки без доначислений\n\nБухгалтер — Бухгалтерская фирма «Баланс» (2015 — 2019)\n• Вела 15 клиентов на УСН\n\nОБРАЗОВАНИЕ\nСГЭУ, бухгалтерский учёт, 2014\n\nНАВЫКИ\n1С:Бухгалтерия, УСН, Зарплата, Отчётность, Первичка",
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/52.jpg"
+    },
+    {
+      "id": "1d2e3f4a-5b6c-4034-9d0e-f1a2b3c4d5e6",
+      "username": "roman_aff",
+      "name": "Роман Денисов",
+      "title": "Affiliate-менеджер",
+      "location": "Удалённо",
+      "skills": [
+        "Партнёрские программы",
+        "Переговоры",
+        "iGaming",
+        "Английский B2",
+        "CRM"
+      ],
+      "experience": 5,
+      "availability": "2weeks",
+      "bio": "Привожу и веду партнёров: вебмастеров, команды, сетки. Пять лет в партнёрском маркетинге.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/men/1.jpg"
+    },
+    {
+      "id": "2e3f4a5b-6c7d-4035-0e1f-a2b3c4d5e6f7",
+      "username": "diana_junior",
+      "name": "Диана Мельникова",
+      "title": "Junior Backend-разработчик",
+      "location": "Томск",
+      "skills": [
+        "Go",
+        "PostgreSQL",
+        "Git",
+        "Docker",
+        "REST"
+      ],
+      "experience": 0,
+      "availability": "immediate",
+      "bio": "Заканчиваю университет, написала два пет-проекта на Go. Ищу первую работу или стажировку.",
+      "resumeText": null,
+      "videoUrl": null,
+      "thumbnailUrl": "https://randomuser.me/api/portraits/women/59.jpg"
+    }
+  ],
+  "vacancies": [
+    {
+      "userId": "@dev",
+      "type": "fulltime",
+      "title": "Senior React-разработчик",
+      "location": "Удалённо",
+      "description": "Ищем сильного фронтенд-разработчика в продуктовую команду. Нужно проектировать сложные интерфейсы на React и TypeScript, участвовать в код-ревью и помогать младшим коллегам. Работаем удалённо, созвоны по московскому времени.",
+      "questions": [],
+      "createdAt": "2026-11-03T09:00:00.000Z",
+      "id": "dev-vacancy-001"
+    },
+    {
+      "userId": "@dev",
+      "type": "fulltime",
+      "title": "Product-дизайнер (UX/UI)",
+      "location": "Удалённо",
+      "description": "Нужен дизайнер, который умеет разговаривать с пользователями и доводить макеты до разработки. Мобильное приложение и веб-кабинет, своя дизайн-система.",
+      "questions": [],
+      "createdAt": "2026-11-05T09:00:00.000Z",
+      "id": "dev-vacancy-002"
+    },
+    {
+      "userId": "@dev",
+      "type": "contract",
+      "title": "Backend-разработчик (Node.js)",
+      "location": "Удалённо",
+      "description": "Проект на 4 месяца: API для мобильного приложения на Node.js и PostgreSQL, интеграция с платёжной системой. Возможен переход в штат.",
+      "questions": [],
+      "createdAt": "2026-11-10T09:00:00.000Z",
+      "id": "dev-vacancy-003"
+    },
+    {
+      "userId": "@dev",
+      "type": "fulltime",
+      "title": "DevOps-инженер",
+      "location": "Москва",
+      "description": "Ищем DevOps-инженера: Kubernetes, Terraform, CI/CD и мониторинг для 30 сервисов. Дежурства по графику, гибрид или удалёнка.",
+      "questions": [],
+      "createdAt": "2026-11-14T09:00:00.000Z",
+      "id": "dev-vacancy-004"
+    },
+    {
+      "userId": "@dev",
+      "type": "parttime",
+      "title": "Специалист поддержки в Telegram",
+      "location": "Удалённо",
+      "description": "Отвечать пользователям в чате и боте, вести базу знаний. Сменный график 2/2, обучение в первую неделю.",
+      "questions": [
+        "Расскажите о случае, когда клиент был недоволен. Что вы сделали?",
+        "В какие часы вам удобно работать?"
+      ],
+      "createdAt": "2026-11-20T09:00:00.000Z",
+      "id": "dev-vacancy-005"
+    },
+    {
+      "userId": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
+      "type": "fulltime",
+      "title": "Рекрутер на массовый подбор",
+      "location": "Москва",
+      "description": "В команду подбора сети магазинов нужен рекрутер. 30–40 вакансий линейного персонала в месяц, работа с откликами и собеседования.",
+      "questions": [],
+      "createdAt": "2026-11-04T09:00:00.000Z"
+    },
+    {
+      "userId": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
+      "type": "fulltime",
+      "title": "Офис-менеджер",
+      "location": "Москва",
+      "description": "Жизнь офиса на 60 человек: встреча гостей, заказ канцелярии и воды, помощь с командировками. Офис у метро Белорусская.",
+      "questions": [],
+      "createdAt": "2026-11-12T09:00:00.000Z"
+    },
+    {
+      "userId": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
+      "type": "parttime",
+      "title": "Оператор колл-центра",
+      "location": "Удалённо",
+      "description": "Приём входящих звонков от покупателей, оформление заказов. Смены по 6 часов, оплачиваемое обучение.",
+      "questions": [
+        "Есть ли у вас опыт работы с клиентами по телефону? Расскажите коротко.",
+        "Какой график вам подходит?"
+      ],
+      "createdAt": "2026-11-18T09:00:00.000Z"
+    },
+    {
+      "userId": "e1f2a3b4-c5d6-4e5f-8a9b-0c1d2e3f4a5b",
+      "type": "fulltime",
+      "title": "Менеджер по продажам B2B",
+      "location": "Санкт-Петербург",
+      "description": "Продажа промышленного оборудования юридическим лицам. Тёплая база и входящие заявки, оклад плюс процент без потолка.",
+      "questions": [
+        "Расскажите о самой сложной сделке, которую вы закрыли.",
+        "Как вы работаете с возражением «дорого»?",
+        "Какой доход вы хотите получать через полгода?"
+      ],
+      "createdAt": "2026-11-06T09:00:00.000Z"
+    },
+    {
+      "userId": "e1f2a3b4-c5d6-4e5f-8a9b-0c1d2e3f4a5b",
+      "type": "fulltime",
+      "title": "Аккаунт-менеджер",
+      "location": "Санкт-Петербург",
+      "description": "Вести 30 действующих клиентов: допродажи, продление договоров, решение вопросов по поставкам.",
+      "questions": [],
+      "createdAt": "2026-11-15T09:00:00.000Z"
+    },
+    {
+      "userId": "0e1f2a3b-4c5d-4023-8e9f-a0b1c2d3e4f5",
+      "type": "fulltime",
+      "title": "Бариста",
+      "location": "Москва",
+      "description": "В кофейню на Покровке нужен бариста. График 2/2, смена 12 часов. Научим варить, если вы умеете общаться с гостями.",
+      "questions": [
+        "Почему вы хотите работать в кофейне?",
+        "Как вы действуете, когда у стойки очередь из десяти человек?"
+      ],
+      "createdAt": "2026-11-08T09:00:00.000Z"
+    },
+    {
+      "userId": "0e1f2a3b-4c5d-4023-8e9f-a0b1c2d3e4f5",
+      "type": "fulltime",
+      "title": "Старший бариста",
+      "location": "Москва",
+      "description": "Ищем старшего смены: открытие и закрытие, касса, обучение стажёров, контроль качества напитков.",
+      "questions": [],
+      "createdAt": "2026-11-16T09:00:00.000Z"
+    },
+    {
+      "userId": "0e1f2a3b-4c5d-4023-8e9f-a0b1c2d3e4f5",
+      "type": "parttime",
+      "title": "Кассир в кофейню на выходные",
+      "location": "Москва",
+      "description": "Работа по субботам и воскресеньям с 9 до 18. Подойдёт студентам.",
+      "questions": [],
+      "createdAt": "2026-11-22T09:00:00.000Z"
+    },
+    {
+      "userId": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
+      "type": "fulltime",
+      "title": "Go-разработчик (Middle)",
+      "location": "Москва",
+      "description": "Разработка сервисов логистической платформы на Go: расчёт маршрутов, трекинг, интеграции с перевозчиками.",
+      "questions": [],
+      "createdAt": "2026-11-07T09:00:00.000Z"
+    },
+    {
+      "userId": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
+      "type": "contract",
+      "title": "QA-инженер",
+      "location": "Удалённо",
+      "description": "Контракт на 6 месяцев с возможным продлением. Тестирование веб-кабинета и мобильного приложения для водителей: ручное тестирование и постепенный переход к автотестам.",
+      "questions": [],
+      "createdAt": "2026-11-13T09:00:00.000Z"
+    },
+    {
+      "userId": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
+      "type": "fulltime",
+      "title": "Frontend-разработчик (React)",
+      "location": "Удалённо",
+      "description": "Кабинет диспетчера на React и TypeScript: карты, таблицы с тысячами строк, работа в реальном времени.",
+      "questions": [],
+      "createdAt": "2026-11-19T09:00:00.000Z"
+    },
+    {
+      "userId": "6a7b8c9d-0e1f-4019-4a5b-c6d7e8f9a0b1",
+      "type": "fulltime",
+      "title": "Мастер маникюра",
+      "location": "Краснодар",
+      "description": "В салон в центре города нужен мастер маникюра с опытом от года. Запись плотная, материалы за счёт салона.",
+      "questions": [],
+      "createdAt": "2026-11-09T09:00:00.000Z"
+    },
+    {
+      "userId": "6a7b8c9d-0e1f-4019-4a5b-c6d7e8f9a0b1",
+      "type": "parttime",
+      "title": "Администратор салона",
+      "location": "Краснодар",
+      "description": "Сменный график 2/2. Запись клиентов, касса, порядок в зале.",
+      "questions": [],
+      "createdAt": "2026-11-21T09:00:00.000Z"
+    },
+    {
+      "userId": "1d2e3f4a-5b6c-4034-9d0e-f1a2b3c4d5e6",
+      "type": "fulltime",
+      "title": "Affiliate-менеджер",
+      "location": "Удалённо",
+      "description": "Поиск и ведение партнёров в партнёрской программе. Нужен опыт от года и разговорный английский.",
+      "questions": [],
+      "createdAt": "2026-11-11T09:00:00.000Z"
+    },
+    {
+      "userId": "5d6e7f8a-9b0c-4028-3d4e-f5a6b7c8d9e0",
+      "type": "fulltime",
+      "title": "Junior-медиабайер",
+      "location": "Удалённо",
+      "description": "Берём в команду начинающего байера. Дадим бюджет на тесты, аккаунты и наставника.",
+      "questions": [
+        "С какими источниками трафика вы уже работали?",
+        "Опишите последнюю связку, которую вы тестировали, и что из неё вышло."
+      ],
+      "createdAt": "2026-11-17T09:00:00.000Z"
+    },
+    {
+      "userId": "6e7f8a9b-0c1d-4029-4e5f-a6b7c8d9e0f1",
+      "type": "parttime",
+      "title": "Модератор Telegram-сообщества",
+      "location": "Удалённо",
+      "description": "Модерация чата на 30 тысяч участников, ответы на частые вопросы. Ночные смены по московскому времени.",
+      "questions": [],
+      "createdAt": "2026-11-23T09:00:00.000Z"
+    },
+    {
+      "userId": "b2c3d4e5-f6a7-4b5c-9d0e-1f2a3b4c5d6e",
+      "type": "fulltime",
+      "title": "SRE-инженер",
+      "location": "Санкт-Петербург",
+      "description": "Надёжность платёжных сервисов: SLO, разбор инцидентов, автоматизация. Дежурства оплачиваются.",
+      "questions": [],
+      "createdAt": "2026-11-24T09:00:00.000Z"
+    },
+    {
+      "userId": "8a9b0c1d-2e3f-4031-6a7b-c8d9e0f1a2b3",
+      "type": "freelance",
+      "title": "Копирайтер на проект",
+      "location": "Удалённо",
+      "description": "Нужно написать тексты для лендинга и серии из пяти писем. Срок — три недели.",
+      "questions": [],
+      "createdAt": "2026-11-25T09:00:00.000Z"
+    }
+  ],
+  "applications": [
+    {
+      "vacancyId": "dev-vacancy-001",
+      "userId": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+      "createdAt": "2026-11-06T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-001",
+      "userId": "c3d4e5f6-a7b8-4c5d-0e1f-2a3b4c5d6e7f",
+      "createdAt": "2026-11-07T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-001",
+      "userId": "b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e",
+      "createdAt": "2026-11-09T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-001",
+      "userId": "7f8a9b0c-1d2e-4030-5f6a-b7c8d9e0f1a2",
+      "createdAt": "2026-11-12T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-002",
+      "userId": "d4e5f6a7-b8c9-4d5e-1f2a-3b4c5d6e7f8a",
+      "createdAt": "2026-11-08T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-002",
+      "userId": "2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7",
+      "createdAt": "2026-11-11T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-003",
+      "userId": "e5f6a7b8-c9d0-4e5f-2a3b-4c5d6e7f8a9b",
+      "createdAt": "2026-11-14T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-003",
+      "userId": "b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e",
+      "createdAt": "2026-11-15T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "dev-vacancy-004",
+      "userId": "f2a3b4c5-d6e7-4f5a-9b0c-1d2e3f4a5b6c",
+      "createdAt": "2026-11-16T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "seed-vacancy-013",
+      "userId": "2e3f4a5b-6c7d-4035-0e1f-a2b3c4d5e6f7",
+      "createdAt": "2026-11-10T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "seed-vacancy-013",
+      "userId": "b2c3d4e5-f6a7-4b5c-9d0e-1f2a3b4c5d6e",
+      "createdAt": "2026-11-12T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "seed-vacancy-014",
+      "userId": "a7b8c9d0-e1f2-4a5b-4c5d-6e7f8a9b0c1d",
+      "createdAt": "2026-11-15T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "seed-vacancy-014",
+      "userId": "3d4e5f6a-7b8c-4016-1d2e-f3a4b5c6d7e8",
+      "createdAt": "2026-11-16T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "seed-vacancy-011",
+      "userId": "4e5f6a7b-8c9d-4017-2e3f-a4b5c6d7e8f9",
+      "createdAt": "2026-11-18T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "seed-vacancy-012",
+      "userId": "5f6a7b8c-9d0e-4018-3f4a-b5c6d7e8f9a0",
+      "createdAt": "2026-11-24T12:00:00.000Z"
+    },
+    {
+      "vacancyId": "seed-vacancy-020",
+      "userId": "6e7f8a9b-0c1d-4029-4e5f-a6b7c8d9e0f1",
+      "createdAt": "2026-11-25T12:00:00.000Z"
+    }
+  ],
+  "shortlist": [
+    {
+      "candidateId": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+      "stage": "interview",
+      "note": "Сильный React и GraphQL. Второй этап в четверг."
+    },
+    {
+      "candidateId": "b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e",
+      "stage": "contacted",
+      "note": null
+    },
+    {
+      "candidateId": "7f8a9b0c-1d2e-4030-5f6a-b7c8d9e0f1a2",
+      "stage": "new",
+      "note": null
+    },
+    {
+      "candidateId": "f2a3b4c5-d6e7-4f5a-9b0c-1d2e3f4a5b6c",
+      "stage": "offer",
+      "note": "Оффер отправлен, ждём ответа."
+    },
+    {
+      "candidateId": "2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7",
+      "stage": "rejected",
+      "note": "Хочет только исследовательские задачи."
+    }
+  ]
 }

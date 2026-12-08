@@ -1,4 +1,4 @@
-import { defineConfig, createLogger } from "vite";
+import { defineConfig, createLogger, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { resolve } from "path";
 
@@ -10,8 +10,25 @@ logger.error = (msg, options) => {
   originalError(msg, options);
 };
 
-export default defineConfig({
+// The dev account lives in the API's .env (DEV_TELEGRAM_*), so the browser
+// mock, the tests and the seed agree on who "you" are. Only the dev server
+// reads it: a production build never carries the identity.
+function devTelegramUser(mode: string, command: string) {
+  if (command !== "serve") return null;
+  const env = loadEnv(mode, resolve(__dirname, "../api"), "DEV_TELEGRAM_");
+  return {
+    id: Number(env.DEV_TELEGRAM_ID) || 1,
+    first_name: env.DEV_TELEGRAM_NAME || "Dev",
+    username: (env.DEV_TELEGRAM_USERNAME || "dev_user").replace(/^@/, ""),
+    language_code: "ru",
+  };
+}
+
+export default defineConfig(({ mode, command }) => ({
   customLogger: logger,
+  define: {
+    __DEV_TELEGRAM_USER__: JSON.stringify(devTelegramUser(mode, command)),
+  },
   plugins: [react()],
   resolve: {
     alias: {
@@ -45,4 +62,4 @@ export default defineConfig({
     // Telegram opens the app through a public tunnel (cloudflared/ngrok)
     allowedHosts: true,
   },
-});
+}));

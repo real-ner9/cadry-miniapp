@@ -1,5 +1,7 @@
-// Command seed wipes users, vacancies and the shortlist in the dev database
-// and fills them with demo data (seed_data.json). Refuses to run in production.
+// Command seed refills the dev database with demo data (seed_data.json):
+// people, vacancies, applications and the dev account's shortlist. It deletes
+// every user except the dev account, which it keeps and makes the owner of the
+// demo vacancies. Refuses to run in production.
 package main
 
 import (
@@ -9,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -23,22 +26,24 @@ import (
 //go:embed seed_data.json
 var seedJSON []byte
 
-type rawUser struct {
-	ID           string   `json:"id"`
-	Username     string   `json:"username"`
-	Email        *string  `json:"email"`
-	Name         string   `json:"name"`
+// rawProfile is what a person's profile says; the dev account gets one too.
+type rawProfile struct {
 	Title        string   `json:"title"`
 	Location     string   `json:"location"`
 	Skills       []string `json:"skills"`
-	TopSkills    []string `json:"topSkills"`
 	Experience   int      `json:"experience"`
 	Availability string   `json:"availability"`
 	Bio          string   `json:"bio"`
-	ResumeText   *string  `json:"resumeText"`
-	VideoURL     *string  `json:"videoUrl"`
-	ThumbnailURL *string  `json:"thumbnailUrl"`
-	Onboarded    bool     `json:"onboarded"`
+}
+
+type rawUser struct {
+	rawProfile
+	ID           string  `json:"id"`
+	Username     string  `json:"username"`
+	Name         string  `json:"name"`
+	ResumeText   *string `json:"resumeText"`
+	VideoURL     *string `json:"videoUrl"`
+	ThumbnailURL *string `json:"thumbnailUrl"`
 }
 
 type rawVacancy struct {
@@ -48,6 +53,7 @@ type rawVacancy struct {
 	Title       string    `json:"title"`
 	Location    string    `json:"location"`
 	Description string    `json:"description"`
+	Questions   []string  `json:"questions"`
 	CreatedAt   time.Time `json:"createdAt"`
 }
 
@@ -57,18 +63,23 @@ type rawApplication struct {
 	CreatedAt time.Time `json:"createdAt"`
 }
 
-// Savva is the main dev account: telegramId 1 matches the mocked Telegram user
-// the web app uses outside Telegram, and he starts un-onboarded so the
-// video-note flow can be exercised end to end.
-const savvaID = "savva-main-user-id-000"
+type rawShortlist struct {
+	CandidateID string  `json:"candidateId"`
+	Stage       string  `json:"stage"`
+	Note        *string `json:"note"`
+}
 
-var availabilityAliases = map[string]string{"immediately": "immediate", "1week": "2weeks", "2months": "3months"}
+// devOwner in seed_data.json stands for the dev account, whatever its id is.
+const devOwner = "@dev"
+
+// newDevID is the id of a dev account the seed has to create.
+const newDevID = "dev-main-user-id-000"
 
 func main() {
 	_ = godotenv.Load()
-	// Fake people with stock videos: never let them into a real database
+	// Demo people with stock photos: never let them into a real database
 	if os.Getenv("NODE_ENV") == "production" || os.Getenv("APP_ENV") == "production" {
-		fmt.Fprintln(os.Stderr, "Refusing to seed: production environment. The seed wipes users and adds demo profiles.")
+		fmt.Fprintln(os.Stderr, "Refusing to seed: production environment. The seed deletes users and adds demo profiles.")
 		os.Exit(1)
 	}
 	if err := run(); err != nil {
@@ -77,11 +88,32 @@ func main() {
 	}
 }
 
+// devIdentity is the Telegram account the browser mock, the tests and the seed
+// all treat as "me" in dev: DEV_TELEGRAM_ID / _USERNAME / _NAME in .env. Set it
+// to your own Telegram account and the dev bot's messages reach you.
+func devIdentity() (id int64, username, name string) {
+	id, _ = strconv.ParseInt(strings.TrimSpace(os.Getenv("DEV_TELEGRAM_ID")), 10, 64)
+	if id <= 0 {
+		id = 1
+	}
+	username = strings.TrimPrefix(strings.TrimSpace(os.Getenv("DEV_TELEGRAM_USERNAME")), "@")
+	if username == "" {
+		username = "dev_user"
+	}
+	name = strings.TrimSpace(os.Getenv("DEV_TELEGRAM_NAME"))
+	if name == "" {
+		name = "Dev"
+	}
+	return id, username, name
+}
+
 func run() error {
 	var data struct {
+		Dev          rawProfile       `json:"dev"`
 		Users        []rawUser        `json:"users"`
 		Vacancies    []rawVacancy     `json:"vacancies"`
 		Applications []rawApplication `json:"applications"`
+		Shortlist    []rawShortlist   `json:"shortlist"`
 	}
 	if err := json.Unmarshal(seedJSON, &data); err != nil {
 		return err
@@ -103,53 +135,61 @@ func run() error {
 	defer tx.Rollback(ctx)
 
 	fmt.Println("Seeding database...")
-	for _, table := range []string{"Shortlist", "VacancyApplication", "Vacancy", "User"} {
+	devTelegramID, devUsername, devName := devIdentity()
+	for _, table := range []string{"Shortlist", "VacancyApplication", "Vacancy"} {
 		if _, err := tx.Exec(ctx, `DELETE FROM "`+table+`"`); err != nil {
 			return err
 		}
 	}
+	// Everyone goes except the dev account: its sign-in, video note, consent and plan stay
+	if _, err := tx.Exec(ctx, `DELETE FROM "User" WHERE "telegramId" <> $1`, devTelegramID); err != nil {
+		return err
+	}
 
-	now := time.Now().UTC()
+	now := time.Now().UTC().Truncate(time.Millisecond)
+	dev := data.Dev
+	var devID string
+	err = tx.QueryRow(ctx, `UPDATE "User" SET "title" = $2, "bio" = $3, "location" = $4, "skills" = $5, "experience" = $6, "availability" = $7, "updatedAt" = $8
+		WHERE "telegramId" = $1 RETURNING "id"`, devTelegramID, dev.Title, dev.Bio, dev.Location, dev.Skills, dev.Experience, dev.Availability, now).Scan(&devID)
+	switch {
+	case err == pgx.ErrNoRows:
+		// A new dev account starts like someone who just opened the app: no
+		// consent, no video note, so the whole first-run flow can be walked through
+		devID = newDevID
+		if _, err := tx.Exec(ctx, `INSERT INTO "User" ("id", "telegramId", "tgUsername", "tgFirstName", "language", "onboarded",
+			"name", "title", "bio", "location", "skills", "experience", "availability", "createdAt", "updatedAt")
+			VALUES ($1, $2, $3, $4, 'ru', false, $4, $5, $6, $7, $8, $9, $10, $11, $11)`,
+			devID, devTelegramID, devUsername, devName, dev.Title, dev.Bio, dev.Location, dev.Skills, dev.Experience, dev.Availability, now); err != nil {
+			return fmt.Errorf("dev account: %w", err)
+		}
+		fmt.Printf("Created the dev account @%s (Telegram id %d)\n", devUsername, devTelegramID)
+	case err != nil:
+		return fmt.Errorf("dev account: %w", err)
+	default:
+		fmt.Printf("Kept the dev account (Telegram id %d)\n", devTelegramID)
+	}
+
+	consentAt := now.AddDate(0, 0, -90)
 	for i, u := range data.Users {
-		savva := u.ID == savvaID
 		first, last := splitName(u.Name)
-		verified := !savva && u.VideoURL != nil
-		var verifiedAt *time.Time
-		var videoURL, videoThumb *string
+		// Joined some time in the last three months, the newest first in the file
+		createdAt := now.Add(-time.Duration(20+i*53) * time.Hour)
+		verifiedAt := createdAt.Add(7 * time.Minute)
+		// Only a few people have a real clip that matches their photo; the rest
+		// show the photo alone instead of somebody else's video
+		var videoThumb *string
 		var duration *int
-		if verified {
-			t := time.Date(2026, 4, 1+i%28, 9+i%9, 0, 0, 0, time.UTC)
+		if u.VideoURL != nil {
 			d := 25 + (i*7)%35
-			verifiedAt, videoURL, videoThumb, duration = &t, u.VideoURL, u.ThumbnailURL, &d
-		}
-		var consentAt *time.Time
-		var consentVersion *string
-		// Savva goes through the consent screen like a new user
-		if !savva {
-			t := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
-			v := types.LegalVersion
-			consentAt, consentVersion = &t, &v
-		}
-		telegramID := int64(100_000 + i)
-		language := "en"
-		if savva {
-			telegramID = 1
-		}
-		if savva || i%3 == 0 {
-			language = "ru"
-		}
-		availability := u.Availability
-		if alias, ok := availabilityAliases[availability]; ok {
-			availability = alias
+			videoThumb, duration = u.ThumbnailURL, &d
 		}
 		_, err := tx.Exec(ctx, `INSERT INTO "User" ("id", "telegramId", "tgUsername", "tgFirstName", "tgLastName", "tgPhotoUrl", "language",
 			"onboarded", "consentAt", "consentVersion", "verifiedAt", "videoNoteUrl", "videoNoteThumbUrl", "videoNoteDuration",
-			"name", "email", "title", "bio", "location", "skills", "experience", "availability", "thumbnailUrl", "resumeText", "createdAt", "updatedAt")
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $25)`,
-			u.ID, telegramID, u.Username, first, last, u.ThumbnailURL, language,
-			!savva && u.Onboarded, consentAt, consentVersion, verifiedAt, videoURL, videoThumb, duration,
-			u.Name, u.Email, u.Title, u.Bio, u.Location, uniq(append(append([]string{}, u.TopSkills...), u.Skills...)), u.Experience, availability,
-			u.ThumbnailURL, u.ResumeText, now)
+			"name", "title", "bio", "location", "skills", "experience", "availability", "thumbnailUrl", "resumeText", "createdAt", "updatedAt")
+			VALUES ($1, $2, $3, $4, $5, $6, 'ru', true, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $6, $20, $21, $21)`,
+			u.ID, int64(100_001+i), u.Username, first, last, u.ThumbnailURL,
+			consentAt, types.LegalVersion, verifiedAt, u.VideoURL, videoThumb, duration,
+			u.Name, u.Title, u.Bio, u.Location, u.Skills, u.Experience, u.Availability, u.ResumeText, createdAt)
 		if err != nil {
 			return fmt.Errorf("user %s: %w", u.ID, err)
 		}
@@ -157,12 +197,19 @@ func run() error {
 	fmt.Printf("Created %d users\n", len(data.Users))
 
 	for i, v := range data.Vacancies {
-		id := v.ID
+		id, owner := v.ID, v.UserID
 		if id == "" {
 			id = fmt.Sprintf("seed-vacancy-%03d", i)
 		}
+		if owner == devOwner {
+			owner = devID
+		}
+		questions := v.Questions
+		if questions == nil {
+			questions = []string{}
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO "Vacancy" ("id", "userId", "title", "description", "type", "location", "questions", "createdAt")
-			VALUES ($1, $2, $3, $4, $5, $6, '{}', $7)`, id, v.UserID, v.Title, v.Description, v.Type, v.Location, v.CreatedAt); err != nil {
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, id, owner, v.Title, v.Description, v.Type, v.Location, questions, v.CreatedAt); err != nil {
 			return fmt.Errorf("vacancy %s: %w", id, err)
 		}
 	}
@@ -179,24 +226,14 @@ func run() error {
 	}
 	fmt.Printf("Created %d vacancy applications\n", len(data.Applications))
 
-	// Savva's shortlist: one candidate per stage
-	shortlist := []struct {
-		candidate, stage string
-		note             *string
-	}{
-		{"a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d", "interview", strp("Strong React + GraphQL. Second round on Thursday.")},
-		{"b8c9d0e1-f2a3-4b5c-5d6e-7f8a9b0c1d2e", "contacted", nil},
-		{"7f8a9b0c-1d2e-4030-5f6a-b7c8d9e0f1a2", "new", nil},
-		{"0a1b2c3d-4e5f-4013-8a9b-c0d1e2f3a4b5", "offer", strp("Offer sent, waiting for reply.")},
-		{"2c3d4e5f-6a7b-4015-0c1d-e2f3a4b5c6d7", "rejected", strp("Looking for pure design roles.")},
-	}
-	for i, s := range shortlist {
+	// The dev account's shortlist: one candidate per stage
+	for i, s := range data.Shortlist {
 		if _, err := tx.Exec(ctx, `INSERT INTO "Shortlist" ("id", "ownerId", "candidateId", "stage", "note", "createdAt", "updatedAt") VALUES ($1, $2, $3, $4, $5, $6, $6)`,
-			fmt.Sprintf("seed-shortlist-%d", i), savvaID, s.candidate, s.stage, s.note, now); err != nil {
+			fmt.Sprintf("seed-shortlist-%d", i), devID, s.CandidateID, s.Stage, s.Note, now); err != nil {
 			return err
 		}
 	}
-	fmt.Printf("Created %d shortlist entries\n", len(shortlist))
+	fmt.Printf("Created %d shortlist entries\n", len(data.Shortlist))
 
 	if err := tx.Commit(ctx); err != nil {
 		return err
@@ -213,18 +250,3 @@ func splitName(full string) (string, *string) {
 	last := strings.Join(parts[1:], " ")
 	return parts[0], &last
 }
-
-func uniq(list []string) []string {
-	seen := map[string]bool{}
-	out := []string{}
-	for _, s := range list {
-		k := strings.ToLower(s)
-		if !seen[k] {
-			seen[k] = true
-			out = append(out, s)
-		}
-	}
-	return out
-}
-
-func strp(s string) *string { return &s }

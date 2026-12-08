@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { t, SEED, OTHER_USER, resetDevUser, setDevPlan, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
+import { t, SEED, OTHER_USER, whoAmI, resetDevUser, setDevPlan, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -9,7 +9,7 @@ test.beforeAll(async ({ request }) => {
   await setDevPlan(request, "max");
 });
 
-test("onboarding: consent → video note gate → mini form → home", async ({ page }) => {
+test("onboarding: consent → video note gate → mini form → home", async ({ page, request }) => {
   await page.goto("/");
   await waitForApp(page);
 
@@ -43,7 +43,8 @@ test("onboarding: consent → video note gate → mini form → home", async ({ 
   await expect(page.getByText(t.onboarding.verified)).toBeVisible();
 
   const name = page.getByPlaceholder(t.edit.namePlaceholder);
-  await expect(name).toHaveValue("Savva");
+  // prefilled with the account's name
+  await expect(name).toHaveValue((await whoAmI(request, await apiLogin(request))).name);
   await page.getByPlaceholder(t.edit.jobTitlePlaceholder).fill("Frontend Developer");
   await page.getByPlaceholder("San Francisco, CA").fill("Bangkok");
   await page.getByPlaceholder("3").fill("3");
@@ -89,17 +90,17 @@ test("people tab: keyword search", async ({ page }) => {
   await waitForApp(page);
   await expect(page.locator("[data-user-id]").first()).toBeVisible();
   const input = page.locator("input[type=text]").first();
-  await input.fill("Emily");
-  await expect(page.getByText(SEED.emilyName)).toBeVisible();
+  await input.fill(SEED.searchName);
+  await expect(page.getByText(SEED.searchFullName)).toBeVisible();
   await shot(page, "05-people");
-  await page.getByText(SEED.emilyName).click();
+  await page.getByText(SEED.searchFullName).click();
   await expect(page).toHaveURL(/\/user\//);
 });
 
 test("other user's profile: video intro, telegram button, resume", async ({ page }) => {
-  await page.goto(`/user/${SEED.sarahId}`);
+  await page.goto(`/user/${SEED.candidateId}`);
   await waitForApp(page);
-  await expect(page.getByRole("heading", { name: SEED.sarahName })).toBeVisible();
+  await expect(page.getByRole("heading", { name: SEED.candidateName })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(1);
   await expect(page.getByRole("button", { name: new RegExp(t.profile.writeInTelegram) })).toBeEnabled();
   await expect(page.getByRole("button", { name: /Избранное|В избранное|Интервью|Новый|Оффер|Связались|Отказ/ })).toBeVisible();
@@ -107,14 +108,15 @@ test("other user's profile: video intro, telegram button, resume", async ({ page
 
   await page.getByRole("link", { name: t.profile.resume }).click();
   await expect(page).toHaveURL(/\/resume$/);
-  await expect(page.getByText("PROFESSIONAL SUMMARY")).toBeVisible();
+  await expect(page.getByText(SEED.resumeHeading)).toBeVisible();
   await shot(page, "07-resume");
 });
 
-test("own profile: edit bio and skills", async ({ page }) => {
+test("own profile: edit bio and skills", async ({ page, request }) => {
   await page.goto("/profile");
   await waitForApp(page);
-  await expect(page.getByRole("heading", { name: "Savva" })).toBeVisible();
+  const me = await whoAmI(request, await apiLogin(request));
+  await expect(page.getByRole("heading", { name: me.name })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(1);
   await shot(page, "08-profile-own");
 
@@ -137,25 +139,25 @@ test("resume upload: PDF text shows up on the resume page", async ({ page }) => 
   await page.locator('input[type=file][accept*="pdf"]').setInputFiles({
     name: "cv.pdf",
     mimeType: "application/pdf",
-    buffer: tinyPdf("Savva Playwright QA Resume"),
+    buffer: tinyPdf("Cadry Playwright QA Resume"),
   });
   await expect(page.getByText(t.edit.currentResume)).toBeVisible();
   await page.goto("/profile");
   await waitForApp(page);
   await page.getByRole("link", { name: t.profile.resume }).click();
-  await expect(page.getByText("Savva Playwright QA Resume")).toBeVisible();
+  await expect(page.getByText("Cadry Playwright QA Resume")).toBeVisible();
   await shot(page, "09b-resume-own");
 });
 
 test("jobs: filter, detail, apply toggle", async ({ page }) => {
   await page.goto("/jobs");
   await waitForApp(page);
-  await expect(page.getByRole("heading", { name: "Senior React Developer" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Копирайтер на проект" }).first()).toBeVisible();
   await page.getByRole("button", { name: t.jobs.contract, exact: true }).click();
   await expect(page.getByText(t.jobs.contract).nth(1)).toBeVisible();
   await shot(page, "10-jobs");
 
-  await page.getByRole("button").filter({ hasText: "Python Backend Engineer" }).first().click();
+  await page.getByRole("button").filter({ hasText: "QA-инженер" }).first().click();
   await expect(page).toHaveURL(/\/vacancy\//);
   const apply = page.getByRole("button", { name: t.jobs.apply, exact: true });
   await apply.click();
@@ -177,15 +179,15 @@ test("create vacancy → owner actions → applicants list", async ({ page, requ
   await shot(page, "12-vacancy-own");
 
   // Applicants of a seeded vacancy with real applications
-  await page.goto(`/?tab=people&vacancy=savva-vacancy-001`);
+  await page.goto(`/?tab=people&vacancy=${SEED.vacancyId}`);
   await waitForApp(page);
   await expect(page.locator("[data-user-id]").first()).toBeVisible();
-  await expect(page.getByText(SEED.sarahName)).toBeVisible();
+  await expect(page.getByText(SEED.candidateName)).toBeVisible();
   await shot(page, "13-applicants");
 
   // cleanup the vacancy we created
   const token = await apiLogin(request);
-  const list = await api(request, token, "get", `/vacancies?userId=${SEED.savvaId}`);
+  const list = await api(request, token, "get", `/vacancies?userId=${(await whoAmI(request, token)).id}`);
   const mine = (list.json.data as { id: string; title: string }[]).find((v) => v.title === "QA Automation Engineer");
   if (mine) expect((await api(request, token, "delete", `/vacancies/${mine.id}`)).status).toBe(200);
 });
@@ -196,13 +198,14 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
     window.open = () => null;
   });
   await page.route(/^https:\/\/(t|telegram)\.me\//, (route) => route.abort());
-  const savva = await apiLogin(request);
+  const dev = await apiLogin(request);
+  const devId = (await whoAmI(request, dev)).id;
   const ivan = await apiLogin(request, OTHER_USER);
   const ivanId = (await api(request, ivan, "get", "/auth/me")).json.data.id as string;
   // A failed earlier run may have left vacancies behind (Ivan is on Free: one vacancy)
   const cleanup = async () => {
     for (const [token, userId, title] of [
-      [savva, SEED.savvaId, "Barista, morning shifts"],
+      [dev, devId, "Barista, morning shifts"],
       [ivan, ivanId, "Night courier"],
     ] as const) {
       const list = (await api(request, token, "get", `/vacancies?userId=${userId}`)).json.data as { id: string; title: string }[];
@@ -214,7 +217,7 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
   await api(request, ivan, "post", "/onboarding/dev-verify");
   await api(request, ivan, "post", "/onboarding/complete", { name: "Ivan Petrov", title: "Barista" });
 
-  // Owner side: Savva posts a vacancy with questions
+  // Owner side: the dev account posts a vacancy with questions
   await page.goto("/vacancy/new");
   await waitForApp(page);
   await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("Barista, morning shifts");
@@ -246,7 +249,7 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
   await expect(page.locator("video")).toHaveCount(2);
   await shot(page, "24-applicant-answers");
 
-  // Candidate side: Ivan's vacancy with a question, Savva applies
+  // Candidate side: Ivan's vacancy with a question, the dev account applies
   const created = await api(request, ivan, "post", "/vacancies", {
     title: "Night courier",
     description: "Evening deliveries by bike",
@@ -261,7 +264,7 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
   await expect(page.getByRole("button", { name: t.interview.cancel })).toBeVisible();
   await shot(page, "25-interview-open");
 
-  await api(request, savva, "post", `/vacancies/${ivanVacancy}/dev-answers`, { transcripts: ["Yes, a road bike"] });
+  await api(request, dev, "post", `/vacancies/${ivanVacancy}/dev-answers`, { transcripts: ["Yes, a road bike"] });
   await page.reload();
   await waitForApp(page);
   await expect(page.getByRole("button", { name: t.jobs.applied })).toBeVisible();
@@ -284,7 +287,7 @@ test("shortlist: stages and removal", async ({ page }) => {
 });
 
 test("report: a profile complaint goes through", async ({ page }) => {
-  await page.goto(`/user/${SEED.sarahId}`);
+  await page.goto(`/user/${SEED.candidateId}`);
   await waitForApp(page);
   await page.getByRole("button", { name: t.report.profile }).click();
   const dialog = page.getByRole("dialog");
@@ -365,7 +368,7 @@ test("pro: locked Max features point to plans, saved searches list", async ({ pa
   await page.getByRole("button", { name: t.savedSearches.remove }).first().click();
   await expect(page.getByText(t.savedSearches.empty)).toBeVisible();
 
-  await page.goto(`/user/${SEED.sarahId}`);
+  await page.goto(`/user/${SEED.candidateId}`);
   await waitForApp(page);
   await page.getByRole("button", { name: t.ai.analyze }).click();
   await expect(page).toHaveURL(/\/plans$/);
@@ -374,7 +377,7 @@ test("pro: locked Max features point to plans, saved searches list", async ({ pa
 test("max: analysis, compare and profile review pages", async ({ page, request }) => {
   await setDevPlan(request, "max");
 
-  await page.goto(`/user/${SEED.sarahId}`);
+  await page.goto(`/user/${SEED.candidateId}`);
   await waitForApp(page);
   await page.getByRole("button", { name: t.ai.analyze }).click();
   await expect(page).toHaveURL(/\/analysis$/);

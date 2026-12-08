@@ -21,9 +21,15 @@ let mocked = false;
 // true even in a plain browser. Remember that this tab runs the dev mock.
 const MOCK_KEY = "cadry:dev-mock";
 
-// Matches the seeded main dev account (telegramId 1 → Savva). The API
-// accepts this unsigned initData only with ALLOW_UNSIGNED_INIT_DATA=true.
-const DEV_USER = { id: 1, first_name: "Savva", username: "savva", language_code: "ru" };
+// The dev account from apps/api/.env (DEV_TELEGRAM_*), the same one the seed
+// keeps and the tests sign in as. The API accepts this unsigned initData only
+// with ALLOW_UNSIGNED_INIT_DATA=true.
+const DEV_USER = __DEV_TELEGRAM_USER__ ?? {
+  id: 1,
+  first_name: "Dev",
+  username: "dev_user",
+  language_code: "ru",
+};
 
 function mockDevEnv() {
   const noInsets = { left: 0, top: 0, bottom: 0, right: 0 } as const;
