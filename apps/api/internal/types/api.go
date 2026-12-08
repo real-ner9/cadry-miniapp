@@ -311,3 +311,14 @@ type ProfileReview struct {
 	Strengths    []string `json:"strengths"`
 	Improvements []string `json:"improvements"`
 }
+
+// ResumeProfile is what a resume says about its owner, to prefill the profile
+// form. Fields the resume doesn't state are empty (0 for experience).
+type ResumeProfile struct {
+	Name       string   `json:"name"`
+	Title      string   `json:"title"`
+	Location   string   `json:"location"`
+	Experience int      `json:"experience"`
+	Skills     []string `json:"skills"`
+	Bio        string   `json:"bio"`
+}

@@ -95,6 +95,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/ai/compare", a.auth(a.handleCompare))
 	mux.HandleFunc("POST /api/ai/vacancy-draft", a.auth(a.handleVacancyDraft))
 	mux.HandleFunc("POST /api/ai/profile-review", a.auth(a.handleProfileReview))
+	mux.HandleFunc("POST /api/ai/resume-profile", a.auth(a.handleResumeProfile))
 
 	mux.HandleFunc("GET /api/saved-searches", a.auth(a.handleListSavedSearches))
 	mux.HandleFunc("POST /api/saved-searches", a.auth(a.handleCreateSavedSearch))

@@ -121,6 +121,16 @@ export interface ProfileReview {
   improvements: string[];
 }
 
+/** What a resume says about its owner, to prefill the profile form; "" / 0 when it doesn't say */
+export interface ResumeProfile {
+  name: string;
+  title: string;
+  location: string;
+  experience: number;
+  skills: string[];
+  bio: string;
+}
+
 export interface ProfileViewsSummary {
   /** Unique viewers over the last 30 days */
   views30d: number;

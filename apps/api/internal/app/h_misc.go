@@ -490,6 +490,41 @@ func (a *App) handleProfileReview(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// POST /api/ai/resume-profile — the profile form's fields read from the
+// caller's uploaded resume. Free on every plan and not metered: it runs on the
+// cheapest model, once per resume text (cached), and uploads are rate limited.
+func (a *App) handleResumeProfile(w http.ResponseWriter, r *http.Request) {
+	if !a.aiEnabled(r) {
+		a.aiUnavailable(w)
+		return
+	}
+	ctx := r.Context()
+	var text *string
+	if err := a.db.QueryRow(ctx, `SELECT "resumeText" FROM "User" WHERE "id" = $1`, userID(r)).Scan(&text); err != nil {
+		fail(w, http.StatusNotFound, "User not found")
+		return
+	}
+	if text == nil || strings.TrimSpace(*text) == "" {
+		fail(w, http.StatusBadRequest, "No resume text")
+		return
+	}
+	key := hashKey("resume-profile", *text)
+	if hit, found := a.aiCache.get(key); found {
+		ok(w, hit)
+		return
+	}
+	profile, err := a.ai.ExtractProfile(ctx, *text)
+	if err != nil || profile == nil {
+		if err != nil {
+			slog.Error("ai feature failed", "kind", "resumeProfile", "err", err)
+		}
+		fail(w, http.StatusBadGateway, "AI could not answer, please try again")
+		return
+	}
+	a.aiCache.set(key, profile)
+	ok(w, profile)
+}
+
 // ── saved searches ──────────────────────────────────────────────────────────
 
 const savedSearchColumns = `s."id", s."query", s."vacancyId", v."title", s."createdAt", s."lastCheckedAt", coalesce(cardinality(s."notifiedUserIds"), 0)`

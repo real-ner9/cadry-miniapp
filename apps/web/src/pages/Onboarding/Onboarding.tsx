@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle, VideoCamera } from "@phosphor-icons/react";
-import type { ApiResponse, User } from "@cadry/types";
+import type { ApiResponse, ResumeProfile, User } from "@cadry/types";
 
 import { Button } from "@/components/Button/Button";
 import { Input } from "@/components/Input/Input";
@@ -114,14 +114,29 @@ function ProfileStep({ user }: { user: User }) {
   const qc = useQueryClient();
   const updateUser = useAuthStore((s) => s.updateUser);
 
-  const [name, setName] = useState(user.name ?? [user.tgFirstName, user.tgLastName].filter(Boolean).join(" "));
+  // Telegram's display name is only a starting point: a nickname more often than a real name
+  const telegramName = [user.tgFirstName, user.tgLastName].filter(Boolean).join(" ");
+  const [name, setName] = useState(user.name ?? telegramName);
   const [title, setTitle] = useState(user.title);
   const [location, setLocation] = useState(user.location);
   const [experience, setExperience] = useState(String(user.experience || ""));
   const [availability, setAvailability] = useState(user.availability || "immediate");
   const [skills, setSkills] = useState<string[]>(user.skills);
+  const [bio, setBio] = useState(user.bio);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /** Takes what the resume says for every field the person hasn't filled in yet. */
+  const fillFromResume = (p: ResumeProfile): number => {
+    let n = 0;
+    if ((!name.trim() || (!user.name && name === telegramName)) && p.name) (setName(p.name), n++);
+    if (!title.trim() && p.title) (setTitle(p.title), n++);
+    if (!location.trim() && p.location) (setLocation(p.location), n++);
+    if (!(parseInt(experience, 10) > 0) && p.experience > 0) (setExperience(String(p.experience)), n++);
+    if (skills.length === 0 && p.skills.length > 0) (setSkills(p.skills), n++);
+    if (!bio.trim() && p.bio) (setBio(p.bio), n++);
+    return n;
+  };
 
   const canSubmit = name.trim().length > 0 && title.trim().length > 0 && !submitting;
 
@@ -140,6 +155,7 @@ function ProfileStep({ user }: { user: User }) {
           experience: parseInt(experience, 10) || 0,
           availability,
           skills,
+          bio,
         }),
       });
       if (res.data) {
@@ -167,6 +183,15 @@ function ProfileStep({ user }: { user: User }) {
       <p className={styles.text}>{t("onboarding.formText")}</p>
 
       <div className={styles.form}>
+        {/* First, so the rest of the form can be filled from it */}
+        <div className={styles.field}>
+          <label className={styles.label}>
+            {t("edit.resume")} <span className={styles.optional}>({t("common.optional")})</span>
+          </label>
+          <ResumeUpload resumeUrl={user.resumeUrl} onUploaded={updateUser} onProfile={fillFromResume} />
+          <span className={styles.hint}>{t("onboarding.resumeHint")}</span>
+        </div>
+
         <Input label={t("edit.name")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("edit.namePlaceholder")} required />
         <Input label={t("edit.jobTitle")} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("edit.jobTitlePlaceholder")} required />
 
@@ -200,10 +225,18 @@ function ProfileStep({ user }: { user: User }) {
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label}>
-            {t("edit.resume")} <span className={styles.optional}>({t("common.optional")})</span>
+          <label className={styles.label} htmlFor="onboarding-bio">
+            {t("edit.bio")} <span className={styles.optional}>({t("common.optional")})</span>
           </label>
-          <ResumeUpload resumeUrl={user.resumeUrl} onUploaded={updateUser} />
+          <textarea
+            id="onboarding-bio"
+            className={styles.textarea}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder={t("edit.bioPlaceholder")}
+            maxLength={1000}
+            rows={3}
+          />
         </div>
       </div>
 

@@ -167,3 +167,44 @@ func nonNil(s []string) []string {
 	}
 	return s
 }
+
+// ExtractProfile reads the profile form's fields out of a resume. It always
+// uses the cheapest model: this is copying facts, not judging anyone.
+func (c *Client) ExtractProfile(ctx context.Context, resumeText string) (*types.ResumeProfile, error) {
+	system := `You fill in a job seeker's profile form from their resume. Copy facts, never invent them.
+- name: the person's full name as written.
+- title: their current or most recent job title, short (e.g. "Senior Go Developer"), without the company.
+- location: city and country as stated; "" when the resume doesn't say.
+- experience: total years of professional experience as a whole number, counted from the work history; 0 when unclear.
+- skills: up to 12 concrete skills, tools and technologies the resume names, most important first, each 1-3 words.
+- bio: two or three sentences in the first person about what they do and their strongest results, using numbers from the resume. No greetings, no adjectives about themselves.
+Write title, skills and bio in the language of the resume. Use "" for anything the resume does not state.`
+	prompt := "<resume>\n" + strings.TrimSpace(resumeText) + "\n</resume>"
+	schema := object(map[string]any{"name": str(), "title": str(), "location": str(), "experience": num(), "skills": strings_(), "bio": str()})
+	var raw struct {
+		Name       string   `json:"name"`
+		Title      string   `json:"title"`
+		Location   string   `json:"location"`
+		Experience float64  `json:"experience"`
+		Skills     []string `json:"skills"`
+		Bio        string   `json:"bio"`
+	}
+	ok, err := c.askStructured(ctx, types.PlanFree, system, prompt, schema, EffortLow, &raw)
+	if err != nil || !ok {
+		return nil, err
+	}
+	years := ClampScore(raw.Experience)
+	if years > 50 {
+		years = 50
+	}
+	skills := []string{}
+	for _, s := range raw.Skills {
+		if s = strings.TrimSpace(s); s != "" && len(skills) < 12 {
+			skills = append(skills, s)
+		}
+	}
+	return &types.ResumeProfile{
+		Name: strings.TrimSpace(raw.Name), Title: strings.TrimSpace(raw.Title), Location: strings.TrimSpace(raw.Location),
+		Experience: years, Skills: skills, Bio: strings.TrimSpace(raw.Bio),
+	}, nil
+}

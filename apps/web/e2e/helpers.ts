@@ -89,6 +89,27 @@ export async function setDevPlan(request: APIRequestContext, plan: "free" | "pro
   expect(r.status).toBe(200);
 }
 
+/**
+ * Tops the dev account's shortlist up to `atLeast` people. Tests remove
+ * entries, so they can't count on the ones the seed made.
+ */
+export async function ensureShortlist(request: APIRequestContext, atLeast: number): Promise<void> {
+  const token = await apiLogin(request);
+  const listed = (await api(request, token, "get", "/shortlist")).json.data as unknown[];
+  let missing = atLeast - listed.length;
+  if (missing <= 0) return;
+  const me = await whoAmI(request, token);
+  const people = (await api(request, token, "get", "/search/people?q=")).json.data.users as { id: string; shortlist: unknown }[];
+  for (const person of people) {
+    if (missing === 0) break;
+    if (person.shortlist || person.id === me.id) continue;
+    const r = await api(request, token, "put", `/shortlist/${person.id}`, { stage: "new" });
+    expect(r.status).toBe(200);
+    missing--;
+  }
+  expect(missing, "not enough people to shortlist").toBe(0);
+}
+
 /** Fails when the page scrolls horizontally — the classic mobile layout bug. */
 export async function expectNoHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(() => {

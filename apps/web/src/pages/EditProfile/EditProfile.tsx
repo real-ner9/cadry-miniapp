@@ -249,6 +249,19 @@ export function EditProfile() {
               setResumeUrl(user.resumeUrl);
               updateUser(user);
             }}
+            onProfile={(p) => {
+              // Only the empty fields: what the person wrote themselves stays
+              const next = { ...form };
+              let n = 0;
+              if (!next.name.trim() && p.name) ((next.name = p.name), n++);
+              if (!next.title.trim() && p.title) ((next.title = p.title), n++);
+              if (!next.location.trim() && p.location) ((next.location = p.location), n++);
+              if (!next.bio.trim() && p.bio) ((next.bio = p.bio), n++);
+              if (!(parseInt(next.experience, 10) > 0) && p.experience > 0) ((next.experience = String(p.experience)), n++);
+              if (skills.length === 0 && p.skills.length > 0) (setSkills(p.skills), n++);
+              setForm(next);
+              return n;
+            }}
           />
         </div>
 

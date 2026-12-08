@@ -173,6 +173,34 @@
   color: $textMuted;
 }
 
+.hint {
+  font-size: $fontSize12;
+  color: $textMuted;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: $space3 $space4;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusSm;
+  background: $glassBg;
+  color: $textPrimary;
+  font-size: $fontSize14;
+  line-height: 1.6;
+  resize: vertical;
+  transition: border-color $transitionBase;
+
+  &:focus {
+    outline: none;
+    border-color: $accentPurple;
+  }
+
+  &::placeholder {
+    color: $textMuted;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

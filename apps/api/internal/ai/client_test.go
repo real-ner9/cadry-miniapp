@@ -193,3 +193,29 @@ func TestBlankRankingIsTreatedAsNoResult(t *testing.T) {
 		t.Fatalf("no fits is a valid answer: m=%v ok=%v err=%v", m, ok, err)
 	}
 }
+
+func TestExtractProfileUsesTheCheapestModelAndCleansTheReply(t *testing.T) {
+	f := newFakeClaude(t)
+	f.reply = `{"name":" Ann Lee ","title":"Go Developer","location":"","experience":61.4,"skills":["Go"," ","Kafka"],"bio":"I build billing."}`
+	p, err := f.client().ExtractProfile(context.Background(), "ANN LEE\nGo Developer\n7 years")
+	if err != nil || p == nil {
+		t.Fatalf("extract: %+v %v", p, err)
+	}
+	if p.Name != "Ann Lee" || p.Title != "Go Developer" || p.Location != "" || p.Experience != 50 || len(p.Skills) != 2 || p.Bio != "I build billing." {
+		t.Errorf("profile: %+v", p)
+	}
+	if f.body["model"] != PlanModels[types.PlanFree] {
+		t.Errorf("model %v", f.body["model"])
+	}
+	msgs := f.body["messages"].([]any)
+	prompt := msgs[0].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(prompt, "<resume>\nANN LEE") {
+		t.Errorf("prompt: %q", prompt)
+	}
+
+	// a refusal or an unparsable reply is "nothing to fill", not an error
+	f.reply = "sorry"
+	if p, err := f.client().ExtractProfile(context.Background(), "x"); p != nil || err != nil {
+		t.Errorf("bad reply: %+v %v", p, err)
+	}
+}

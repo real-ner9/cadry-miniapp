@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { t, SEED, OTHER_USER, whoAmI, resetDevUser, setDevPlan, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
+import { t, SEED, OTHER_USER, whoAmI, resetDevUser, setDevPlan, ensureShortlist, waitForApp, shot, apiLogin, api, tinyPdf } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -272,7 +272,8 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
   await cleanup();
 });
 
-test("shortlist: stages and removal", async ({ page }) => {
+test("shortlist: stages and removal", async ({ page, request }) => {
+  await ensureShortlist(request, 2);
   await page.goto("/shortlist");
   await waitForApp(page);
   await expect(page.locator("header").getByText(t.shortlist.title)).toBeVisible();
@@ -385,6 +386,7 @@ test("max: analysis, compare and profile review pages", async ({ page, request }
   await expect(page.getByText(t.ai.error)).toBeVisible();
   await expect(page.getByRole("button", { name: t.common.retry })).toBeVisible();
 
+  await ensureShortlist(request, 3);
   await page.goto("/shortlist");
   await waitForApp(page);
   await page.getByRole("button", { name: t.compare.start }).click();

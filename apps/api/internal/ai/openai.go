@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -95,10 +96,15 @@ func (o *openAI) askStructured(ctx context.Context, plan types.Plan, system, pro
 				Refusal string `json:"refusal"`
 			} `json:"message"`
 		} `json:"choices"`
+		Usage struct {
+			In  int `json:"prompt_tokens"`
+			Out int `json:"completion_tokens"`
+		} `json:"usage"`
 	}
 	if err := json.Unmarshal(raw, &reply); err != nil || len(reply.Choices) == 0 {
 		return false, nil
 	}
+	slog.Info("ai request", "model", o.models[plan], "inputTokens", reply.Usage.In, "outputTokens", reply.Usage.Out)
 	msg := reply.Choices[0].Message
 	if msg.Refusal != "" {
 		return false, nil

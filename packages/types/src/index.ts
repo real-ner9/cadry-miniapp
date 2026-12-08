@@ -47,6 +47,7 @@ export type {
   CompareResult,
   VacancyDraft,
   ProfileReview,
+  ResumeProfile,
   ProfileViewsSummary,
 } from "./billing.js";
 export { PLANS, PLAN_LIMITS, PLAN_LIMIT_ERROR, planHas } from "./billing.js";
