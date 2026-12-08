@@ -73,16 +73,54 @@
   flex-shrink: 0;
 }
 
-.stageSelect {
-  appearance: none;
-  padding: $space1 $space3;
+// Every stage chip is the same size whatever the word in it.
+.stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 116px;
+  height: 30px;
+  padding: 0 $space2;
   border-radius: $radiusFull;
-  border: $borderWidth solid $glassBorder;
-  background: $glassBg;
+  border: $borderWidth solid color-mix(in srgb, currentColor 35%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
   font-size: $fontSize12;
   font-weight: 600;
-  color: $textSecondary;
+  line-height: 1;
   cursor: pointer;
+
+  &:focus-within {
+    outline: 2px solid $accentPurple;
+    outline-offset: 2px;
+  }
+}
+
+.stageDot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.stageLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stageSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+  // 16px keeps iOS from zooming the page when the picker opens
+  font-size: 16px;
 
   option {
     background: $bgSurface;
@@ -96,22 +134,18 @@
 
 .contacted {
   color: #7dd3fc;
-  border-color: rgba(125, 211, 252, 0.4);
 }
 
 .interview {
   color: $accentTeal;
-  border-color: rgba(255, 209, 129, 0.4);
 }
 
 .offer {
   color: $success;
-  border-color: rgba(52, 211, 153, 0.4);
 }
 
 .rejected {
   color: $danger;
-  border-color: rgba(248, 113, 113, 0.4);
 }
 
 .removeBtn {

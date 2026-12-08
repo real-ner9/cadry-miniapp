@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { User } from "@cadry/types";
@@ -14,6 +15,8 @@ export function Resume() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const goBack = useBackNavigation(`/user/${id}`);
+
+  const [view, setView] = useState<"original" | "text">("original");
 
   useHeader({ title: t("resume.title"), onBack: goBack, autoHide: true }, [goBack, t]);
 
@@ -67,9 +70,35 @@ export function Resume() {
     </>
   ) : null;
 
+  const both = Boolean(user.resumeUrl && user.resumeText);
+
   return (
     <div className={styles.resume}>
-      {user.resumeUrl ? <PdfView url={user.resumeUrl} fallback={text} /> : text}
+      {both && (
+        <div className={styles.switch} role="tablist">
+          {(["original", "text"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={view === v}
+              className={view === v ? styles.switchOn : ""}
+              onClick={() => setView(v)}
+            >
+              {t(`resume.${v}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {user.resumeUrl && view === "original" ? (
+        <div className={styles.viewer}>
+          <PdfView url={user.resumeUrl} fallback={text} />
+          <p className={styles.hint}>{t("resume.zoomHint")}</p>
+        </div>
+      ) : (
+        text
+      )}
 
       {user.resumeUrl && (
         <div className={styles.actions}>

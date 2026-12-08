@@ -1,58 +1,188 @@
 @use "../../styles/variables" as *;
 
 .pdf {
+  position: relative;
   width: 100%;
 }
 
-.pages {
-  display: flex;
-  flex-direction: column;
-  gap: $space3;
-  cursor: zoom-in;
+// Sideways scroll appears only when zoomed in; up and down is the page's own scroll.
+.scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  border-radius: $radiusMd;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   &[hidden] {
     display: none;
   }
 }
 
-.page {
-  display: block;
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
   width: 100%;
-  height: auto;
-  border-radius: $radiusMd;
-  background: #fff;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
 
-.zoomed {
-  overflow-x: auto;
-  cursor: zoom-out;
+.sheet {
+  overflow: hidden;
   border-radius: $radiusMd;
+  background: #fff;
 
-  .page {
-    width: 220%;
+  canvas {
+    display: block;
+    height: auto;
     max-width: none;
   }
 }
 
-// An empty sheet of A4 while the file loads.
-.skeleton {
+.zoomBar {
+  position: sticky;
+  bottom: var(--pdf-bar-bottom, #{$space4});
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  margin: $space3 auto 0;
+  padding: 4px;
+  border-radius: $radiusFull;
+  border: $borderWidth solid $glassBorder;
+  background: color-mix(in srgb, $bgSurface 88%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $textPrimary;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    &:active:not(:disabled) {
+      background: $glassBg;
+    }
+  }
+}
+
+.zoomValue {
+  min-width: 48px;
+  text-align: center;
+  font-size: $fontSize13;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: $textSecondary;
+}
+
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space4;
+}
+
+.paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.6%;
   width: 100%;
   aspect-ratio: 210 / 297;
+  padding: 9% 8%;
+  overflow: hidden;
   border-radius: $radiusMd;
-  background: linear-gradient(100deg, $bgSurface 30%, $glassBg 50%, $bgSurface 70%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
+  border: $borderWidth solid $glassBorder;
+  background: $glassBg;
+}
+
+.line {
+  flex-shrink: 0;
+  height: 1.7%;
+  border-radius: $radiusFull;
+  background: linear-gradient(90deg, $glassBorder 0%, color-mix(in srgb, $accentPurple 45%, $glassBorder) 50%, $glassBorder 100%);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s ease-in-out infinite, appear 0.4s ease-out backwards;
+}
+
+.centre {
+  align-self: center;
+}
+
+.heading {
+  height: 2.2%;
+  background: color-mix(in srgb, $accentPurple 55%, transparent);
+  animation: appear 0.4s ease-out backwards;
+}
+
+.gap {
+  flex-shrink: 0;
+  height: 1.2%;
+}
+
+.beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, $accentPurple 16%, transparent) 85%, color-mix(in srgb, $accentPurple 70%, transparent) 100%);
+  border-bottom: 1px solid color-mix(in srgb, $accentPurple 80%, transparent);
+  animation: scan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+.caption {
+  font-size: $fontSize13;
+  color: $textSecondary;
 }
 
 @keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
   to {
-    background-position: -200% 0;
+    background-position: 0 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(360%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
+  .line,
+  .heading,
+  .beam {
     animation: none;
+  }
+
+  .beam {
+    display: none;
   }
 }

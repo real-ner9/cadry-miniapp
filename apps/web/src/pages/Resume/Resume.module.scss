@@ -12,6 +12,53 @@
   }
 }
 
+.switch {
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  margin: 0 auto $space4;
+  padding: 3px;
+  border-radius: $radiusFull;
+  border: $borderWidth solid $glassBorder;
+  background: $glassBg;
+
+  button {
+    padding: 6px $space4;
+    border: 0;
+    border-radius: $radiusFull;
+    background: transparent;
+    font-size: $fontSize13;
+    font-weight: 600;
+    color: $textSecondary;
+    cursor: pointer;
+  }
+
+  .switchOn {
+    background: $accentPurple;
+    color: #fff;
+  }
+}
+
+// On a phone the sheet runs almost edge to edge: every pixel of width is letter size.
+.viewer {
+  --pdf-bar-bottom: calc(#{$mobileNavHeight} + env(safe-area-inset-bottom, 0px) + #{$space4});
+
+  @include tablet {
+    margin: 0 calc(6px - #{$space4});
+  }
+}
+
+.hint {
+  margin-top: $space3;
+  text-align: center;
+  font-size: $fontSize12;
+  color: $textSecondary;
+
+  @media (hover: hover) {
+    display: none;
+  }
+}
+
 .header {
   @include moduleHeader;
   border-radius: $radiusMd $radiusMd 0 0;

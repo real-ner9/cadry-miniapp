@@ -191,7 +191,13 @@
     "noResume": "No resume available",
     "noResumeHint": "This user hasn't uploaded a resume yet.",
     "download": "Download PDF",
-    "backToProfile": "Back to profile"
+    "backToProfile": "Back to profile",
+    "opening": "Opening the resume…",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "original": "Original",
+    "text": "As text",
+    "zoomHint": "Double tap or pinch to zoom"
   },
   "person": {
     "match": "Match",

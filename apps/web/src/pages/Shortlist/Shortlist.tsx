@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BookmarkSimple, CheckSquare, LockSimple, Scales, Square, X } from "@phosphor-icons/react";
+import { BookmarkSimple, CaretDown, CheckSquare, LockSimple, Scales, Square, X } from "@phosphor-icons/react";
 import type { ShortlistEntry, ShortlistStage } from "@cadry/types";
 import { SHORTLIST_STAGES } from "@cadry/types";
 
@@ -150,18 +150,24 @@ function ShortlistRow({
 
       {!picking && (
         <div className={styles.controls}>
-          <select
-            className={`${styles.stageSelect} ${styles[entry.stage]}`}
-            value={entry.stage}
-            onChange={(e) => upsert.mutate({ candidateId: entry.candidateId, stage: e.target.value as ShortlistStage })}
-            aria-label={t("shortlist.stage")}
-          >
-            {SHORTLIST_STAGES.map((s) => (
-              <option key={s} value={s}>
-                {t(`shortlist.stages.${s}`)}
-              </option>
-            ))}
-          </select>
+          {/* The chip is drawn by us; the native select lies invisible on top and opens the system picker. */}
+          <label className={`${styles.stage} ${styles[entry.stage]}`}>
+            <span className={styles.stageDot} aria-hidden="true" />
+            <span className={styles.stageLabel}>{t(`shortlist.stages.${entry.stage}`)}</span>
+            <CaretDown size={12} weight="bold" aria-hidden="true" />
+            <select
+              className={styles.stageSelect}
+              value={entry.stage}
+              onChange={(e) => upsert.mutate({ candidateId: entry.candidateId, stage: e.target.value as ShortlistStage })}
+              aria-label={t("shortlist.stage")}
+            >
+              {SHORTLIST_STAGES.map((s) => (
+                <option key={s} value={s}>
+                  {t(`shortlist.stages.${s}`)}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             type="button"
             className={styles.removeBtn}
