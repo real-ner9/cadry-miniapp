@@ -48,6 +48,15 @@ func New(next slog.Handler, label string, send Sender) *Handler {
 	return &Handler{Handler: next, state: &state{send: send, label: label, now: time.Now, last: map[string]time.Time{}}}
 }
 
+// Install makes the alerting handler the process default. It logs to stderr
+// through its own text handler: wrapping slog.Default().Handler() and setting
+// the result as the default deadlocks on the first record, because Go's
+// default handler writes through the log package, which SetDefault points
+// back at the new handler.
+func Install(label string, send Sender) {
+	slog.SetDefault(slog.New(New(slog.NewTextHandler(os.Stderr, nil), label, send)))
+}
+
 func (h *Handler) Handle(ctx context.Context, r slog.Record) error {
 	if r.Level >= slog.LevelError {
 		if text, ok := h.state.admit(h.format(r)); ok {

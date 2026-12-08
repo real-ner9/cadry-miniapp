@@ -123,7 +123,7 @@ func alertErrors(cfg *config.Config, bot *tg.Client) {
 		}
 		return failed
 	}
-	slog.SetDefault(slog.New(alert.New(slog.Default().Handler(), label, send)))
+	alert.Install(label, send)
 	slog.Info("error alerts on", "recipients", len(cfg.AlertIDs))
 }
 

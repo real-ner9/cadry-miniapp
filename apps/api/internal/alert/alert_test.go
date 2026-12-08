@@ -76,3 +76,35 @@ func TestHourlyCap(t *testing.T) {
 		t.Fatal("the last alert doesn't say the limit was reached")
 	}
 }
+
+// Installing the handler as the default must not hang logging: this is the
+// path production takes, and a deadlock here stops the server before it listens.
+func TestInstallDoesNotDeadlock(t *testing.T) {
+	before := slog.Default()
+	t.Cleanup(func() { slog.SetDefault(before) })
+
+	sent := make(chan string, 4)
+	Install("test", func(_ context.Context, text string) error {
+		sent <- text
+		return nil
+	})
+	done := make(chan struct{})
+	go func() {
+		slog.Info("error alerts on")
+		slog.Error("boom", "err", "x")
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("logging through the installed handler deadlocked")
+	}
+	select {
+	case text := <-sent:
+		if !strings.Contains(text, "boom") {
+			t.Fatalf("text = %q", text)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("no alert")
+	}
+}
