@@ -24,7 +24,7 @@ type App struct {
 	cfg         *config.Config
 	db          *pgxpool.Pool
 	s3          *storage.Store
-	ai          *ai.Client // nil when ANTHROPIC_API_KEY isn't set
+	ai          *ai.Client // nil when the AI provider has no key
 	transcriber ai.Transcriber
 	bot         *Bot // nil when the bot is off
 

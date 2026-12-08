@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -24,6 +25,7 @@ import (
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/db"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/storage"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/tg"
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/types"
 )
 
 func main() {
@@ -67,7 +69,7 @@ func run() error {
 		Config:      cfg,
 		DB:          pool,
 		Store:       storage.New(cfg.S3Endpoint, cfg.S3Bucket, cfg.S3AccessKey, cfg.S3SecretKey),
-		AI:          ai.New(cfg.AnthropicAPIKey),
+		AI:          aiClient(cfg),
 		Transcriber: &ai.HTTPTranscriber{APIKey: cfg.TranscribeAPIKey, BaseURL: cfg.TranscribeBaseURL, Model: cfg.TranscribeModel},
 	}
 	if cfg.BotToken != "" {
@@ -138,4 +140,18 @@ func healthcheck() int {
 		return 1
 	}
 	return 0
+}
+
+// aiClient picks who answers AI requests: Claude, or OpenAI with AI_PROVIDER=openai.
+func aiClient(cfg *config.Config) *ai.Client {
+	if cfg.AIProvider != "openai" {
+		return ai.New(cfg.AnthropicAPIKey)
+	}
+	models := map[types.Plan]string{}
+	for i, plan := range []types.Plan{types.PlanFree, types.PlanPro, types.PlanMax} {
+		if i < len(cfg.OpenAIModels) {
+			models[plan] = strings.TrimSpace(cfg.OpenAIModels[i])
+		}
+	}
+	return ai.NewOpenAI(cfg.OpenAIAPIKey, cfg.OpenAIBaseURL, models)
 }

@@ -1,4 +1,4 @@
-// Package ai talks to Claude: candidate ranking, analysis, comparison,
+// Package ai talks to Claude (or, with AI_PROVIDER=openai, to an OpenAI-compatible API): candidate ranking, analysis, comparison,
 // vacancy drafts and profile reviews, each as one structured-output request.
 // Speech-to-text of video notes lives here too (transcribe.go).
 package ai
@@ -33,7 +33,8 @@ const (
 
 // Client is nil-safe: a nil *Client means AI is off.
 type Client struct {
-	api anthropic.Client
+	api    anthropic.Client
+	openai *openAI // set when another provider answers instead of Claude
 }
 
 // New returns a client, or nil when no key is configured. Extra options are
@@ -73,6 +74,9 @@ func LanguageRule(lang string) string {
 // parse, so callers can fall back. Paid models get Anthropic's server-side
 // fallback: a policy decline is re-served by another model in the same call.
 func (c *Client) askStructured(ctx context.Context, plan types.Plan, system, prompt string, schema map[string]any, effort Effort, out any) (bool, error) {
+	if c.openai != nil {
+		return c.openai.askStructured(ctx, plan, system, prompt, schema, effort, out)
+	}
 	model := PlanModels[plan]
 	params := anthropic.BetaMessageNewParams{
 		Model:     anthropic.Model(model),

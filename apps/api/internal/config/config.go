@@ -43,6 +43,12 @@ type Config struct {
 	AllowUnsignedInitData bool
 
 	AnthropicAPIKey string
+	// AIProvider is "anthropic" (default) or "openai"
+	AIProvider    string
+	OpenAIAPIKey  string
+	OpenAIBaseURL string
+	// OpenAIModels: free, pro, max; empty entries keep the defaults
+	OpenAIModels []string
 
 	TranscribeAPIKey  string
 	TranscribeBaseURL string
@@ -148,6 +154,10 @@ func Load() (*Config, error) {
 		AlertIDs:              alerts,
 		AllowUnsignedInitData: allowUnsigned,
 		AnthropicAPIKey:       get("ANTHROPIC_API_KEY"),
+		AIProvider:            strings.ToLower(or(get("AI_PROVIDER"), "anthropic")),
+		OpenAIAPIKey:          get("OPENAI_API_KEY"),
+		OpenAIBaseURL:         or(get("OPENAI_BASE_URL"), "https://api.openai.com/v1"),
+		OpenAIModels:          strings.Split(get("OPENAI_MODELS"), ","),
 		TranscribeAPIKey:      transcribeKey,
 		TranscribeBaseURL:     strings.TrimRight(or(get("TRANSCRIBE_BASE_URL"), "https://api.openai.com/v1"), "/"),
 		TranscribeModel:       or(get("TRANSCRIBE_MODEL"), "gpt-4o-mini-transcribe"),
