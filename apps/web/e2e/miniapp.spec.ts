@@ -420,4 +420,14 @@ test("max: analysis, compare and profile review pages", async ({ page, request }
   await page.getByRole("button", { name: t.draft.run }).click();
   await expect(page.getByText(t.draft.failed)).toBeVisible();
   await expect(page.getByPlaceholder(t.jobs.descriptionPlaceholder)).toHaveValue("Senior Go developer, remote");
+
+  // A job description file works the same way: its text is read on the server
+  await page.goto("/vacancy/new");
+  await waitForApp(page);
+  await page.getByTestId("vacancy-file").setInputFiles({
+    name: "job.pdf",
+    mimeType: "application/pdf",
+    buffer: tinyPdf("Cadry QA vacancy from a file"),
+  });
+  await expect(page.getByPlaceholder(t.jobs.descriptionPlaceholder)).toHaveValue(/Cadry QA vacancy from a file/);
 });

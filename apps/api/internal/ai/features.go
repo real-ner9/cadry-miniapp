@@ -117,7 +117,8 @@ a few words, a rough brief, or a ready job description pasted from another site.
 - title: the role, at most 80 characters, no emoji.
 - description: plain text, no markdown headings or asterisks. Short intro, then sections for tasks,
   requirements, nice to have and conditions, each a heading line in the reply language followed by lines
-  starting with "• ". At most 2500 characters. Keep every fact the input gives (salary, stack, schedule, company).
+  starting with "• ". In Russian the headings are exactly "Задачи", "Требования", "Будет плюсом", "Условия";
+  in English "Responsibilities", "Requirements", "Nice to have", "Conditions". At most 2500 characters. Keep every fact the input gives (salary, stack, schedule, company).
   When the input is only a few words, fill tasks and requirements with what is standard for that role and
   level, and leave out conditions: never invent salary, company names, benefits or numbers.
 - type: employment type; fulltime when the input does not say.

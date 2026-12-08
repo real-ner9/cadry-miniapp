@@ -322,7 +322,7 @@
   },
   "draft": {
     "title": "Who are you looking for?",
-    "subtitle": "Type a few words or paste a ready job description. We'll write the title, the description and the questions for applicants.",
+    "subtitle": "Upload the job description, paste its text or just type a few words. We'll write the title, the description and the questions for applicants.",
     "placeholder": "For example: Senior Go developer for a fintech, remote, 4+ years",
     "run": "Create the vacancy",
     "running": "Writing the vacancy…",
@@ -333,7 +333,12 @@
     "failed": "AI is unavailable right now. Fill the vacancy in by hand; your text is kept in the description.",
     "example1": "Senior Go developer for a fintech, remote",
     "example2": "Media buyer for gambling, Facebook, 2+ years",
-    "example3": "HR manager for an IT team, part-time"
+    "example3": "HR manager for an IT team, part-time",
+    "file": "Upload a job description",
+    "fileHint": "PDF, Word or a text file, up to 5 MB",
+    "fileFailed": "We couldn't read this file. PDF, Word (.docx) and text work; a scan without text doesn't. Paste the text into the field above.",
+    "or": "or describe it",
+    "reading": "Reading the file…"
   },
   "legal": {
     "privacy": "Privacy Policy",

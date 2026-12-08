@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowCounterClockwise, CheckCircle, Sparkle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, FileArrowUp, Sparkle } from "@phosphor-icons/react";
 import type {
   ApiResponse,
   Vacancy,
@@ -17,6 +17,7 @@ import { Select } from "@/components/Select/Select";
 import { LocationInput } from "@/components/LocationInput/LocationInput";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
+import { useFileUpload } from "@/hooks/useFileUpload";
 import { useCreateVacancy } from "@/hooks/mutations/useCreateVacancy";
 import { useUpdateVacancy } from "@/hooks/mutations/useUpdateVacancy";
 import { useUpgradeRedirect } from "@/hooks/useUpgradeRedirect";
@@ -26,6 +27,8 @@ import styles from "./CreateVacancy.module.scss";
 const TYPES: VacancyType[] = ["fulltime", "parttime", "contract", "freelance"];
 const EXAMPLES = ["example1", "example2", "example3"] as const;
 const MIN_BRIEF = 3;
+/** Job descriptions come as PDF most often, sometimes Word or a text file */
+const FILE_TYPES = ".pdf,.docx,.txt,.md,application/pdf,text/plain";
 
 interface CreateVacancyProps {
   /** Where to go after posting or saving (the workspace has its own vacancy page) */
@@ -70,8 +73,24 @@ export function CreateVacancy({
   /** The form holds what AI wrote and nobody has checked yet */
   const [written, setWritten] = useState(false);
 
-  const writeWithAi = async () => {
-    const text = brief.trim();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const { upload, uploading } = useFileUpload<{ text: string }>("/api/upload/vacancy-text");
+
+  // A file is read on the server and goes straight to the writer: pick it and that's all
+  const writeFromFile = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    try {
+      const { text } = await upload(file);
+      setBrief(text);
+      await writeWithAi(text);
+    } catch {
+      setError(t("draft.fileFailed"));
+    }
+  };
+
+  const writeWithAi = async (source = brief) => {
+    const text = source.trim();
     if (text.length < MIN_BRIEF) return;
     setStep("writing");
     setError(null);
@@ -132,10 +151,10 @@ export function CreateVacancy({
     }
   };
 
-  if (step === "writing") {
+  if (step === "writing" || uploading) {
     return (
       <div className={styles.page}>
-        <AiThinking title={t("draft.running")} hint={t("draft.runningHint")} />
+        <AiThinking title={uploading ? t("draft.reading") : t("draft.running")} hint={t("draft.runningHint")} />
       </div>
     );
   }
@@ -147,13 +166,31 @@ export function CreateVacancy({
         <div className={styles.brief}>
           <h1 className={styles.briefTitle}>{t("draft.title")}</h1>
           <p className={styles.subtitle}>{t("draft.subtitle")}</p>
+          <button type="button" className={styles.file} onClick={() => fileInput.current?.click()}>
+            <FileArrowUp size={22} />
+            <span>
+              <strong>{t("draft.file")}</strong>
+              <small>{t("draft.fileHint")}</small>
+            </span>
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept={FILE_TYPES}
+            hidden
+            data-testid="vacancy-file"
+            onChange={(e) => {
+              void writeFromFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <p className={styles.or}>{t("draft.or")}</p>
           <textarea
             className={`${styles.textarea} ${styles.briefInput}`}
             placeholder={t("draft.placeholder")}
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
-            rows={5}
-            autoFocus
+            rows={4}
           />
           {!brief.trim() && (
             <div className={styles.examples}>
@@ -164,9 +201,10 @@ export function CreateVacancy({
               ))}
             </div>
           )}
-          <Button variant="primary" size="lg" onClick={writeWithAi} disabled={!ready}>
+          <Button variant="primary" size="lg" onClick={() => writeWithAi()} disabled={!ready}>
             <Sparkle size={18} weight="fill" /> {t("draft.run")}
           </Button>
+          {error && <p className={styles.error}>{error}</p>}
           <button type="button" className={styles.manual} onClick={() => setStep("form")}>
             {t("draft.manual")}
           </button>

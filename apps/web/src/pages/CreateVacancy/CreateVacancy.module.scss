@@ -88,7 +88,7 @@
 }
 
 .briefInput {
-  min-height: 140px;
+  min-height: 112px;
   font-size: $fontSize16;
   border-radius: $radiusLg;
 }
@@ -110,6 +110,58 @@
   color: $textSecondary;
   text-align: left;
   cursor: pointer;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  padding: $space3 $space4;
+  border-radius: $radiusLg;
+  border: $borderWidth dashed $glassBorder;
+  background: $glassBg;
+  color: $textSecondary;
+  text-align: left;
+  cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+    color: $accentPurple;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  strong {
+    font-size: $fontSize14;
+    font-weight: 600;
+    color: $textPrimary;
+  }
+
+  small {
+    font-size: $fontSize12;
+    color: $textMuted;
+  }
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  font-size: $fontSize12;
+  color: $textMuted;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: $glassBorder;
+  }
 }
 
 .manual {

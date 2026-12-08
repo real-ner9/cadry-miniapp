@@ -703,6 +703,33 @@ describe("uploads", () => {
     ).toBe(404);
   });
 
+  it("reads the text of a job description file without storing it", async () => {
+    const pdf = await upload(
+      "/upload/vacancy-text",
+      new Blob([tinyPdf("Senior Go developer wanted")], { type: "application/pdf" }),
+      "job.pdf",
+      ann.token,
+    );
+    expect(pdf.status).toBe(200);
+    expect(pdf.json.data.text).toContain("Senior Go developer wanted");
+
+    const txt = await upload(
+      "/upload/vacancy-text",
+      new Blob(["Media buyer, remote"], { type: "text/plain" }),
+      "job.txt",
+      ann.token,
+    );
+    expect(txt.json.data.text).toBe("Media buyer, remote");
+
+    const png = await upload(
+      "/upload/vacancy-text",
+      new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], { type: "image/png" }),
+      "job.png",
+      ann.token,
+    );
+    expect(png.status).toBe(400);
+  });
+
   it("rejects non-PDF resumes and non-image avatars", async () => {
     const pdfAsPng = await upload(
       "/upload/resume",

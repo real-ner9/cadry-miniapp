@@ -66,6 +66,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	uploadLimit := a.newLimiter(minute, 20, nil)
 	mux.HandleFunc("POST /api/upload", a.auth(uploadLimit.wrap(a.handleUploadImage)))
 	mux.HandleFunc("POST /api/upload/resume", a.auth(uploadLimit.wrap(a.handleUploadResume)))
+	mux.HandleFunc("POST /api/upload/vacancy-text", a.auth(uploadLimit.wrap(a.handleVacancyText)))
 	mux.HandleFunc("GET /api/media/{key...}", a.handleMedia)
 
 	mux.HandleFunc("POST /api/search", a.handleSearch)
