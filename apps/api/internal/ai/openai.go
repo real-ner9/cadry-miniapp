@@ -16,9 +16,9 @@ import (
 // OpenAIModels are the defaults for AI_PROVIDER=openai, one per plan like
 // PlanModels. OPENAI_MODELS overrides them.
 var OpenAIModels = map[types.Plan]string{
-	types.PlanFree: "gpt-5-nano",
-	types.PlanPro:  "gpt-5-mini",
-	types.PlanMax:  "gpt-5",
+	types.PlanFree: "gpt-5.4-nano",
+	types.PlanPro:  "gpt-5.4-mini",
+	types.PlanMax:  "gpt-5.4",
 }
 
 // openAI is the alternative backend: the same structured requests sent to an
