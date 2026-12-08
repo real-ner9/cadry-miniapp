@@ -146,9 +146,7 @@ function ProfileStep({ user }: { user: User }) {
     }
   };
 
-  // Telegram's display name is only a starting point: a nickname more often than a real name
-  const telegramName = [user.tgFirstName, user.tgLastName].filter(Boolean).join(" ");
-  const [name, setName] = useState(user.name ?? telegramName);
+  const [name, setName] = useState(user.name ?? [user.tgFirstName, user.tgLastName].filter(Boolean).join(" "));
   const [title, setTitle] = useState(user.title);
   const [location, setLocation] = useState(user.location);
   const [experience, setExperience] = useState(String(user.experience || ""));
@@ -158,15 +156,19 @@ function ProfileStep({ user }: { user: User }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  /** Takes what the resume says for every field the person hasn't filled in yet. */
+  /**
+   * Uploading a resume means "fill this in for me": every field the resume
+   * states replaces what was in the form. Nothing is saved until the person
+   * submits, so they can still correct it.
+   */
   const fillFromResume = (p: ResumeProfile): number => {
     let n = 0;
-    if ((!name.trim() || (!user.name && name === telegramName)) && p.name) (setName(p.name), n++);
-    if (!title.trim() && p.title) (setTitle(p.title), n++);
-    if (!location.trim() && p.location) (setLocation(p.location), n++);
-    if (!(parseInt(experience, 10) > 0) && p.experience > 0) (setExperience(String(p.experience)), n++);
-    if (skills.length === 0 && p.skills.length > 0) (setSkills(p.skills), n++);
-    if (!bio.trim() && p.bio) (setBio(p.bio), n++);
+    if (p.name) (setName(p.name), n++);
+    if (p.title) (setTitle(p.title), n++);
+    if (p.location) (setLocation(p.location), n++);
+    if (p.experience > 0) (setExperience(String(p.experience)), n++);
+    if (p.skills.length > 0) (setSkills(p.skills), n++);
+    if (p.bio) (setBio(p.bio), n++);
     return n;
   };
 

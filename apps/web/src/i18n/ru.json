@@ -89,7 +89,7 @@
     "resume": "Резюме (PDF)",
     "uploadResume": "Загрузить PDF",
     "readingResume": "Читаем резюме…",
-    "filledFromResume": "Заполнили пустые поля из резюме. Проверьте, всё ли верно.",
+    "filledFromResume": "Заполнили анкету по резюме. Проверь, всё ли верно.",
     "replaceResume": "Заменить PDF",
     "currentResume": "Текущее резюме",
     "uploading": "Загружаем... {{percent}}%",

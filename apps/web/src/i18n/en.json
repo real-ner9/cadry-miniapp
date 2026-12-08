@@ -85,7 +85,7 @@
     "resume": "Resume (PDF)",
     "uploadResume": "Upload PDF",
     "readingResume": "Reading the resume…",
-    "filledFromResume": "Filled the empty fields from your resume. Check that it is right.",
+    "filledFromResume": "Filled the form from your resume. Check that it is right.",
     "replaceResume": "Replace PDF",
     "currentResume": "Current resume",
     "uploading": "Uploading... {{percent}}%",
