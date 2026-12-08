@@ -3,11 +3,17 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 
-import { initTelegram, getInitDataRaw, getTelegramLanguage, isInTelegram } from "./telegram/init";
+import {
+  initTelegram,
+  getInitDataRaw,
+  getTelegramLanguage,
+  isInTelegram,
+} from "./telegram/init";
 import { setupI18n, setLanguage } from "./i18n";
 import { queryClient } from "./lib/queryClient";
 import { useAuthStore } from "./stores/authStore";
 import { AppRoutes } from "./router";
+import { Landing } from "./pages/Landing/Landing";
 import "./styles/global.scss";
 
 if ("scrollRestoration" in history) {
@@ -19,13 +25,20 @@ if ("scrollRestoration" in history) {
 initTelegram();
 setupI18n(getTelegramLanguage());
 
-// /hr is the browser workspace for employers. A production visit from outside
-// Telegram lands there too (the mini app can't work without initData); the
-// public documents stay where they are.
-const onWorkspacePath = location.pathname.startsWith("/hr");
-const webMode =
-  onWorkspacePath || (!import.meta.env.DEV && !isInTelegram() && !location.pathname.startsWith("/legal"));
-if (webMode && !onWorkspacePath) history.replaceState(null, "", "/hr");
+// Which app this page load is:
+// - /hr is the browser workspace for employers (its own sign-in through the bot);
+// - a production visit from outside Telegram gets the public landing page, since
+//   the mini app can't work without initData (/landing shows it in dev);
+// - the legal documents are public and stay where they are;
+// - everything else is the mini app.
+const path = location.pathname;
+const webMode = path.startsWith("/hr");
+const landingMode =
+  path === "/landing" ||
+  (!import.meta.env.DEV &&
+    !isInTelegram() &&
+    !webMode &&
+    !path.startsWith("/legal"));
 
 /** Fade out the pre-React splash injected by index.html. */
 function removeSplash() {
@@ -42,6 +55,11 @@ function App() {
   const language = useAuthStore((s) => s.user?.language);
 
   useEffect(() => {
+    // The landing page signs nobody in; "guest" just lets the splash go
+    if (landingMode) {
+      useAuthStore.setState({ status: "guest" });
+      return;
+    }
     if (webMode) {
       void restoreWebSession();
       return;
@@ -50,7 +68,10 @@ function App() {
     if (raw) {
       void authenticate(raw);
     } else {
-      useAuthStore.setState({ status: "error", error: "No Telegram init data" });
+      useAuthStore.setState({
+        status: "error",
+        error: "No Telegram init data",
+      });
     }
   }, [authenticate, restoreWebSession]);
 
@@ -67,7 +88,7 @@ function App() {
     }
   }, [status]);
 
-  return <AppRoutes />;
+  return landingMode ? <Landing /> : <AppRoutes />;
 }
 
 createRoot(document.getElementById("root")!).render(

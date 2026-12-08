@@ -27,9 +27,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    // The mini app on a phone; the employer workspace is checked on a desktop instead
-    { name: "pixel", use: { ...devices["Pixel 5"] }, testIgnore: /hr\.spec/ },
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testMatch: /hr\.spec/ },
+    // The mini app on a phone; the employer workspace and the landing page are checked on a desktop instead
+    { name: "pixel", use: { ...devices["Pixel 5"] }, testIgnore: /(hr|landing)\.spec/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, testMatch: /(hr|landing)\.spec/ },
     {
       name: "narrow",
       use: { ...devices["Pixel 5"], viewport: { width: 320, height: 640 } },

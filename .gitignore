@@ -77,3 +77,7 @@ nul
 apps/web/e2e/test-results/
 apps/web/e2e/report/
 apps/web/e2e/screenshots/
+
+# Brand pictures are generated but kept (apps/web/scripts/brand-images.mjs)
+!brand/*.png
+!apps/web/public/og.png

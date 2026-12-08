@@ -34,6 +34,12 @@ func (a *App) routes(mux *http.ServeMux) {
 		ok(w, map[string]string{"status": "ok", "timestamp": types.ISO(time.Now())})
 	})
 
+	// What the public landing page needs before anyone signs in
+	mux.HandleFunc("GET /api/public/config", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=300")
+		ok(w, map[string]*string{"botUrl": a.botURL()})
+	})
+
 	// Sign-in: Telegram initData in the mini app, the bot for the web workspace.
 	// The per-IP limit has to survive carrier-grade NAT: many Telegram users share an IP.
 	mux.HandleFunc("POST /api/auth/telegram", a.newLimiter(minute, devLimit(120), nil).wrap(a.handleTelegramAuth))

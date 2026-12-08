@@ -459,5 +459,79 @@
     },
     "save": "Shortlist",
     "saved": "Shortlisted"
+  },
+  "landing": {
+    "nav": {
+      "employers": "Employer workspace",
+      "open": "Open in Telegram",
+      "language": "Русский"
+    },
+    "hero": {
+      "eyebrow": "Hiring in Telegram",
+      "title": "A video note instead of a cover letter",
+      "text": "Cadry is a hiring mini app inside Telegram. Candidates answer a vacancy's questions with video notes, AI transcribes the answers and suggests who to start with.",
+      "cta": "Open in Telegram",
+      "ctaEmployer": "I'm hiring",
+      "note": "Free to start. Nothing to install."
+    },
+    "demo": {
+      "label": "Example: what an application looks like",
+      "vacancy": "Barista, morning shifts",
+      "question": "Question 1 of 2. Why do you want to work with us?",
+      "transcript": "I spent two years at a roastery, I open the shift myself and I like the morning rush…",
+      "transcriptLabel": "Transcript",
+      "rankTitle": "Applicants by match",
+      "reason": "Answers the question: two years in a coffee shop, opened shifts alone.",
+      "c1": "Anna K.",
+      "c1Role": "Barista, 2 years",
+      "c2": "Ilya M.",
+      "c2Role": "Waiter, 1 year",
+      "c3": "Daria S.",
+      "c3Role": "No experience"
+    },
+    "how": {
+      "title": "How it works",
+      "s1Title": "A vacancy and up to three questions",
+      "s1Text": "Describe the role and ask what you'd normally find out on the first call.",
+      "s2Title": "Candidates answer with video notes",
+      "s2Text": "One tap to apply. The bot asks the questions one by one; each answer is a video note of up to a minute.",
+      "s3Title": "Read first, watch later",
+      "s3Text": "Answers are transcribed to text. On paid plans AI ranks the applicants and explains each score."
+    },
+    "sides": {
+      "candidatesTitle": "For job seekers",
+      "c1": "Your profile is your Telegram account. No passwords, no ten-screen forms.",
+      "c2": "A video note about yourself instead of an \"about me\" paragraph.",
+      "c3": "One tap to apply, and you answer the questions right there in the bot chat.",
+      "c4": "An AI review of your profile: what to fix so you're found more often.",
+      "employersTitle": "For employers",
+      "e1": "A workspace in the browser: vacancies, applicants and the candidate on one screen.",
+      "e2": "AI search in plain words: \"experienced barista, morning shifts\".",
+      "e3": "A shortlist by stage, from \"new\" to \"offer\".",
+      "e4": "Saved searches: the bot messages you when a matching candidate appears.",
+      "candidatesCta": "Create a profile",
+      "employersCta": "Open the workspace"
+    },
+    "principles": {
+      "title": "What we stand on",
+      "p1Title": "AI reads words, not faces",
+      "p1Text": "Only text is scored: the profile, the resume and the transcript of the answers. Looks, voice and accent are never analysed.",
+      "p2Title": "The conversation stays in Telegram",
+      "p2Text": "There is no chat of our own. Like a candidate? Message them directly.",
+      "p3Title": "Your data is yours",
+      "p3Text": "Your account, video notes and resume are deleted with one button in settings.",
+      "p4Title": "Open source",
+      "p4Text": "All of Cadry's code is on GitHub under the MIT license."
+    },
+    "final": {
+      "title": "Try it on one vacancy",
+      "text": "Create a vacancy with questions and see who answers, and how."
+    },
+    "footer": {
+      "privacy": "Privacy policy",
+      "terms": "Terms of use",
+      "contact": "Contact",
+      "source": "Source code"
+    }
   }
 }

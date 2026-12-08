@@ -96,6 +96,14 @@ afterAll(async () => {
   await call("DELETE", `/shortlist/${SARAH_ID}`, undefined, ann.token);
 });
 
+describe("public", () => {
+  it("tells the landing page where the bot is, without signing in", async () => {
+    const r = await call("GET", "/public/config");
+    expect(r.status).toBe(200);
+    expect(r.json.data.botUrl === null || /^https:\/\/t\.me\/\w+$/.test(r.json.data.botUrl)).toBe(true);
+  });
+});
+
 describe("auth", () => {
   it("rejects empty or user-less initData", async () => {
     expect(
