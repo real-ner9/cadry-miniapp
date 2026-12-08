@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { User } from "@cadry/types";
 
 import { Button } from "@/components/Button/Button";
+import { PdfView } from "@/components/PdfView/PdfView";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
@@ -52,20 +53,23 @@ export function Resume() {
     );
   }
 
-  return (
-    <div className={styles.resume}>
+  const text = user.resumeText ? (
+    <>
       <div className={styles.header}>
         <div className={styles.headerContent}>
           <h1 className={styles.name}>{user.name}</h1>
           <p className={styles.title}>{user.title}</p>
         </div>
       </div>
+      <div className={styles.body}>
+        <div className={styles.text}>{user.resumeText}</div>
+      </div>
+    </>
+  ) : null;
 
-      {user.resumeText && (
-        <div className={styles.body}>
-          <div className={styles.text}>{user.resumeText}</div>
-        </div>
-      )}
+  return (
+    <div className={styles.resume}>
+      {user.resumeUrl ? <PdfView url={user.resumeUrl} fallback={text} /> : text}
 
       {user.resumeUrl && (
         <div className={styles.actions}>

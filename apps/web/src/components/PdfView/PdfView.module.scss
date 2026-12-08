@@ -1,0 +1,58 @@
+@use "../../styles/variables" as *;
+
+.pdf {
+  width: 100%;
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  cursor: zoom-in;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.page {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: $radiusMd;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.zoomed {
+  overflow-x: auto;
+  cursor: zoom-out;
+  border-radius: $radiusMd;
+
+  .page {
+    width: 220%;
+    max-width: none;
+  }
+}
+
+// An empty sheet of A4 while the file loads.
+.skeleton {
+  width: 100%;
+  aspect-ratio: 210 / 297;
+  border-radius: $radiusMd;
+  background: linear-gradient(100deg, $bgSurface 30%, $glassBg 50%, $bgSurface 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

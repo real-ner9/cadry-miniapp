@@ -33,6 +33,18 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
+    # The PDF viewer's worker is a module; not every nginx knows the extension.
+    location ~ \.mjs$ {
+        types { }
+        default_type application/javascript;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location /pdfjs/ {
+        expires 30d;
+    }
+
     location /api/ {
         proxy_pass http://BACKEND_HOST:3003;
         proxy_set_header Host $host;

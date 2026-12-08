@@ -18,6 +18,7 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { VideoNoteCircle } from "@/components/VideoNoteCircle/VideoNoteCircle";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { useShortlistMutations } from "@/hooks/useShortlist";
+import { PdfView } from "@/components/PdfView/PdfView";
 import { queryKeys } from "@/lib/queryKeys";
 import { ScoreMeter, stageClass } from "./parts";
 import styles from "./Hr.module.scss";
@@ -60,6 +61,11 @@ export function CandidatePanel({
   const name = user.name || user.tgUsername || t("common.unknown");
   const stage = user.shortlist?.stage ?? null;
   const hasResume = Boolean(user.resumeText || user.resumeUrl);
+  const resumeText = user.resumeText ? (
+    <p className={styles.text}>{user.resumeText}</p>
+  ) : (
+    <p className={styles.muted}>{t("hr.resumeOnlyFile")}</p>
+  );
 
   const setStage = (value: ShortlistStage) => {
     if (value !== stage) upsert.mutate({ candidateId: user.id, stage: value });
@@ -273,10 +279,14 @@ export function CandidatePanel({
 
         {tab === "resume" && (
           <div className={styles.resume} role="tabpanel">
-            {user.resumeText ? (
-              <p className={styles.text}>{user.resumeText}</p>
+            {user.resumeUrl ? (
+              <PdfView
+                key={user.resumeUrl}
+                url={user.resumeUrl}
+                fallback={resumeText}
+              />
             ) : (
-              <p className={styles.muted}>{t("hr.resumeOnlyFile")}</p>
+              resumeText
             )}
           </div>
         )}

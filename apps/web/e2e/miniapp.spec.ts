@@ -133,7 +133,7 @@ test("own profile: edit bio and skills", async ({ page, request }) => {
   await expect(page.getByText("Vite", { exact: true })).toBeVisible();
 });
 
-test("resume upload: PDF text shows up on the resume page", async ({ page }) => {
+test("resume upload: the PDF is drawn on the resume page", async ({ page }) => {
   await page.goto("/profile/edit");
   await waitForApp(page);
   await page.locator('input[type=file][accept*="pdf"]').setInputFiles({
@@ -145,7 +145,8 @@ test("resume upload: PDF text shows up on the resume page", async ({ page }) => 
   await page.goto("/profile");
   await waitForApp(page);
   await page.getByRole("link", { name: t.profile.resume }).click();
-  await expect(page.getByText("Cadry Playwright QA Resume")).toBeVisible();
+  // the resume page draws the PDF itself, not the extracted text
+  await expect(page.locator('[data-testid="pdf-pages"] canvas').first()).toBeVisible();
   await shot(page, "09b-resume-own");
 });
 
