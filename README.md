@@ -53,6 +53,7 @@ npm run dev               # web + api (the API rebuilds on change)
 npm run check-types
 npm run build
 cd apps/api && npm run db:seed              # reseed fixtures (36 users, vacancies, shortlist)
+cd apps/web && node scripts/brand-images.mjs  # re-render the bot banners, og.png and the BotFather pictures in /brand
 ```
 
 ## License
