@@ -34,7 +34,7 @@ setupI18n(getTelegramLanguage());
 const path = location.pathname;
 const webMode = path.startsWith("/hr");
 const landingMode =
-  path === "/landing" ||
+  path.startsWith("/landing") ||
   (!import.meta.env.DEV &&
     !isInTelegram() &&
     !webMode &&
