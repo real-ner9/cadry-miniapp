@@ -21,7 +21,7 @@ cd apps/api && npm run db:seed && npm run media:seed && cd ../..   # migrations 
 npm run dev
 ```
 
-- Web: http://localhost:3002 — runs in a plain browser with a mocked Telegram user (the dev account: `DEV_TELEGRAM_*` in `apps/api/.env`, a made-up user with id 1 by default) as long as `ALLOW_UNSIGNED_INIT_DATA=true`
+- Web: http://localhost:3002 — a plain browser gets the landing page and the employer workspace at `/hr`, like production; the mini app itself opens inside Telegram (see below). The automated tests mock a Telegram user instead (the dev account: `DEV_TELEGRAM_*` in `apps/api/.env`)
 - API: http://localhost:3003/health
 
 ## Running inside Telegram

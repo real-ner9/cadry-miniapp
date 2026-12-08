@@ -13,6 +13,7 @@ import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { isInTelegram, openInvoice } from "@/telegram/init";
 import styles from "./Plans.module.scss";
+import { testMode } from "@/lib/testMode";
 
 const FEATURES: PlanFeature[] = [
   "detailedReasons",
@@ -51,7 +52,8 @@ export function Plans() {
 
   const current = billing?.plan ?? "free";
   const inTelegram = isInTelegram();
-  const devMode = import.meta.env.DEV && !inTelegram;
+  // Automated tests only: activate the plan without a Stars payment
+  const devMode = testMode && !inTelegram;
   // A plain browser (the employer workspace): the invoice link opens in the Telegram app
   const web = !inTelegram && !devMode;
 

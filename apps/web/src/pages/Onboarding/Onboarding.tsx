@@ -18,6 +18,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { goToBotChat } from "@/telegram/init";
 import { AVAILABILITY_OPTIONS } from "@/data/availability";
 import styles from "./Onboarding.module.scss";
+import { testMode } from "@/lib/testMode";
 
 export function Onboarding() {
   const navigate = useNavigate();
@@ -95,7 +96,7 @@ function VideoNoteStep() {
           </div>
         )}
         {error && <p className={styles.error}>{error}</p>}
-        {import.meta.env.DEV && (
+        {testMode && (
           <button type="button" className={styles.devLink} onClick={handleDevVerify}>
             {t("onboarding.devVerify")}
           </button>

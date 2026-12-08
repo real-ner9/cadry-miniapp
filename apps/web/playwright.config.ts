@@ -20,6 +20,18 @@ export default defineConfig({
   outputDir: "e2e/test-results",
   use: {
     baseURL: "http://localhost:3002",
+    // Switches the web app's test mode on (src/lib/testMode.ts): a mocked
+    // Telegram user and the shortcuts that stand in for the bot and for paying.
+    // Without the flag the dev servers behave like production.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: "http://localhost:3002",
+          localStorage: [{ name: "cadry:e2e", value: "1" }],
+        },
+      ],
+    },
     locale: "ru-RU",
     // Keep runs free and deterministic: the dev API skips Claude and ranks by keywords
     extraHTTPHeaders: { "X-Cadry-No-AI": "1" },

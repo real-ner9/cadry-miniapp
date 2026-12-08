@@ -12,6 +12,7 @@ import {
 import { setupI18n, setLanguage } from "./i18n";
 import { queryClient } from "./lib/queryClient";
 import { useAuthStore } from "./stores/authStore";
+import { testMode } from "./lib/testMode";
 import { AppRoutes } from "./router";
 import { Landing } from "./pages/Landing/Landing";
 import "./styles/global.scss";
@@ -27,15 +28,16 @@ setupI18n(getTelegramLanguage());
 
 // Which app this page load is:
 // - /hr is the browser workspace for employers (its own sign-in through the bot);
-// - a production visit from outside Telegram gets the public landing page, since
-//   the mini app can't work without initData (/landing shows it in dev);
+// - a visit from outside Telegram gets the public landing page, since the mini
+//   app can't work without initData (the automated tests mock Telegram instead;
+//   /landing shows the page to them);
 // - the legal documents are public and stay where they are;
 // - everything else is the mini app.
 const path = location.pathname;
 const webMode = path.startsWith("/hr");
 const landingMode =
   path.startsWith("/landing") ||
-  (!import.meta.env.DEV &&
+  (!testMode &&
     !isInTelegram() &&
     !webMode &&
     !path.startsWith("/legal"));

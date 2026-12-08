@@ -6,6 +6,7 @@ import type { ApiResponse, AuthResponse } from "@cadry/types";
 import { Button } from "@/components/Button/Button";
 import { useAuthStore } from "@/stores/authStore";
 import { getInitDataRaw } from "@/telegram/init";
+import { testMode } from "@/lib/testMode";
 import styles from "./Hr.module.scss";
 
 type Login = { loginId: string; botUrl: string };
@@ -54,7 +55,7 @@ export function HrLogin() {
     return () => clearInterval(id);
   }, [login, startWebSession, t]);
 
-  // Dev browsers carry the mocked Telegram user; sign it in without the bot
+  // The automated tests carry a mocked Telegram user; sign it in without the bot
   const devLogin = async () => {
     const res = await fetch("/api/auth/telegram", {
       method: "POST",
@@ -105,7 +106,7 @@ export function HrLogin() {
           </Button>
         )}
         {error && <p className={styles.error}>{error}</p>}
-        {import.meta.env.DEV && (
+        {testMode && (
           <button type="button" className={styles.devLink} onClick={devLogin}>
             {t("hr.login.dev")}
           </button>

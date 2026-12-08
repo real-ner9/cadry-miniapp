@@ -12,6 +12,7 @@ import {
   viewport,
 } from "@tma.js/sdk-react";
 import type { Language } from "@cadry/types";
+import { testMode } from "@/lib/testMode";
 
 const BG = "#0D0D0D";
 
@@ -98,13 +99,13 @@ function wasMocked(): boolean {
 }
 
 /**
- * Boot the Telegram SDK. Outside Telegram in dev the environment is mocked so
- * the app runs in a normal browser; in production it simply reports "not in
- * Telegram" and the auth screen explains what to do.
+ * Boot the Telegram SDK. Outside Telegram it simply reports "not in Telegram"
+ * and the page shows the landing or the workspace sign-in, in dev as in
+ * production. Only the automated tests get a mocked Telegram user (testMode).
  */
 export function initTelegram(): void {
-  if (!isTMA() || (import.meta.env.DEV && wasMocked())) {
-    if (!import.meta.env.DEV) return;
+  if (!isTMA() || (testMode && wasMocked())) {
+    if (!testMode) return;
     mockDevEnv();
   }
 
