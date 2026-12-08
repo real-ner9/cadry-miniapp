@@ -22,7 +22,6 @@ const FEATURES: PlanFeature[] = [
   "profileViewers",
   "deepAnalysis",
   "compare",
-  "vacancyWriter",
 ];
 
 const RANK: Record<Plan, number> = { free: 0, pro: 1, max: 2 };

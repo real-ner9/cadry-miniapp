@@ -145,8 +145,8 @@
     "descriptionPlaceholder": "Describe the role, requirements, team, compensation — anything relevant...",
     "type": "Type",
     "location": "Location",
-    "create": "Create vacancy",
-    "creating": "Creating...",
+    "create": "Publish",
+    "creating": "Publishing...",
     "editTitle": "Edit vacancy",
     "edit": "Edit",
     "save": "Save changes",
@@ -249,8 +249,7 @@
       "savedSearches": "Saved searches with alerts in the bot",
       "profileViewers": "See who viewed your profile",
       "deepAnalysis": "Deep candidate analysis + interview questions",
-      "compare": "Compare 2–4 candidates side by side",
-      "vacancyWriter": "AI writes your vacancy from a brief"
+      "compare": "Compare 2–4 candidates side by side"
     },
     "model": {
       "free": "Fast model",
@@ -322,11 +321,19 @@
     "run": "Compare ({{count}})"
   },
   "draft": {
-    "title": "Write with AI",
-    "placeholder": "Describe the role in your own words: who you need, stack, format, level…",
-    "run": "Write the vacancy",
-    "running": "Writing…",
-    "hint": "AI fills in the form below, then edit as you like."
+    "title": "Who are you looking for?",
+    "subtitle": "Type a few words or paste a ready job description. We'll write the title, the description and the questions for applicants.",
+    "placeholder": "For example: Senior Go developer for a fintech, remote, 4+ years",
+    "run": "Create the vacancy",
+    "running": "Writing the vacancy…",
+    "runningHint": "The title, the description and three questions for video answers",
+    "manual": "Fill in by hand",
+    "done": "Done. Check it and publish.",
+    "again": "Start over",
+    "failed": "AI is unavailable right now. Fill the vacancy in by hand; your text is kept in the description.",
+    "example1": "Senior Go developer for a fintech, remote",
+    "example2": "Media buyer for gambling, Facebook, 2+ years",
+    "example3": "HR manager for an IT team, part-time"
   },
   "legal": {
     "privacy": "Privacy Policy",

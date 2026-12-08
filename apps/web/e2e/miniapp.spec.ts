@@ -171,6 +171,7 @@ test("jobs: filter, detail, apply toggle", async ({ page }) => {
 test("create vacancy → owner actions → applicants list", async ({ page, request }) => {
   await page.goto("/vacancy/new");
   await waitForApp(page);
+  await page.getByRole("button", { name: t.draft.manual }).click();
   await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("QA Automation Engineer");
   await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Playwright, TypeScript, CI pipelines. Remote-first team.");
   await page.getByRole("button", { name: t.jobs.create }).click();
@@ -221,6 +222,7 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
   // Owner side: the dev account posts a vacancy with questions
   await page.goto("/vacancy/new");
   await waitForApp(page);
+  await page.getByRole("button", { name: t.draft.manual }).click();
   await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("Barista, morning shifts");
   await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Specialty coffee bar in the center, shifts from 7am.");
   await page.getByPlaceholder(t.interview.questionPlaceholder1).fill("Why coffee?");
@@ -338,6 +340,7 @@ test("plans: free limits send you to the plans page, upgrade from there", async 
   await setDevPlan(request, "free");
   await page.goto("/vacancy/new");
   await waitForApp(page);
+  await page.getByRole("button", { name: t.draft.manual }).click();
   await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("Over the free limit");
   await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Free plan allows a single vacancy.");
   await page.getByRole("button", { name: t.jobs.create }).click();
@@ -412,4 +415,9 @@ test("max: analysis, compare and profile review pages", async ({ page, request }
   await waitForApp(page);
   await expect(page.getByPlaceholder(t.draft.placeholder)).toBeVisible();
   await shot(page, "21-vacancy-ai-draft");
+  // AI is off for test runs: the brief isn't lost, it lands in the form to finish by hand
+  await page.getByPlaceholder(t.draft.placeholder).fill("Senior Go developer, remote");
+  await page.getByRole("button", { name: t.draft.run }).click();
+  await expect(page.getByText(t.draft.failed)).toBeVisible();
+  await expect(page.getByPlaceholder(t.jobs.descriptionPlaceholder)).toHaveValue("Senior Go developer, remote");
 });

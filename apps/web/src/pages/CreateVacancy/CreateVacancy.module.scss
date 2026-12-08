@@ -74,40 +74,94 @@
   padding-top: $space2;
 }
 
-.aiDraft {
+.brief {
   display: flex;
   flex-direction: column;
-  gap: $space3;
-  padding: $space4;
-  margin-bottom: $space5;
-  background: $glassBg;
-  border: $borderWidth solid $accentPurple;
-  border-radius: $radiusLg;
-  min-width: 0;
+  gap: $space4;
+  padding-top: $space4;
 }
 
-.aiDraftHead {
+.briefTitle {
+  font-size: $fontSize24;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.briefInput {
+  min-height: 140px;
+  font-size: $fontSize16;
+  border-radius: $radiusLg;
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space2;
+}
+
+.example {
+  max-width: 100%;
+  padding: $space2 $space3;
+  border-radius: $radiusFull;
+  border: $borderWidth solid $glassBorder;
+  background: $glassBg;
+  font-size: $fontSize13;
+  color: $textSecondary;
+  text-align: left;
+  cursor: pointer;
+}
+
+.manual {
+  align-self: center;
+  padding: $space2;
+  border: 0;
+  background: none;
+  font-size: $fontSize14;
+  color: $textSecondary;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.written {
   display: flex;
   align-items: center;
   gap: $space2;
+  padding: $space3 $space4;
+  margin-bottom: $space5;
+  border-radius: $radiusLg;
+  border: $borderWidth solid color-mix(in srgb, $success 40%, transparent);
+  background: color-mix(in srgb, $success 10%, transparent);
   font-size: $fontSize14;
-  font-weight: 600;
-  color: $accentPurple;
-}
+  color: $textPrimary;
 
-.aiDraftFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: $space3;
-}
+  svg {
+    flex-shrink: 0;
+  }
 
-.aiDraftHint {
-  flex: 1;
-  min-width: 160px;
-  font-size: $fontSize12;
-  color: $textMuted;
+  > svg {
+    color: $success;
+  }
+
+  span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: $space1 0;
+    border: 0;
+    background: none;
+    font-size: $fontSize13;
+    font-weight: 600;
+    color: $textSecondary;
+    cursor: pointer;
+  }
 }
 
 .questions {

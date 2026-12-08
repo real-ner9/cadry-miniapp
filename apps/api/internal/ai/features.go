@@ -109,21 +109,27 @@ Base everything on the profiles; never invent facts.`
 	return out, nil
 }
 
-// DraftVacancy turns a recruiter's rough brief into a vacancy post (Max).
+// DraftVacancy writes a whole vacancy from whatever the recruiter gave: a few
+// words, a rough brief or a job description pasted from elsewhere.
 func (c *Client) DraftVacancy(ctx context.Context, brief string, opts Opts) (*types.VacancyDraft, error) {
-	system := `You write job vacancy posts for a Telegram hiring app from a recruiter's rough brief.
+	system := `You write job vacancy posts for a Telegram hiring app. The input is whatever the recruiter typed:
+a few words, a rough brief, or a ready job description pasted from another site. Produce a complete post from it.
 - title: the role, at most 80 characters, no emoji.
 - description: plain text, no markdown headings or asterisks. Short intro, then sections for tasks,
   requirements, nice to have and conditions, each a heading line in the reply language followed by lines
-  starting with "• ". Leave out a section the brief gives nothing for. At most 2500 characters.
-  Keep only facts the brief gives or clearly implies; do not invent salary, company names or benefits.
-- type: employment type; fulltime when the brief does not say.
-- location: city or "Remote" as the brief says, empty string when not mentioned.`
+  starting with "• ". At most 2500 characters. Keep every fact the input gives (salary, stack, schedule, company).
+  When the input is only a few words, fill tasks and requirements with what is standard for that role and
+  level, and leave out conditions: never invent salary, company names, benefits or numbers.
+- type: employment type; fulltime when the input does not say.
+- location: city or "Remote" as the input says, empty string when not mentioned.
+- questions: exactly three questions the applicant answers with a short video, under a minute each. Specific to
+  this role, about real experience and how they work, answerable without preparation, at most 120 characters each.
+  Nothing about age, family, health, origin or other personal matters.`
 	prompt := "<brief>\n" + brief + "\n</brief>\n\nWrite in " + ReplyLanguage(opts.Language) + "."
 	schema := object(map[string]any{
 		"title": str(), "description": str(),
 		"type":     map[string]any{"type": "string", "enum": []string{"fulltime", "parttime", "contract", "freelance"}},
-		"location": str(),
+		"location": str(), "questions": strings_(),
 	})
 	var raw types.VacancyDraft
 	ok, err := c.askStructured(ctx, opts.Plan, system, prompt, schema, EffortMedium, &raw)
@@ -133,6 +139,13 @@ func (c *Client) DraftVacancy(ctx context.Context, brief string, opts Opts) (*ty
 	raw.Title = utf16Prefix(raw.Title, 120)
 	raw.Description = utf16Prefix(raw.Description, 5000)
 	raw.Location = utf16Prefix(raw.Location, 80)
+	questions := []string{}
+	for _, q := range raw.Questions {
+		if q = strings.TrimSpace(q); q != "" && len(questions) < types.MaxVacancyQuestions {
+			questions = append(questions, utf16Prefix(q, types.MaxQuestionLength))
+		}
+	}
+	raw.Questions = questions
 	return &raw, nil
 }
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LockSimple, Sparkle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, CheckCircle, Sparkle } from "@phosphor-icons/react";
 import type {
   ApiResponse,
   Vacancy,
@@ -10,6 +10,7 @@ import type {
 } from "@cadry/types";
 import { MAX_QUESTION_LENGTH, MAX_VACANCY_QUESTIONS } from "@cadry/types";
 
+import { AiThinking } from "@/components/AiThinking/AiThinking";
 import { Input } from "@/components/Input/Input";
 import { Button } from "@/components/Button/Button";
 import { Select } from "@/components/Select/Select";
@@ -18,13 +19,13 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
 import { useCreateVacancy } from "@/hooks/mutations/useCreateVacancy";
 import { useUpdateVacancy } from "@/hooks/mutations/useUpdateVacancy";
-import { usePlan } from "@/hooks/useBilling";
-import { usePlansPath } from "@/hooks/usePlansPath";
 import { useUpgradeRedirect } from "@/hooks/useUpgradeRedirect";
 import { apiFetch } from "@/lib/api";
 import styles from "./CreateVacancy.module.scss";
 
 const TYPES: VacancyType[] = ["fulltime", "parttime", "contract", "freelance"];
+const EXAMPLES = ["example1", "example2", "example3"] as const;
+const MIN_BRIEF = 3;
 
 interface CreateVacancyProps {
   /** Where to go after posting or saving (the workspace has its own vacancy page) */
@@ -33,7 +34,12 @@ interface CreateVacancyProps {
   vacancy?: Vacancy;
 }
 
-/** Posting a vacancy, or editing one when `vacancy` is given: the same form, prefilled */
+/**
+ * Posting a vacancy starts with one field: say who you need (or paste a ready
+ * job description) and AI writes the whole post, questions included; the form
+ * that follows is only for checking it. Editing (`vacancy` given) opens the
+ * form straight away, and so does "fill in by hand".
+ */
 export function CreateVacancy({
   vacancyPath = (id: string) => `/vacancy/${id}`,
   vacancy,
@@ -46,7 +52,6 @@ export function CreateVacancy({
   );
   const createVacancy = useCreateVacancy();
   const updateVacancy = useUpdateVacancy();
-  const plansPath = usePlansPath();
 
   const [title, setTitle] = useState(vacancy?.title ?? "");
   const [description, setDescription] = useState(vacancy?.description ?? "");
@@ -59,35 +64,37 @@ export function CreateVacancy({
     ),
   );
   const [error, setError] = useState<string | null>(null);
-  const { has } = usePlan();
   const upgradeOnLimit = useUpgradeRedirect();
   const [brief, setBrief] = useState("");
-  const [drafting, setDrafting] = useState(false);
+  const [step, setStep] = useState<"brief" | "writing" | "form">(editing ? "form" : "brief");
+  /** The form holds what AI wrote and nobody has checked yet */
+  const [written, setWritten] = useState(false);
 
   const writeWithAi = async () => {
-    if (!has("vacancyWriter")) {
-      navigate(plansPath);
-      return;
-    }
-    setDrafting(true);
+    const text = brief.trim();
+    if (text.length < MIN_BRIEF) return;
+    setStep("writing");
     setError(null);
     try {
-      const res = await apiFetch<ApiResponse<VacancyDraft>>(
-        "/ai/vacancy-draft",
-        {
-          method: "POST",
-          body: JSON.stringify({ brief }),
-        },
-      );
+      const res = await apiFetch<ApiResponse<VacancyDraft>>("/ai/vacancy-draft", {
+        method: "POST",
+        body: JSON.stringify({ brief: text }),
+      });
       const draft = res.data!;
       setTitle(draft.title);
       setDescription(draft.description);
       setType(draft.type);
-      if (draft.location) setLocation(draft.location);
+      setLocation(draft.location);
+      setQuestions(Array.from({ length: MAX_VACANCY_QUESTIONS }, (_, i) => draft.questions?.[i] ?? ""));
+      setWritten(true);
+      setStep("form");
     } catch (err) {
-      if (!upgradeOnLimit(err)) setError(t("ai.error"));
-    } finally {
-      setDrafting(false);
+      if (upgradeOnLimit(err)) return;
+      // AI is down: nothing typed is lost, it becomes the description to finish by hand
+      if (!description.trim()) setDescription(text);
+      setWritten(false);
+      setError(t("draft.failed"));
+      setStep("form");
     }
   };
 
@@ -125,45 +132,59 @@ export function CreateVacancy({
     }
   };
 
-  return (
-    <div className={styles.page}>
-      {!editing && (
-        <div className={styles.header}>
-          <p className={styles.subtitle}>{t("jobs.postSubtitle")}</p>
-        </div>
-      )}
+  if (step === "writing") {
+    return (
+      <div className={styles.page}>
+        <AiThinking title={t("draft.running")} hint={t("draft.runningHint")} />
+      </div>
+    );
+  }
 
-      {!editing && (
-        <section className={styles.aiDraft}>
-          <div className={styles.aiDraftHead}>
-            {has("vacancyWriter") ? (
-              <Sparkle size={18} weight="fill" />
-            ) : (
-              <LockSimple size={18} />
-            )}
-            <span>{t("draft.title")}</span>
-          </div>
+  if (step === "brief") {
+    const ready = brief.trim().length >= MIN_BRIEF;
+    return (
+      <div className={styles.page}>
+        <div className={styles.brief}>
+          <h1 className={styles.briefTitle}>{t("draft.title")}</h1>
+          <p className={styles.subtitle}>{t("draft.subtitle")}</p>
           <textarea
-            className={styles.textarea}
+            className={`${styles.textarea} ${styles.briefInput}`}
             placeholder={t("draft.placeholder")}
             value={brief}
             onChange={(e) => setBrief(e.target.value)}
-            rows={3}
+            rows={5}
+            autoFocus
           />
-          <div className={styles.aiDraftFoot}>
-            <span className={styles.aiDraftHint}>{t("draft.hint")}</span>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={writeWithAi}
-              disabled={
-                drafting || (has("vacancyWriter") && brief.trim().length < 10)
-              }
-            >
-              {drafting ? t("draft.running") : t("draft.run")}
-            </Button>
-          </div>
-        </section>
+          {!brief.trim() && (
+            <div className={styles.examples}>
+              {EXAMPLES.map((key) => (
+                <button key={key} type="button" className={styles.example} onClick={() => setBrief(t(`draft.${key}`))}>
+                  {t(`draft.${key}`)}
+                </button>
+              ))}
+            </div>
+          )}
+          <Button variant="primary" size="lg" onClick={writeWithAi} disabled={!ready}>
+            <Sparkle size={18} weight="fill" /> {t("draft.run")}
+          </Button>
+          <button type="button" className={styles.manual} onClick={() => setStep("form")}>
+            {t("draft.manual")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      {written && (
+        <div className={styles.written}>
+          <CheckCircle size={20} weight="fill" />
+          <span>{t("draft.done")}</span>
+          <button type="button" onClick={() => setStep("brief")}>
+            <ArrowCounterClockwise size={14} weight="bold" /> {t("draft.again")}
+          </button>
+        </div>
       )}
 
       <form className={styles.form} onSubmit={handleSubmit}>

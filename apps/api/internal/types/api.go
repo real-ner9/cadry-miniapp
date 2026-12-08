@@ -302,6 +302,8 @@ type VacancyDraft struct {
 	Description string `json:"description"`
 	Type        string `json:"type"`
 	Location    string `json:"location"`
+	// Up to MaxVacancyQuestions video questions for applicants
+	Questions []string `json:"questions"`
 }
 
 // ProfileReview is how a candidate's own profile reads.

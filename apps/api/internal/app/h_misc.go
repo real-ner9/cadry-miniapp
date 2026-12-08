@@ -443,13 +443,10 @@ func (a *App) handleCompare(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// POST /api/ai/vacancy-draft { brief } — Max: a vacancy post from a rough brief
+// POST /api/ai/vacancy-draft { brief } — any plan: a whole vacancy from a few words or a pasted job description
 func (a *App) handleVacancyDraft(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	plan, language := a.aiViewer(ctx, userID(r))
-	if !a.requireFeature(w, plan, types.FeatureVacancyWriter) {
-		return
-	}
 	if !a.aiEnabled(r) {
 		a.aiUnavailable(w)
 		return
@@ -457,13 +454,13 @@ func (a *App) handleVacancyDraft(w http.ResponseWriter, r *http.Request) {
 	body, _ := readObject(r)
 	brief, _ := strField(body, "brief")
 	brief = strings.TrimSpace(brief)
-	if len([]rune(brief)) < 10 {
+	if len([]rune(brief)) < 3 {
 		fail(w, http.StatusBadRequest, "Describe the role in a sentence or two")
 		return
 	}
 	key := hashKey("draft", plan, language, brief)
 	a.metered(w, r, types.UsageVacancyDraft, plan, key, func(ctx context.Context) (any, error) {
-		return a.ai.DraftVacancy(ctx, prefix(brief, 3000), ai.Opts{Plan: plan, Language: language})
+		return a.ai.DraftVacancy(ctx, prefix(brief, 6000), ai.Opts{Plan: plan, Language: language})
 	})
 }
 

@@ -774,13 +774,17 @@ describe("plans, limits and AI gates", () => {
     for (const [path, body] of [
       ["/ai/analysis", { candidateId: CANDIDATE_ID }],
       ["/ai/compare", { userIds: [CANDIDATE_ID, bob.user.id] }],
-      ["/ai/vacancy-draft", { brief: "Senior Go developer, remote" }],
       ["/saved-searches", { query: "go" }],
     ] as const) {
       const r = await call("POST", path, body, ann.token);
       expect(r.status, path).toBe(403);
       expect(r.json.code).toBe("plan_limit");
     }
+  });
+
+  it("writes a vacancy with AI on any plan (AI itself is off for test traffic)", async () => {
+    const r = await call("POST", "/ai/vacancy-draft", { brief: "Senior Go developer, remote" }, ann.token);
+    expect(r.status).toBe(503);
   });
 
   it("unlocks them on a paid plan (AI itself is off for test traffic)", async () => {

@@ -9,8 +9,7 @@ export type PlanFeature =
   | "savedSearches"
   | "profileViewers"
   | "deepAnalysis"
-  | "compare"
-  | "vacancyWriter";
+  | "compare";
 
 /** Metered AI actions, counted per user per UTC day */
 export type AiUsageKind = "search" | "analysis" | "compare" | "vacancyDraft" | "profileReview";
@@ -29,7 +28,7 @@ export interface PlanLimits {
 
 export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
   free: {
-    daily: { search: 5, analysis: 0, compare: 0, vacancyDraft: 0, profileReview: 1 },
+    daily: { search: 5, analysis: 0, compare: 0, vacancyDraft: 3, profileReview: 1 },
     vacancies: 1,
     shortlist: 20,
     savedSearches: 0,
@@ -37,7 +36,7 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     priceStars: 0,
   },
   pro: {
-    daily: { search: 100, analysis: 0, compare: 0, vacancyDraft: 0, profileReview: 5 },
+    daily: { search: 100, analysis: 0, compare: 0, vacancyDraft: 15, profileReview: 5 },
     vacancies: 5,
     shortlist: null,
     savedSearches: 5,
@@ -45,7 +44,7 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     priceStars: 750,
   },
   max: {
-    daily: { search: 300, analysis: 30, compare: 15, vacancyDraft: 15, profileReview: 10 },
+    daily: { search: 300, analysis: 30, compare: 15, vacancyDraft: 30, profileReview: 10 },
     vacancies: 20,
     shortlist: null,
     savedSearches: 20,
@@ -56,7 +55,6 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
       "profileViewers",
       "deepAnalysis",
       "compare",
-      "vacancyWriter",
     ],
     priceStars: 2000,
   },
@@ -112,6 +110,8 @@ export interface VacancyDraft {
   description: string;
   type: "fulltime" | "parttime" | "contract" | "freelance";
   location: string;
+  /** Up to MAX_VACANCY_QUESTIONS video questions for applicants */
+  questions: string[];
 }
 
 export interface ProfileReview {

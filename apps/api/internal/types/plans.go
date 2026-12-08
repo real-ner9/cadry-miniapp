@@ -22,7 +22,6 @@ const (
 	FeatureProfileViewers   PlanFeature = "profileViewers"
 	FeatureDeepAnalysis     PlanFeature = "deepAnalysis"
 	FeatureCompare          PlanFeature = "compare"
-	FeatureVacancyWriter    PlanFeature = "vacancyWriter"
 )
 
 // AiUsageKind is a metered AI action, counted per user per UTC day.
@@ -82,7 +81,7 @@ func intp(n int) *int { return &n }
 // Limits mirrors PLAN_LIMITS in packages/types/src/billing.ts.
 var Limits = map[Plan]PlanLimits{
 	PlanFree: {
-		Daily:         DailyLimits{Search: 5, ProfileReview: 1},
+		Daily:         DailyLimits{Search: 5, VacancyDraft: 3, ProfileReview: 1},
 		Vacancies:     1,
 		Shortlist:     intp(20),
 		SavedSearches: 0,
@@ -90,7 +89,7 @@ var Limits = map[Plan]PlanLimits{
 		PriceStars:    0,
 	},
 	PlanPro: {
-		Daily:         DailyLimits{Search: 100, ProfileReview: 5},
+		Daily:         DailyLimits{Search: 100, VacancyDraft: 15, ProfileReview: 5},
 		Vacancies:     5,
 		Shortlist:     nil,
 		SavedSearches: 5,
@@ -98,13 +97,13 @@ var Limits = map[Plan]PlanLimits{
 		PriceStars:    750,
 	},
 	PlanMax: {
-		Daily:         DailyLimits{Search: 300, Analysis: 30, Compare: 15, VacancyDraft: 15, ProfileReview: 10},
+		Daily:         DailyLimits{Search: 300, Analysis: 30, Compare: 15, VacancyDraft: 30, ProfileReview: 10},
 		Vacancies:     20,
 		Shortlist:     nil,
 		SavedSearches: 20,
 		Features: []PlanFeature{
 			FeatureDetailedReasons, FeatureApplicantScoring, FeatureSavedSearches, FeatureProfileViewers,
-			FeatureDeepAnalysis, FeatureCompare, FeatureVacancyWriter,
+			FeatureDeepAnalysis, FeatureCompare,
 		},
 		PriceStars: 2000,
 	},
