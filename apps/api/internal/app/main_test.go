@@ -120,9 +120,25 @@ func newFakeTelegram(t *testing.T, file []byte) *fakeTelegram {
 			return
 		}
 		method := r.URL.Path[strings.LastIndexByte(r.URL.Path, '/')+1:]
-		raw, _ := io.ReadAll(r.Body)
 		payload := map[string]any{}
-		json.Unmarshal(raw, &payload)
+		if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/form-data") {
+			// An upload (sendPhoto): keep the fields, note the file's name
+			r.ParseMultipartForm(8 << 20)
+			for k, v := range r.MultipartForm.Value {
+				payload[k] = v[0]
+			}
+			if m, ok := payload["reply_markup"].(string); ok {
+				var decoded any
+				json.Unmarshal([]byte(m), &decoded)
+				payload["reply_markup"] = decoded
+			}
+			for k, files := range r.MultipartForm.File {
+				payload[k] = "upload:" + files[0].Filename
+			}
+		} else {
+			raw, _ := io.ReadAll(r.Body)
+			json.Unmarshal(raw, &payload)
+		}
 		f.mu.Lock()
 		f.calls = append(f.calls, apiCall{method, payload})
 		f.mu.Unlock()
@@ -134,6 +150,9 @@ func newFakeTelegram(t *testing.T, file []byte) *fakeTelegram {
 			result = map[string]any{"file_id": id, "file_unique_id": id, "file_path": "video_notes/" + id + ".mp4"}
 		case "sendMessage":
 			result = map[string]any{"message_id": 1, "date": 0, "chat": map[string]any{"id": payload["chat_id"], "type": "private"}, "text": ""}
+		case "sendPhoto":
+			result = map[string]any{"message_id": 2, "date": 0, "chat": map[string]any{"id": 1, "type": "private"},
+				"photo": []map[string]any{{"file_id": "small"}, {"file_id": "photo-file-id"}}}
 		case "createInvoiceLink":
 			result = "https://t.me/$invoice"
 		}

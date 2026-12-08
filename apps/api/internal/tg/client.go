@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -139,6 +141,95 @@ func (c *Client) SendMessage(ctx context.Context, chatID int64, text string, opt
 		p["link_preview_options"] = map[string]any{"is_disabled": true}
 	}
 	return c.Call(ctx, "sendMessage", p, nil)
+}
+
+// Photo is a picture to send: a file id Telegram already has, or bytes to upload.
+type Photo struct {
+	FileID string
+	Name   string
+	Data   []byte
+}
+
+// SendPhoto sends a picture with a caption and returns its file id, which
+// sends the same picture again without another upload.
+func (c *Client) SendPhoto(ctx context.Context, chatID int64, photo Photo, caption string, opts SendOptions) (string, error) {
+	var sent Message
+	if photo.FileID != "" {
+		p := map[string]any{"chat_id": chatID, "photo": photo.FileID, "caption": caption}
+		if opts.ReplyMarkup != nil {
+			p["reply_markup"] = opts.ReplyMarkup
+		}
+		if err := c.Call(ctx, "sendPhoto", p, &sent); err != nil {
+			return "", err
+		}
+		return largestPhoto(&sent, photo.FileID), nil
+	}
+
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	form.WriteField("chat_id", strconv.FormatInt(chatID, 10))
+	form.WriteField("caption", caption)
+	if opts.ReplyMarkup != nil {
+		markup, err := json.Marshal(opts.ReplyMarkup)
+		if err != nil {
+			return "", err
+		}
+		form.WriteField("reply_markup", string(markup))
+	}
+	file, err := form.CreateFormFile("photo", photo.Name)
+	if err != nil {
+		return "", err
+	}
+	file.Write(photo.Data)
+	form.Close()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("%s/bot%s/sendPhoto", strings.TrimRight(c.BaseURL, "/"), c.Token), &body)
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", form.FormDataContentType())
+	res, err := c.HTTP.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("telegram sendPhoto: %w", stripURL(err))
+	}
+	defer res.Body.Close()
+	var env envelope
+	if err := json.NewDecoder(res.Body).Decode(&env); err != nil {
+		return "", fmt.Errorf("telegram sendPhoto: bad response (%d): %w", res.StatusCode, err)
+	}
+	if !env.OK {
+		return "", &APIError{Code: env.ErrorCode, Description: env.Description}
+	}
+	json.Unmarshal(env.Result, &sent)
+	return largestPhoto(&sent, ""), nil
+}
+
+// largestPhoto is the file id of the biggest size Telegram stored.
+func largestPhoto(m *Message, fallback string) string {
+	if len(m.Photo) == 0 {
+		return fallback
+	}
+	return m.Photo[len(m.Photo)-1].FileID
+}
+
+// SetMyDescription sets the text an empty chat with the bot shows ("What can
+// this bot do?"), up to 512 characters. languageCode "" is the default.
+func (c *Client) SetMyDescription(ctx context.Context, text, languageCode string) error {
+	p := map[string]any{"description": text}
+	if languageCode != "" {
+		p["language_code"] = languageCode
+	}
+	return c.Call(ctx, "setMyDescription", p, nil)
+}
+
+// SetMyShortDescription sets the line on the bot's profile and in shared
+// links, up to 120 characters.
+func (c *Client) SetMyShortDescription(ctx context.Context, text, languageCode string) error {
+	p := map[string]any{"short_description": text}
+	if languageCode != "" {
+		p["language_code"] = languageCode
+	}
+	return c.Call(ctx, "setMyShortDescription", p, nil)
 }
 
 // AnswerCallbackQuery stops the button's spinner, optionally with a toast.

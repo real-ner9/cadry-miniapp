@@ -13,3 +13,9 @@ var Migrations embed.FS
 //
 //go:embed samples
 var Samples embed.FS
+
+// Assets holds the pictures the bot sends (assets/bot/<name>-<language>.jpg),
+// rendered by apps/web/scripts/brand-images.mjs.
+//
+//go:embed assets
+var Assets embed.FS

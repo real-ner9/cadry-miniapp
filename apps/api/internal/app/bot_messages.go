@@ -27,7 +27,9 @@ type botStrings struct {
 	cmdStart, cmdPrivacy, cmdPaysupport, cmdCancel                                                                   string
 	interviewQuestion                                                                                                func(vacancy string, n, total int, question string) string
 	interviewDone, interviewCancelled                                                                                func(vacancy string) string
-	nothingToCancel, webLoginConfirm, webLoginButton, webLoginDone, webLoginExpired                                  string
+	nothingToCancel, webLoginConfirm, webLoginButton, webLoginDone, webLoginExpired                                  string // The bot's public face: /about, and the texts on its profile and empty chat
+	about                                                                                                            func(workspaceURL string) string
+	aboutButton, cmdAbout, description, shortDescription                                                             string
 }
 
 func (m *botStrings) label(key string) string {
@@ -52,7 +54,7 @@ func messagesFor(language string) *botStrings {
 }
 
 var botEN = &botStrings{
-	welcome:          "Hi! Cadry is a hiring app that lives inside Telegram: a short video intro, your resume and AI-powered candidate search.\n\nTap the button below to open it.",
+	welcome:          "Hi! This is Cadry: hiring right inside Telegram.\n\nCandidates record a video note about themselves and answer a vacancy's questions with video notes. AI transcribes the answers and suggests who to start with.\n\nTap the button below to open the app.",
 	openApp:          "Open Cadry",
 	backToApp:        "Back to Cadry",
 	requestVideoNote: "Record a video note (up to 60 seconds) right here in this chat 🎥\n\nTell who you are, what you do and what you're looking for. It becomes the intro on your profile and confirms you're a real person.\n\nTip: hold the microphone button and tap it once to switch to the camera.",
@@ -112,11 +114,28 @@ var botEN = &botStrings{
 		"video": "inappropriate video", "fake": "fake or someone else's identity", "spam": "spam or ads",
 		"offensive": "offensive content", "other": "other",
 	},
-	modOpen:       "Open",
-	modHide:       "Hide",
-	modKeep:       "Keep",
-	modHidden:     "Hidden ✅ The owner was notified.",
-	modKept:       "Kept ✅ Reports closed.",
+	modOpen:          "Open",
+	modHide:          "Hide",
+	modKeep:          "Keep",
+	modHidden:        "Hidden ✅ The owner was notified.",
+	modKept:          "Kept ✅ Reports closed.",
+	cmdAbout:         "How Cadry works",
+	aboutButton:      "How it works",
+	description:      "Cadry is hiring inside Telegram.\n\nCandidates record a video note about themselves and answer a vacancy's questions with video notes. AI transcribes the answers and helps the employer decide who to start with.\n\nTap Start to open the app.",
+	shortDescription: "Hiring in Telegram: a video intro, video-note answers to vacancy questions and AI matching.",
+	about: func(workspaceURL string) string {
+		text := "How Cadry works\n\n" +
+			"1. An employer creates a vacancy and adds up to three questions.\n" +
+			"2. A candidate applies and the bot asks the questions one by one. Each answer is a video note of up to a minute.\n" +
+			"3. The answers are transcribed. The employer reads them and watches the video notes of those who fit.\n\n" +
+			"AI scores words only: looks and voice are never analysed. You talk to each other directly in Telegram.\n\n" +
+			"Looking for a job: record a video note about yourself and apply to vacancies.\n" +
+			"Hiring: create a vacancy in the app"
+		if workspaceURL != "" {
+			text += " or in the workspace on a computer: " + workspaceURL
+		}
+		return text + "."
+	},
 	cmdStart:      "Open Cadry",
 	cmdPrivacy:    "Privacy policy and terms",
 	cmdPaysupport: "Payment support",
@@ -146,7 +165,7 @@ var botEN = &botStrings{
 }
 
 var botRU = &botStrings{
-	welcome:          "Привет! Cadry — приложение для найма внутри Telegram: короткий кружок о себе, резюме и AI-поиск кандидатов.\n\nНажми кнопку ниже, чтобы открыть.",
+	welcome:          "Привет! Это Cadry — найм прямо в Telegram.\n\nКандидаты записывают кружок о себе и отвечают кружками на вопросы вакансии. AI расшифровывает ответы и подсказывает, с кого начать.\n\nНажми кнопку ниже, чтобы открыть приложение.",
 	openApp:          "Открыть Cadry",
 	backToApp:        "Вернуться в Cadry",
 	requestVideoNote: "Запиши кружок (до 60 секунд) прямо здесь, в этом чате 🎥\n\nРасскажи, кто ты, чем занимаешься и что ищешь. Кружок станет визиткой в твоём профиле и подтвердит, что ты реальный человек.\n\nПодсказка: зажми кнопку микрофона и коснись её один раз, чтобы переключиться на камеру.",
@@ -208,11 +227,28 @@ var botRU = &botStrings{
 		"video": "неприемлемое видео", "fake": "фейк или чужая личность", "spam": "спам или реклама",
 		"offensive": "оскорбительный контент", "other": "другое",
 	},
-	modOpen:       "Открыть",
-	modHide:       "Скрыть",
-	modKeep:       "Оставить",
-	modHidden:     "Скрыто ✅ Владельцу отправлено уведомление.",
-	modKept:       "Оставлено ✅ Жалобы закрыты.",
+	modOpen:          "Открыть",
+	modHide:          "Скрыть",
+	modKeep:          "Оставить",
+	modHidden:        "Скрыто ✅ Владельцу отправлено уведомление.",
+	modKept:          "Оставлено ✅ Жалобы закрыты.",
+	cmdAbout:         "Как работает Cadry",
+	aboutButton:      "Как это работает",
+	description:      "Cadry — найм в Telegram.\n\nКандидаты записывают кружок о себе и отвечают кружками на вопросы вакансии. AI расшифровывает ответы и помогает работодателю выбрать, с кого начать.\n\nНажмите «Начать», чтобы открыть приложение.",
+	shortDescription: "Найм в Telegram: кружок о себе, ответы на вопросы вакансии кружками и AI-подбор.",
+	about: func(workspaceURL string) string {
+		text := "Как работает Cadry\n\n" +
+			"1. Работодатель создаёт вакансию и добавляет до трёх вопросов.\n" +
+			"2. Кандидат откликается, бот задаёт вопросы по одному. На каждый — кружок до минуты.\n" +
+			"3. Ответы расшифровываются в текст. Работодатель читает их и смотрит кружки тех, кто подошёл.\n\n" +
+			"AI оценивает только слова: внешность и голос не анализируются. Общаетесь вы напрямую в Telegram.\n\n" +
+			"Ищете работу: запишите кружок о себе и откликайтесь на вакансии.\n" +
+			"Нанимаете: создайте вакансию в приложении"
+		if workspaceURL != "" {
+			text += " или в кабинете на компьютере: " + workspaceURL
+		}
+		return text + "."
+	},
 	cmdStart:      "Открыть Cadry",
 	cmdPrivacy:    "Политика и условия",
 	cmdPaysupport: "Помощь с оплатой",

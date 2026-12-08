@@ -64,10 +64,27 @@ func TestBotOnboardingMessages(t *testing.T) {
 	deleteTelegramUsers(t, a, tgID)
 	t.Cleanup(func() { deleteTelegramUsers(t, a, tgID) })
 
-	// /start greets in the user's language with an open-app button
+	// /start greets in the user's language: the banner, an open-app button and "How it works"
 	a.bot.handle(ctx, command(tgID, "ru", "/start"))
-	if s := fake.sent(); len(s) != 1 || s[0]["text"] != botRU.welcome || !strings.Contains(markup(s[0]), "web_app") {
+	if s := fake.byMethod("sendPhoto"); len(s) != 1 || s[0]["caption"] != botRU.welcome || s[0]["photo"] != "upload:welcome-ru.jpg" ||
+		!strings.Contains(markup(s[0]), "web_app") || !strings.Contains(markup(s[0]), `"callback_data":"about"`) {
 		t.Fatalf("start: %v", s)
+	}
+	// the second greeting reuses Telegram's file id instead of uploading again
+	fake.reset()
+	a.bot.handle(ctx, command(tgID, "ru", "/start"))
+	if s := fake.byMethod("sendPhoto"); len(s) != 1 || s[0]["photo"] != "photo-file-id" {
+		t.Fatalf("start again: %v", s)
+	}
+
+	// "How it works" (the button and /about) explains the flow with the workspace link
+	fake.reset()
+	a.bot.handle(ctx, callback(tgID, "about"))
+	a.bot.handle(ctx, command(tgID, "en", "/about"))
+	s := fake.byMethod("sendPhoto")
+	if len(s) != 2 || s[0]["photo"] != "upload:how-en.jpg" || s[1]["photo"] != "photo-file-id" ||
+		!strings.Contains(s[1]["caption"].(string), "/hr") || len(fake.byMethod("answerCallbackQuery")) != 1 {
+		t.Fatalf("about: %v", s)
 	}
 
 	// unknown senders are asked to open the app first, nothing is downloaded

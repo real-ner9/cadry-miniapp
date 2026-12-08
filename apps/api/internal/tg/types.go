@@ -69,6 +69,7 @@ type Message struct {
 	From              *User              `json:"from,omitempty"`
 	Text              string             `json:"text,omitempty"`
 	Entities          []MessageEntity    `json:"entities,omitempty"`
+	Photo             []PhotoSize        `json:"photo,omitempty"`
 	VideoNote         *VideoNote         `json:"video_note,omitempty"`
 	Video             *Video             `json:"video,omitempty"`
 	SuccessfulPayment *SuccessfulPayment `json:"successful_payment,omitempty"`

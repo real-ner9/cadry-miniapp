@@ -9,8 +9,10 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
+	api "github.com/real-ner9/cadry-miniapp/apps/api"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/tg"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/types"
 )
@@ -20,6 +22,8 @@ type Bot struct {
 	app *App
 	api *tg.Client
 	me  *tg.User
+	// pictures maps "<name>-<language>" to the file id Telegram gave the first upload
+	pictures sync.Map
 }
 
 // newBot wires a bot to an API client (tests pass one pointed at a fake server).
@@ -68,12 +72,21 @@ func (b *Bot) start(ctx context.Context) error {
 		}
 		err := b.api.SetMyCommands(ctx, []tg.BotCommand{
 			{Command: "start", Description: m.cmdStart},
+			{Command: "about", Description: m.cmdAbout},
 			{Command: "privacy", Description: m.cmdPrivacy},
 			{Command: "paysupport", Description: m.cmdPaysupport},
 			{Command: "cancel", Description: m.cmdCancel},
 		}, code)
 		if err != nil {
 			slog.Error("bot: could not set the commands", "err", err)
+		}
+		// The profile line and the empty-chat text; the picture above that text
+		// can only be uploaded through BotFather (brand/botfather-description-*.png)
+		if err := b.api.SetMyDescription(ctx, m.description, code); err != nil {
+			slog.Error("bot: could not set the description", "err", err)
+		}
+		if err := b.api.SetMyShortDescription(ctx, m.shortDescription, code); err != nil {
+			slog.Error("bot: could not set the short description", "err", err)
 		}
 	}
 	// The chat's menu button opens the mini app at this environment's WEBAPP_URL,
@@ -216,6 +229,8 @@ func (b *Bot) onMessage(ctx context.Context, m *tg.Message) error {
 	switch cmd, arg := b.command(m); cmd {
 	case "start":
 		return b.onStart(ctx, m, arg)
+	case "about", "help":
+		return b.sendAbout(ctx, m.Chat.ID, fromLanguage(m.From))
 	case "paysupport", "support":
 		return b.reply(ctx, m, messagesFor(fromLanguage(m.From)).paySupport(b.app.cfg.SupportContact), nil)
 	case "privacy", "terms":
@@ -246,6 +261,12 @@ func (b *Bot) onCallback(ctx context.Context, q *tg.CallbackQuery) error {
 	if match := modData.FindStringSubmatch(q.Data); match != nil {
 		return b.onModeration(ctx, q, match[1] == "h", match[2], match[3])
 	}
+	if q.Data == aboutData {
+		if err := b.api.AnswerCallbackQuery(ctx, q.ID, ""); err != nil {
+			slog.Debug("bot: answer callback", "err", err)
+		}
+		return b.sendAbout(ctx, q.From.ID, normalizeLanguage(q.From.LanguageCode))
+	}
 	return nil
 }
 
@@ -267,7 +288,58 @@ func (b *Bot) onStart(ctx context.Context, m *tg.Message, arg string) error {
 			{Text: msgs.webLoginButton, CallbackData: "wl:" + match[1]},
 		}}})
 	}
-	return b.reply(ctx, m, msgs.welcome, b.app.openAppKeyboard(language, appButton{label: "openApp"}))
+	// The greeting: the banner, what Cadry is, the app button and "How it works"
+	keyboard := b.app.openAppKeyboard(language, appButton{label: "openApp"})
+	if keyboard == nil {
+		keyboard = &tg.InlineKeyboardMarkup{}
+	}
+	keyboard.InlineKeyboard = append(keyboard.InlineKeyboard, []tg.InlineKeyboardButton{{Text: msgs.aboutButton, CallbackData: aboutData}})
+	return b.sendPicture(ctx, m.Chat.ID, "welcome", language, msgs.welcome, keyboard)
+}
+
+// aboutData is the callback of the greeting's "How it works" button.
+const aboutData = "about"
+
+// sendAbout explains the product in three steps, with the link to the
+// employers' workspace when this deployment has a public URL.
+func (b *Bot) sendAbout(ctx context.Context, chatID int64, language string) error {
+	workspace := ""
+	if strings.HasPrefix(b.app.cfg.WebAppURL, "https://") {
+		workspace = strings.TrimRight(b.app.cfg.WebAppURL, "/") + "/hr"
+	}
+	return b.sendPicture(ctx, chatID, "how", language, messagesFor(language).about(workspace), b.app.openAppKeyboard(language, appButton{label: "openApp"}))
+}
+
+// sendPicture sends one of the embedded pictures (assets/bot/<name>-<language>.jpg)
+// with a caption. The first send uploads the file; later ones reuse Telegram's
+// file id. If the picture can't be sent the text still goes out on its own.
+func (b *Bot) sendPicture(ctx context.Context, chatID int64, name, language, caption string, markup *tg.InlineKeyboardMarkup) error {
+	if language != "ru" {
+		language = "en"
+	}
+	key := name + "-" + language
+	photo := tg.Photo{Name: key + ".jpg"}
+	if id, ok := b.pictures.Load(key); ok {
+		photo.FileID = id.(string)
+	} else if data, err := api.Assets.ReadFile("assets/bot/" + key + ".jpg"); err == nil {
+		photo.Data = data
+	} else {
+		return b.api.SendMessage(ctx, chatID, caption, tg.SendOptions{ReplyMarkup: markup})
+	}
+	id, err := b.api.SendPhoto(ctx, chatID, photo, caption, tg.SendOptions{ReplyMarkup: markup})
+	if err != nil {
+		// A user who blocked the bot gets nothing either way; anything else falls back to text
+		if tg.IsAPIError(err, 403) {
+			return err
+		}
+		slog.Warn("bot: could not send the picture, sending text", "picture", key, "err", err)
+		b.pictures.Delete(key)
+		return b.api.SendMessage(ctx, chatID, caption, tg.SendOptions{ReplyMarkup: markup})
+	}
+	if id != "" {
+		b.pictures.Store(key, id)
+	}
+	return nil
 }
 
 func (b *Bot) editCallbackText(ctx context.Context, q *tg.CallbackQuery, text string) {
