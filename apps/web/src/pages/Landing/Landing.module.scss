@@ -25,6 +25,11 @@ $wide: 900px;
     ),
     $bgDeep;
 
+  // a sideways swipe switches the version; up and down still scrolls
+  main {
+    touch-action: pan-y;
+  }
+
   main,
   .nav,
   .footer {
@@ -163,9 +168,10 @@ $wide: 900px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition:
-      background $transitionFast,
-      color $transitionFast;
+    // the pill slides under the label
+    position: relative;
+    isolation: isolate;
+    transition: color $transitionFast;
 
     &:hover {
       color: $textPrimary;
@@ -177,8 +183,15 @@ $wide: 900px;
     }
   }
 
-  .switchOn {
+  .switchPill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: $radiusFull;
     background: $accentPurple;
+  }
+
+  .switchOn {
     color: $ink;
 
     &:hover {
@@ -648,26 +661,6 @@ $wide: 900px;
   font-family: $fontSecondary;
   font-size: $fontSize13;
   line-height: 1.45;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .heroCopy,
-  .browser,
-  .phone {
-    animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  .browser,
-  .phone {
-    animation-delay: 120ms;
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
 }
 
 // ── sections ──────────────────────────────────────────────────────────────
