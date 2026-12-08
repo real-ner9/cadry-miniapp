@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FileText, ShieldCheck } from "@phosphor-icons/react";
+import { CaretRight, Check, Eye, FileText, Sparkle, Trash } from "@phosphor-icons/react";
 import { LEGAL_VERSION, type ApiResponse, type User } from "@cadry/types";
 import { Button } from "@/components/Button/Button";
 import { apiFetch } from "@/lib/api";
@@ -45,33 +45,52 @@ export function Consent({ next }: { next?: string } = {}) {
 
   return (
     <div className={styles.page}>
-      <img src="/brand/brand-logo.svg" alt="Cadry" className={styles.logo} />
-      <div className={styles.iconWrap}>
-        <ShieldCheck size={40} weight="fill" />
+      <div className={styles.mark}>
+        <img src="/brand/brand-logo.svg" alt="Cadry" className={styles.logo} />
       </div>
       <h1 className={styles.title}>{updated ? t("legal.updatedTitle") : t("legal.consentTitle")}</h1>
       <p className={styles.text}>{updated ? t("legal.updatedText") : t("legal.consentText")}</p>
 
       <ul className={styles.points}>
-        <li>{t("legal.pointVisible")}</li>
-        <li>{t("legal.pointAi")}</li>
-        <li>{t("legal.pointDelete")}</li>
+        <li>
+          <span className={styles.pointIcon}>
+            <Eye size={18} weight="fill" />
+          </span>
+          {t("legal.pointVisible")}
+        </li>
+        <li>
+          <span className={styles.pointIcon}>
+            <Sparkle size={18} weight="fill" />
+          </span>
+          {t("legal.pointAi")}
+        </li>
+        <li>
+          <span className={styles.pointIcon}>
+            <Trash size={18} weight="fill" />
+          </span>
+          {t("legal.pointDelete")}
+        </li>
       </ul>
 
       <div className={styles.docs}>
         <Link to="/legal/terms" state={{ from: location.pathname }} className={styles.docLink}>
           <FileText size={18} />
-          {t("legal.terms")}
+          <span>{t("legal.terms")}</span>
+          <CaretRight size={14} weight="bold" className={styles.docArrow} />
         </Link>
         <Link to="/legal/privacy" state={{ from: location.pathname }} className={styles.docLink}>
           <FileText size={18} />
-          {t("legal.privacy")}
+          <span>{t("legal.privacy")}</span>
+          <CaretRight size={14} weight="bold" className={styles.docArrow} />
         </Link>
       </div>
 
       <div className={styles.actions}>
-        <label className={styles.check}>
+        <label className={`${styles.check} ${checked ? styles.checkOn : ""}`}>
           <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+          <span className={styles.box} aria-hidden="true">
+            <Check size={14} weight="bold" />
+          </span>
           <span>{t("legal.checkbox")}</span>
         </label>
         {error && <p className={styles.error}>{error}</p>}

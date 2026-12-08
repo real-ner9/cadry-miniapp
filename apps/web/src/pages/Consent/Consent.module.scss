@@ -3,83 +3,152 @@
 
 .page {
   @include container;
+  position: relative;
   max-width: 480px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $space4;
-  padding-top: calc(var(--sat) + $space10);
-  padding-bottom: calc($space8 + env(safe-area-inset-bottom, 0px));
+  padding-top: calc(var(--sat) + $space8);
+  padding-bottom: calc($space6 + env(safe-area-inset-bottom, 0px));
   text-align: center;
+
+  // a warm glow behind the logo
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(100vw, 480px);
+    height: 300px;
+    transform: translateX(-50%);
+    background: radial-gradient(60% 60% at 50% 28%, rgba(255, 132, 55, 0.22), transparent 70%);
+    pointer-events: none;
+  }
+
+  > * {
+    position: relative;
+  }
 }
 
-.logo {
-  width: 72px;
-  height: auto;
-  filter: brightness(0) saturate(100%) invert(58%) sepia(71%) saturate(1500%) hue-rotate(348deg) brightness(101%) contrast(101%);
-}
-
-.iconWrap {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
+.mark {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: $accentPurple;
-  background: $glassBg;
-  border: 2px solid $accentPurple;
-  box-shadow: $shadowGlow;
+  width: 88px;
+  height: 88px;
+  margin-bottom: $space5;
+  border: $borderWidth solid rgba(255, 132, 55, 0.28);
+  border-radius: 28px;
+  background: linear-gradient(160deg, rgba(255, 132, 55, 0.16), rgba(255, 132, 55, 0.03));
+  box-shadow: 0 12px 40px rgba(255, 132, 55, 0.18);
+}
+
+.logo {
+  width: 52px;
+  height: auto;
+  filter: brightness(0) saturate(100%) invert(58%) sepia(71%) saturate(1500%) hue-rotate(348deg) brightness(101%) contrast(101%);
 }
 
 .title {
   font-size: $fontSize24;
   font-weight: 700;
+  line-height: 1.2;
   color: $textPrimary;
+  text-wrap: balance;
 }
 
 .text {
+  max-width: 22rem;
+  margin-top: $space2;
   font-size: $fontSize14;
-  line-height: 1.6;
+  line-height: 1.55;
   color: $textSecondary;
+  text-wrap: balance;
 }
 
+// One card, three rows
 .points {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: $space2;
-  padding: 0;
+  margin: $space6 0 0;
+  padding: 0 $space4;
   list-style: none;
   text-align: left;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
 
   li {
-    padding: $space3 $space4;
-    background: $glassBg;
-    border: $borderWidth solid $glassBorder;
-    border-radius: $radiusMd;
+    display: flex;
+    align-items: flex-start;
+    gap: $space3;
+    padding: $space4 0;
     font-size: $fontSize13;
     line-height: 1.5;
     color: $textPrimary;
+
+    & + li {
+      border-top: $borderWidth solid $glassBorder;
+    }
   }
+}
+
+.pointIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: $accentPurple;
+  background: rgba(255, 132, 55, 0.12);
 }
 
 .docs {
   width: 100%;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: $space2 $space5;
+  flex-direction: column;
+  margin-top: $space3;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  overflow: hidden;
 }
 
 .docLink {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: $space1;
+  gap: $space3;
+  min-height: 48px;
+  padding: 0 $space4;
   font-size: $fontSize14;
   font-weight: 600;
-  color: $accentPurple;
+  text-align: left;
+  color: $textPrimary;
+  transition: background $transitionFast;
+
+  > svg:first-child {
+    flex-shrink: 0;
+    color: $accentPurple;
+  }
+
+  span {
+    flex: 1;
+  }
+
+  & + & {
+    border-top: $borderWidth solid $glassBorder;
+  }
+
+  &:active {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.docArrow {
+  flex-shrink: 0;
+  color: $textMuted;
 }
 
 .actions {
@@ -89,30 +158,106 @@
   align-items: stretch;
   gap: $space4;
   margin-top: auto;
-  padding-top: $space4;
+  padding-top: $space6;
 }
 
 .check {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: $space3;
+  padding: $space3 $space4;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
   text-align: left;
   font-size: $fontSize13;
   line-height: 1.5;
   color: $textSecondary;
   cursor: pointer;
+  transition:
+    border-color $transitionBase,
+    background $transitionBase,
+    color $transitionBase;
 
+  // the real checkbox stays for the keyboard and screen readers
   input {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    margin-top: 1px;
-    accent-color: $accentPurple;
-    cursor: pointer;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid $accentPurple;
+    outline-offset: 2px;
+  }
+}
+
+.box {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 2px solid $textMuted;
+  border-radius: 7px;
+  color: transparent;
+  transition:
+    background $transitionBase,
+    border-color $transitionBase,
+    transform $transitionBase;
+}
+
+.checkOn {
+  border-color: rgba(255, 132, 55, 0.5);
+  background: rgba(255, 132, 55, 0.08);
+  color: $textPrimary;
+
+  .box {
+    border-color: $accentPurple;
+    background: $accentPurple;
+    color: #111;
+    transform: scale(1.06);
   }
 }
 
 .error {
   font-size: $fontSize13;
   color: $danger;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark,
+  .title,
+  .text,
+  .points,
+  .docs,
+  .actions {
+    animation: consentIn 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .title {
+    animation-delay: 60ms;
+  }
+  .text {
+    animation-delay: 100ms;
+  }
+  .points {
+    animation-delay: 160ms;
+  }
+  .docs {
+    animation-delay: 220ms;
+  }
+  .actions {
+    animation-delay: 280ms;
+  }
+
+  @keyframes consentIn {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
 }
