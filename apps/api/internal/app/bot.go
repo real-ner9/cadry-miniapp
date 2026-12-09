@@ -24,6 +24,34 @@ type Bot struct {
 	me  *tg.User
 	// pictures maps "<name>-<language>" to the file id Telegram gave the first upload
 	pictures sync.Map
+	// awaitingNote: telegram id → when the app asked that person to record a
+	// video note (onboarding, "record again"); the next note is then saved as asked
+	awaitingNote sync.Map
+	// heldNotes: telegram id → a note sent out of the blue by someone who
+	// already has one, kept until they say whether it replaces the old one
+	heldNotes sync.Map
+}
+
+// heldNote is a video note waiting for "replace / keep".
+type heldNote struct {
+	note      *tg.VideoNote
+	chatID    int64
+	messageID int64
+	at        time.Time
+}
+
+// noteWindow is how long a request to record, or a question about a note, stays open.
+const noteWindow = time.Hour
+
+const (
+	noteReplaceData = "vn:y"
+	noteKeepData    = "vn:n"
+)
+
+// expectsNote: the app asked this person for a video note within the last hour. Asked once, used once.
+func (b *Bot) expectsNote(telegramID int64) bool {
+	at, ok := b.awaitingNote.LoadAndDelete(telegramID)
+	return ok && time.Since(at.(time.Time)) < noteWindow
 }
 
 // newBot wires a bot to an API client (tests pass one pointed at a fake server).
@@ -261,6 +289,9 @@ func (b *Bot) onCallback(ctx context.Context, q *tg.CallbackQuery) error {
 	}
 	if match := modData.FindStringSubmatch(q.Data); match != nil {
 		return b.onModeration(ctx, q, match[1] == "h", match[2], match[3])
+	}
+	if q.Data == noteReplaceData || q.Data == noteKeepData {
+		return b.onNoteDecision(ctx, q, q.Data == noteReplaceData)
 	}
 	if q.Data == aboutData {
 		if err := b.api.AnswerCallbackQuery(ctx, q.ID, ""); err != nil {
@@ -529,6 +560,15 @@ func (b *Bot) onVideoNote(ctx context.Context, m *tg.Message) error {
 	if err != nil {
 		return err
 	}
+	// A note nobody asked for, from someone whose profile already has one, is
+	// not a new intro until they say so: people also send notes by mistake
+	if interview == nil && user.VideoNoteURL != nil && !b.expectsNote(m.From.ID) {
+		b.heldNotes.Store(m.From.ID, heldNote{note: note, chatID: m.Chat.ID, messageID: m.MessageID, at: time.Now()})
+		return b.reply(ctx, m, msgs.noteAsk, &tg.InlineKeyboardMarkup{InlineKeyboard: [][]tg.InlineKeyboardButton{{
+			{Text: msgs.noteReplace, CallbackData: noteReplaceData},
+			{Text: msgs.noteKeep, CallbackData: noteKeepData},
+		}}})
+	}
 	load := b.startLoader(ctx, m, msgs.loaderWatching)
 	if interview != nil {
 		load.step(ctx, msgs.loaderSaving)
@@ -556,6 +596,44 @@ func (b *Bot) onVideoNote(ctx context.Context, m *tg.Message) error {
 		return nil
 	}
 
+	return b.saveIntroNote(ctx, user, note, load, language)
+}
+
+// onNoteDecision answers "replace / keep" under a note that was sent unasked.
+func (b *Bot) onNoteDecision(ctx context.Context, q *tg.CallbackQuery, replace bool) error {
+	if err := b.api.AnswerCallbackQuery(ctx, q.ID, ""); err != nil {
+		slog.Debug("bot: answer callback", "err", err)
+	}
+	user, err := findUserByTelegram(ctx, b.app.db, q.From.ID)
+	if err != nil || user == nil || q.Message == nil {
+		return err
+	}
+	language := lang(user.Language)
+	msgs := messagesFor(language)
+	held, ok := b.heldNotes.LoadAndDelete(q.From.ID)
+	answer := msgs.noteKept
+	switch {
+	case !replace:
+	case !ok || time.Since(held.(heldNote).at) > noteWindow:
+		answer = msgs.noteGone
+	default:
+		answer = msgs.noteReplacing
+	}
+	if err := b.api.EditMessageText(ctx, q.Message.Chat.ID, q.Message.MessageID, answer); err != nil {
+		slog.Debug("bot: edit note question", "err", err)
+	}
+	if answer != msgs.noteReplacing {
+		return nil
+	}
+	h := held.(heldNote)
+	load := b.startLoader(ctx, &tg.Message{MessageID: h.messageID, Chat: tg.Chat{ID: h.chatID}}, msgs.loaderWatching)
+	return b.saveIntroNote(ctx, user, h.note, load, language)
+}
+
+// saveIntroNote copies a video note into storage and makes it the profile's intro.
+func (b *Bot) saveIntroNote(ctx context.Context, user *userRow, note *tg.VideoNote, load *loader, language string) error {
+	msgs := messagesFor(language)
+	stamp := strconv.FormatInt(time.Now().UnixMilli(), 10)
 	video, err := b.api.Download(ctx, note.FileID)
 	if err != nil {
 		slog.Error("bot: video note download failed", "err", err)
@@ -643,6 +721,8 @@ func (a *App) sendVideoNoteRequest(ctx context.Context, telegramID int64, langua
 		return fmt.Errorf("bot_unavailable")
 	}
 	language = lang(language)
+	// Whether or not the message gets through, the person is on their way to the bot to record
+	a.bot.awaitingNote.Store(telegramID, time.Now())
 	return a.bot.api.SendMessage(ctx, telegramID, messagesFor(language).requestVideoNote,
 		tg.SendOptions{ReplyMarkup: a.openAppKeyboard(language, appButton{label: "openApp"})})
 }

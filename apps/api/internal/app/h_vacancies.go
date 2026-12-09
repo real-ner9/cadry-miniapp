@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/search"
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/tg"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/types"
 )
 
@@ -321,7 +322,8 @@ func (a *App) handleApply(w http.ResponseWriter, r *http.Request) {
 		if _, err := a.startInterview(ctx, vacancyID, me); err != nil {
 			panic(err)
 		}
-		if err := a.sendInterviewQuestion(ctx, telegramID, language, title, questions, 0); err != nil {
+		if err := a.sendInterviewQuestion(ctx, telegramID, language, title, questions, 0); err != nil && !tg.IsAPIError(err, 403, 400) {
+			// 403 / 400: the person blocked the bot or never started it (the page sends them there anyway)
 			slog.Error("apply: could not send the first question", "err", err)
 		}
 		ok(w, types.ApplyResult{Applied: false, ApplicationCount: count, Interview: &types.InterviewInfo{BotURL: a.botURL(), Questions: len(questions)}})

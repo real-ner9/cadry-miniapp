@@ -20,6 +20,7 @@ type botStrings struct {
 	savedSearchMatches                                                                                               func(query string, lines []string) string
 	openApplicants, openSearch, needConsent                                                                          string
 	openVacancy, vacancyGone                                                                                         string
+	noteAsk, noteReplace, noteKeep, noteKept, noteGone, noteReplacing                                                string
 	vacancyLink                                                                                                      func(title, location string) string
 	legal                                                                                                            func(privacyURL, termsURL string) string
 	accountDeleted                                                                                                   string
@@ -97,6 +98,12 @@ var botEN = &botStrings{
 	openApplicants: "Open applicants",
 	openSearch:     "Open search",
 	openVacancy:    "Open the vacancy",
+	noteAsk:        "Your profile already has a video note. Replace it with this one?",
+	noteReplace:    "Replace",
+	noteKeep:       "Keep the old one",
+	noteKept:       "OK, your profile keeps the video note it had.",
+	noteGone:       "I can't find that video note any more. Send it again.",
+	noteReplacing:  "Replacing the video note in your profile.",
 	vacancyGone:    "This vacancy is no longer available.",
 	vacancyLink: func(title, location string) string {
 		if location != "" {
@@ -221,6 +228,12 @@ var botRU = &botStrings{
 	openApplicants: "Открыть отклики",
 	openSearch:     "Открыть поиск",
 	openVacancy:    "Открыть вакансию",
+	noteAsk:        "В профиле уже есть кружок. Заменить его этим?",
+	noteReplace:    "Заменить",
+	noteKeep:       "Оставить старый",
+	noteKept:       "Ок, в профиле остался прежний кружок.",
+	noteGone:       "Этот кружок уже не найти. Отправь его ещё раз.",
+	noteReplacing:  "Меняю кружок в профиле.",
 	vacancyGone:    "Эта вакансия больше недоступна.",
 	vacancyLink: func(title, location string) string {
 		if location != "" {

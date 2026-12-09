@@ -135,6 +135,41 @@ func TestBotOnboardingMessages(t *testing.T) {
 		t.Fatal("the object should land in the bucket")
 	}
 
+	// a second note nobody asked for doesn't replace the intro: the bot asks first
+	fake.reset()
+	a.bot.handle(ctx, videoNote(tgID, "ru", "vn2", true))
+	again, _ := findUser(ctx, a.db, id)
+	if s := fake.sent(); len(s) != 1 || s[0]["text"] != botEN.noteAsk || !strings.Contains(markup(s[0]), noteReplaceData) ||
+		len(fake.byMethod("getFile")) != 0 || deref(again.VideoNoteURL) != deref(u.VideoNoteURL) {
+		t.Fatalf("unasked note: %v", s)
+	}
+	// "keep" leaves it alone, and the held note is forgotten
+	a.bot.handle(ctx, callback(tgID, noteKeepData))
+	a.bot.handle(ctx, callback(tgID, noteReplaceData))
+	again, _ = findUser(ctx, a.db, id)
+	if s := fake.byMethod("editMessageText"); len(s) != 2 || s[0]["text"] != botEN.noteKept || s[1]["text"] != botEN.noteGone ||
+		deref(again.VideoNoteURL) != deref(u.VideoNoteURL) {
+		t.Fatalf("keep: %v", s)
+	}
+	// "replace" saves it
+	fake.reset()
+	a.bot.handle(ctx, videoNote(tgID, "ru", "vn2", true))
+	a.bot.handle(ctx, callback(tgID, noteReplaceData))
+	again, _ = findUser(ctx, a.db, id)
+	if deref(again.VideoNoteURL) == deref(u.VideoNoteURL) || len(fake.byMethod("getFile")) == 0 {
+		t.Fatalf("replace: %v", fake.byMethod("editMessageText"))
+	}
+	// asked by the app ("record again"), the next note is saved without a question
+	fake.reset()
+	if err := a.sendVideoNoteRequest(ctx, tgID, "en"); err != nil {
+		t.Fatal(err)
+	}
+	a.bot.handle(ctx, videoNote(tgID, "ru", "vn3", true))
+	asked, _ := findUser(ctx, a.db, id)
+	if deref(asked.VideoNoteURL) == deref(again.VideoNoteURL) {
+		t.Fatalf("asked note: %v", fake.sent())
+	}
+
 	// a regular video is not a video note
 	fake.reset()
 	a.bot.handle(ctx, message(tgID, "ru", tg.Message{Video: &tg.Video{FileID: "v1", Duration: 5}}))
