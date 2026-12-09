@@ -22,6 +22,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { goToBotChat } from "@/telegram/init";
 import { useWriteTo } from "@/hooks/useWriteTo";
 import { useAuthStore } from "@/stores/authStore";
+import { CopyHandle } from "@/components/CopyHandle/CopyHandle";
 import { ReportButton } from "@/components/ReportButton/ReportButton";
 import styles from "./Profile.module.scss";
 
@@ -58,11 +59,13 @@ export function Profile() {
     [navigate, t],
   );
 
+  // The Telegram username is the page's title, as on any social profile; a tap copies it
+  const handle = useMemo(() => (profile?.tgUsername ? <CopyHandle username={profile.tgUsername} /> : undefined), [profile?.tgUsername]);
   useHeader(
     isOwn
-      ? { title: t("nav.profile"), right: settingsBtn }
-      : { title: profile?.name || profile?.tgUsername || t("nav.profile"), onBack: goBack },
-    [isOwn, profile?.name, profile?.tgUsername, goBack, settingsBtn],
+      ? { title: profile?.name || t("nav.profile"), center: handle, right: settingsBtn }
+      : { title: profile?.name || t("nav.profile"), center: handle, onBack: goBack },
+    [isOwn, profile?.name, handle, goBack, settingsBtn, t],
   );
 
   if (isLoading) return <ProfileSkeleton />;
@@ -98,7 +101,6 @@ export function Profile() {
           </div>
         )}
         <h1 className={styles.name}>{displayName}</h1>
-        {profile.tgUsername && <span className={styles.handle}>@{profile.tgUsername}</span>}
         {metaItems.length > 0 && (
           <div className={styles.meta}>
             {metaItems.map((item, i) => (

@@ -126,3 +126,74 @@
     font-size: $fontSize13;
   }
 }
+
+// Picking candidates to compare
+.pickHint {
+  flex: 1;
+  min-width: 0;
+  font-size: $fontSize13;
+  color: $textMuted;
+}
+
+.compareBtn {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.runBtn {
+  flex-shrink: 0;
+  color: #fff;
+  background: $accentPurple;
+  border-color: $accentPurple;
+
+  &:disabled {
+    color: #fff;
+    opacity: 0.5;
+  }
+}
+
+.pickRow {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  width: 100%;
+  padding: $space3 $space4;
+  text-align: left;
+  border-bottom: $borderWidth solid $glassBorder;
+}
+
+.pickOn {
+  flex-shrink: 0;
+  color: $accentPurple;
+}
+
+.pickOff {
+  flex-shrink: 0;
+  color: $textMuted;
+}
+
+.pickInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pickName,
+.pickTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickName {
+  font-size: $fontSize14;
+  font-weight: 600;
+  color: $textPrimary;
+}
+
+.pickTitle {
+  font-size: $fontSize13;
+  color: $textSecondary;
+}

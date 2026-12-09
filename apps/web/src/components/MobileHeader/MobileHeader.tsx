@@ -23,6 +23,7 @@ export function MobileHeader() {
       position={pageHeader.position ?? "fixed"}
       autoHide={pageHeader.autoHide ?? false}
       title={pageHeader.title}
+      center={pageHeader.center}
       left={
         showArrow ? (
           <PageHeader.IconButton onClick={pageHeader.onBack} aria-label={t("common.back")}>

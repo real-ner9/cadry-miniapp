@@ -1,5 +1,6 @@
 {
   "common": {
+    "copied": "Copied",
     "filters": "Filters",
     "resetFilter": "Reset filter",
     "clear": "Clear",
@@ -54,6 +55,7 @@
     "errIncomplete": "Name and job title are required"
   },
   "profile": {
+    "copyUsername": "Copy username",
     "edit": "Edit profile",
     "resume": "Resume",
     "writeInTelegram": "Message in Telegram",
@@ -176,6 +178,11 @@
       "offer": "Offer",
       "rejected": "Rejected"
     }
+  },
+  "videoNote": {
+    "sound": "Play with sound",
+    "pause": "Pause",
+    "play": "Play"
   },
   "write": {
     "title": "What is it about?",

@@ -1,5 +1,6 @@
 {
   "common": {
+    "copied": "Скопировано",
     "filters": "Фильтры",
     "resetFilter": "Сбросить фильтр",
     "clear": "Очистить",
@@ -58,6 +59,7 @@
     "errIncomplete": "Нужны имя и должность"
   },
   "profile": {
+    "copyUsername": "Скопировать ник",
     "edit": "Редактировать",
     "resume": "Резюме",
     "writeInTelegram": "Написать в Telegram",
@@ -182,6 +184,11 @@
       "offer": "Оффер",
       "rejected": "Отказ"
     }
+  },
+  "videoNote": {
+    "sound": "Включить звук",
+    "pause": "Пауза",
+    "play": "Продолжить"
   },
   "write": {
     "title": "О чём написать?",

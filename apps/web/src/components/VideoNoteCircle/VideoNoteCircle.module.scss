@@ -1,16 +1,26 @@
 @use "../../styles/variables" as *;
 
+// The note as Telegram draws it: a bare circle, the mute mark at the bottom
+// while it loops silently, a white progress ring along the edge with sound on.
 .circle {
   position: relative;
   flex-shrink: 0;
-  padding: 0;
   border-radius: 50%;
-  overflow: hidden;
   background: $bgSurface;
-  border: 2px solid $accentPurple;
-  box-shadow: $shadowGlow;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  outline: none;
+  transition:
+    width 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+    height 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px $accentPurple;
+  }
 }
 
 .sm {
@@ -28,40 +38,140 @@
   height: 160px;
 }
 
+// With sound on the finger rewinds along the circle, so the page must not scroll under it
+.active {
+  touch-action: none;
+
+  &.lg {
+    width: min(264px, 72vw);
+    height: min(264px, 72vw);
+  }
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  // its own layer: the round crop is composited, not repainted on every frame
+  transform: translateZ(0);
+  -webkit-mask-image: radial-gradient(circle, #000 99%, transparent 100%);
+  mask-image: radial-gradient(circle, #000 99%, transparent 100%);
+}
+
 .video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  pointer-events: none;
 }
 
-.badge {
+.ring {
   position: absolute;
-  right: 6%;
-  bottom: 6%;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+
+  circle {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.92);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .active & {
+    opacity: 1;
+  }
+
+  .sm & circle {
+    stroke-width: 4;
+  }
+}
+
+.mute,
+.time,
+.play {
+  position: absolute;
+  left: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.65);
-  color: $textPrimary;
-  border: $borderWidth solid $glassBorder;
-  transition: background $transitionFast, color $transitionFast;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  pointer-events: none;
+}
 
-  .sm & {
-    width: 18px;
-    height: 18px;
+.mute {
+  bottom: 7%;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .md & {
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
 
     svg {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
+    }
+  }
+
+  .sm & {
+    bottom: 4%;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+
+    svg {
+      width: 9px;
+      height: 9px;
     }
   }
 }
 
-.badgeActive {
-  background: $accentPurple;
-  color: #fff;
+.time {
+  bottom: 7%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: $radiusFull;
+  font-family: $fontFamily;
+  font-size: $fontSize12;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+
+  &:empty,
+  .sm & {
+    display: none;
+  }
+}
+
+.play {
+  top: 50%;
+  width: 30%;
+  height: 30%;
+  min-width: 22px;
+  min-height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+
+  svg {
+    width: 46%;
+    height: 46%;
+  }
 }

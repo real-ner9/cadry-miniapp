@@ -1,63 +1,209 @@
-import { useRef, useState } from "react";
-import { SpeakerSimpleHigh, SpeakerSimpleSlash } from "@phosphor-icons/react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Play, SpeakerSimpleSlash } from "@phosphor-icons/react";
 import styles from "./VideoNoteCircle.module.scss";
 
 interface VideoNoteCircleProps {
   src: string;
   poster?: string | null;
   size?: "sm" | "md" | "lg";
-  /** Autoplay muted in a loop (profile header). Tap toggles sound. */
+  /** Play muted in a loop until tapped (profile header). */
   autoPlay?: boolean;
   className?: string;
 }
 
+/** Only one note has sound at a time: the one that starts tells the others to go quiet. */
+const SOUND_EVENT = "cadry:video-note-sound";
+/** A finger that travels further than this is scrubbing, not tapping. */
+const DRAG_PX = 8;
+
+function clock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 /**
- * Round video player for Telegram video notes (кружок). Mirrors how
- * Telegram shows them: circular, looping, muted until tapped.
+ * A Telegram video note (кружок), behaving as it does in Telegram: it loops
+ * silently; a tap starts it from the beginning with sound, grows it and draws
+ * the progress ring around its edge; another tap pauses; a finger dragged
+ * around the circle rewinds, the top being the start; at the end it goes back
+ * to the silent loop.
  */
 export function VideoNoteCircle({ src, poster, size = "lg", autoPlay = true, className }: VideoNoteCircleProps) {
+  const { t } = useTranslation();
+  const id = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
-  const [playing, setPlaying] = useState(autoPlay);
+  const arcRef = useRef<SVGCircleElement>(null);
+  const timeRef = useRef<HTMLSpanElement>(null);
+  const [active, setActive] = useState(false);
+  const [paused, setPaused] = useState(false);
+  // The gesture in progress; kept out of state so moving a finger renders nothing
+  const drag = useRef<{ x: number; y: number; scrubbing: boolean; wasPlaying: boolean; progress: number } | null>(null);
+  const seekTo = useRef<number | null>(null);
 
-  const toggle = () => {
+  const quiet = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) {
-      v.muted = false;
-      setMuted(false);
-      void v.play();
-      setPlaying(true);
-    } else if (muted) {
-      v.muted = false;
-      setMuted(false);
-    } else {
+    v.muted = true;
+    v.loop = true;
+    if (autoPlay) void v.play().catch(() => {});
+    else {
       v.pause();
-      setPlaying(false);
+      v.currentTime = 0;
     }
+    setActive(false);
+    setPaused(false);
+  }, [autoPlay]);
+
+  const start = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: id }));
+    v.loop = false;
+    v.muted = false;
+    v.currentTime = 0;
+    void v.play().catch(() => {});
+    setActive(true);
+    setPaused(false);
+  };
+
+  const togglePause = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) void v.play().catch(() => {});
+    else v.pause();
+    setPaused(v.paused);
+  };
+
+  useEffect(() => {
+    const onOther = (e: Event) => (e as CustomEvent<string>).detail !== id && quiet();
+    window.addEventListener(SOUND_EVENT, onOther);
+    return () => window.removeEventListener(SOUND_EVENT, onOther);
+  }, [id, quiet]);
+
+  // The ring and the clock follow the video frame by frame, straight in the DOM
+  useEffect(() => {
+    if (!active) return;
+    let frame = 0;
+    const tick = () => {
+      const v = videoRef.current;
+      if (v) {
+        if (seekTo.current != null && !v.seeking) {
+          v.currentTime = seekTo.current;
+          seekTo.current = null;
+        }
+        const total = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+        const at = drag.current?.scrubbing ? drag.current.progress * total : v.currentTime;
+        if (arcRef.current) arcRef.current.style.strokeDashoffset = String(total ? 1 - Math.min(1, at / total) : 1);
+        if (timeRef.current) timeRef.current.textContent = clock(total - at);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
+
+  /** Where on the circle the finger is: 0 at the top, growing clockwise to 1. */
+  const progressAt = (x: number, y: number): number => {
+    const box = rootRef.current!.getBoundingClientRect();
+    const angle = Math.atan2(x - (box.left + box.width / 2), box.top + box.height / 2 - y);
+    return (angle < 0 ? angle + 2 * Math.PI : angle) / (2 * Math.PI);
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    const v = videoRef.current;
+    drag.current = { x: e.clientX, y: e.clientY, scrubbing: false, wasPlaying: !!v && !v.paused, progress: 0 };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const v = videoRef.current;
+    if (!d || !v || !active) return;
+    if (!d.scrubbing) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < DRAG_PX) return;
+      d.scrubbing = true;
+      d.progress = Number.isFinite(v.duration) && v.duration > 0 ? v.currentTime / v.duration : 0;
+      rootRef.current?.setPointerCapture(e.pointerId);
+      v.pause();
+    }
+    let next = progressAt(e.clientX, e.clientY);
+    // Crossing the top doesn't jump between the end and the start
+    if (d.progress > 0.75 && next < 0.25) next = 1;
+    else if (d.progress < 0.25 && next > 0.75) next = 0;
+    d.progress = next;
+    if (Number.isFinite(v.duration)) seekTo.current = Math.min(v.duration - 0.05, next * v.duration);
+  };
+
+  const onPointerUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (d.scrubbing) {
+      const v = videoRef.current;
+      if (v && seekTo.current != null) {
+        v.currentTime = seekTo.current;
+        seekTo.current = null;
+      }
+      if (d.wasPlaying) void v?.play().catch(() => {});
+      return;
+    }
+    if (active) togglePause();
+    else start();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    if (active) togglePause();
+    else start();
   };
 
   return (
-    <button
-      type="button"
-      className={[styles.circle, styles[size], className].filter(Boolean).join(" ")}
-      onClick={toggle}
-      aria-label={muted ? "Unmute video note" : "Pause video note"}
+    <div
+      ref={rootRef}
+      role="button"
+      tabIndex={0}
+      className={[styles.circle, styles[size], active ? styles.active : "", className].filter(Boolean).join(" ")}
+      aria-label={t(active ? (paused ? "videoNote.play" : "videoNote.pause") : "videoNote.sound")}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => (drag.current = null)}
+      onKeyDown={onKeyDown}
     >
-      <video
-        ref={videoRef}
-        className={styles.video}
-        src={src}
-        poster={poster ?? undefined}
-        autoPlay={autoPlay}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-      />
-      <span className={`${styles.badge} ${!muted ? styles.badgeActive : ""}`}>
-        {muted || !playing ? <SpeakerSimpleSlash size={14} weight="fill" /> : <SpeakerSimpleHigh size={14} weight="fill" />}
+      <span className={styles.clip}>
+        <video
+          ref={videoRef}
+          className={styles.video}
+          src={src}
+          poster={poster ?? undefined}
+          autoPlay={autoPlay}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          onEnded={quiet}
+        />
       </span>
-    </button>
+      <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
+        <circle ref={arcRef} cx="50" cy="50" r="48.4" pathLength={1} />
+      </svg>
+      {active ? (
+        <>
+          {paused && (
+            <span className={styles.play}>
+              <Play weight="fill" />
+            </span>
+          )}
+          <span ref={timeRef} className={styles.time} />
+        </>
+      ) : (
+        <span className={styles.mute}>
+          <SpeakerSimpleSlash weight="fill" />
+        </span>
+      )}
+    </div>
   );
 }

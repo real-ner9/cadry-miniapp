@@ -298,8 +298,19 @@ test("shortlist: a plain list, write about a vacancy, removal", async ({ page, r
   await shot(page, "14-shortlist-write");
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
+  // taking the bookmark off keeps the person on the page, so a slip is undone with one more tap
   await bookmarks.first().click();
   await expect(bookmarks).toHaveCount(before - 1);
+  const undo = page.getByRole("button", { name: t.shortlist.add });
+  await expect(undo).toHaveCount(1);
+  await undo.click();
+  await expect(bookmarks).toHaveCount(before);
+  // gone for real only after leaving the page
+  await bookmarks.first().click();
+  await expect(bookmarks).toHaveCount(before - 1);
+  await page.reload();
+  await waitForApp(page);
+  await expect(page.getByRole("button", { name: t.shortlist.add })).toHaveCount(0);
 });
 
 test("report: a profile complaint goes through", async ({ page }) => {
@@ -402,17 +413,19 @@ test("max: analysis, compare and profile review pages", async ({ page, request }
   await expect(page.getByText(t.ai.error)).toBeVisible();
   await expect(page.getByRole("button", { name: t.common.retry })).toBeVisible();
 
-  await ensureShortlist(request, 3);
-  await page.goto("/shortlist");
+  // comparing is about one search: pick two of its results, the request goes along as the role
+  await page.goto("/");
   await waitForApp(page);
+  await page.getByPlaceholder(t.search.aiPlaceholder).fill("React");
+  await page.getByRole("button", { name: t.search.find }).click();
   await page.getByRole("button", { name: t.compare.start }).click();
   await expect(page.getByText(t.compare.pick)).toBeVisible();
-  const people = page.locator("[aria-pressed]");
+  const people = page.locator("button[aria-pressed]");
   await people.nth(0).click();
   await people.nth(1).click();
-  await shot(page, "19-shortlist-compare");
+  await shot(page, "19-search-compare");
   await page.getByRole("button", { name: /Сравнить \(2\)/ }).click();
-  await expect(page).toHaveURL(/\/compare\?ids=/);
+  await expect(page).toHaveURL(/\/compare\?ids=.+&q=React/);
   await expect(page.getByText(t.ai.error)).toBeVisible();
 
   await page.goto("/profile");

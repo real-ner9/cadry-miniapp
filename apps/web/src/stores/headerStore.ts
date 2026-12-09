@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 export interface PageHeaderConfig {
   title?: string;
+  /** Replaces the title text, e.g. a username that copies on tap. */
+  center?: ReactNode;
   onBack?: () => void;
   right?: ReactNode;
   position?: "fixed" | "sticky";

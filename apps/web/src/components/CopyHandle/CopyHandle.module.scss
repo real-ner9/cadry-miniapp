@@ -1,0 +1,31 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space1;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 $space2;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 700;
+  color: $textPrimary;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.text {
+  @include truncate(1);
+}
+
+.icon {
+  flex-shrink: 0;
+  color: $textMuted;
+}
+
+.done {
+  flex-shrink: 0;
+  color: $accentTeal;
+}
