@@ -1,0 +1,112 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 75dvh;
+  display: flex;
+  flex-direction: column;
+  padding: $space2 $space3 calc($space4 + env(safe-area-inset-bottom, 0px));
+  background: $bgElevated;
+  border: $borderWidth solid $glassBorder;
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+  touch-action: none;
+}
+
+.grabber {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.title {
+  padding: $space4 $space2 $space3;
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  min-height: 48px;
+  padding: $space2 $space3;
+  border: none;
+  border-radius: $radiusLg;
+  background: transparent;
+  color: $textSecondary;
+  font-family: $fontFamily;
+  font-size: $fontSize16;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+  @include truncate(1);
+}
+
+.optionActive {
+  background: rgba(255, 132, 55, 0.1);
+  color: $textPrimary;
+  font-weight: 600;
+}
+
+.badge {
+  flex-shrink: 0;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: $radiusFull;
+  background: rgba(255, 255, 255, 0.1);
+  color: $textSecondary;
+  font-size: $fontSize12;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.check {
+  flex-shrink: 0;
+  color: $accentPurple;
+  opacity: 0;
+}
+
+.optionActive .check {
+  opacity: 1;
+}

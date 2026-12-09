@@ -1,5 +1,7 @@
 {
   "common": {
+    "filters": "Filters",
+    "resetFilter": "Reset filter",
     "clear": "Clear",
     "back": "Back",
     "save": "Save",
@@ -106,6 +108,8 @@
     "not-looking": "Not looking"
   },
   "search": {
+    "vacancyTitle": "For a vacancy",
+    "anyVacancy": "No vacancy",
     "tabAi": "AI Match",
     "tabPeople": "People search",
     "aiPlaceholder": "Describe the candidate",
@@ -120,6 +124,7 @@
     "noApplicants": "No applicants yet"
   },
   "jobs": {
+    "typeTitle": "Employment type",
     "title": "Jobs",
     "placeholder1": "Search vacancies",
     "fulltime": "Full-time",

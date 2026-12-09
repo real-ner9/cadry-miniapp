@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUp, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { ArrowUp, Faders, MagnifyingGlass, X } from "@phosphor-icons/react";
 import styles from "./SearchDock.module.scss";
 
 interface SearchDockProps {
@@ -13,10 +13,11 @@ interface SearchDockProps {
   showClear?: boolean;
   clearLabel: string;
   submitLabel?: string;
-  /** Sits inside the field on the left, instead of the magnifier (a mode switch). */
-  leading?: ReactNode;
-  /** A row above the field: filter chips. Scrolls sideways. */
-  above?: ReactNode;
+  /**
+   * A filter button on the right of the field (it opens the page's FilterSheet).
+   * While a filter is on, `active` is its value, shown as a removable tag in the field.
+   */
+  filter?: { label: string; active: string | null; onOpen: () => void; onReset: () => void; resetLabel: string };
 }
 
 const MAX_FIELD_HEIGHT = 132;
@@ -35,8 +36,7 @@ export function SearchDock({
   showClear,
   clearLabel,
   submitLabel,
-  leading,
-  above,
+  filter,
 }: SearchDockProps) {
   const dockRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -71,14 +71,21 @@ export function SearchDock({
     <>
       <div style={{ height }} aria-hidden />
       <div ref={dockRef} className={styles.dock}>
-        <div className={styles.inner}>
-          {above && <div className={styles.above}>{above}</div>}
-          <div className={styles.field}>
-            {leading ?? (
-              <span className={styles.icon}>
-                <MagnifyingGlass size={20} />
+        <div className={styles.field}>
+          {filter?.active && (
+            <div className={styles.tags}>
+              <span className={styles.tag}>
+                <span className={styles.tagLabel}>{filter.active}</span>
+                <button type="button" className={styles.tagX} onClick={filter.onReset} aria-label={filter.resetLabel}>
+                  <X size={11} weight="bold" />
+                </button>
               </span>
-            )}
+            </div>
+          )}
+          <div className={styles.row}>
+            <span className={styles.icon}>
+              <MagnifyingGlass size={20} />
+            </span>
             <textarea
               ref={fieldRef}
               className={styles.input}
@@ -100,6 +107,16 @@ export function SearchDock({
             {clearVisible && (
               <button type="button" className={styles.clear} onClick={clear} aria-label={clearLabel}>
                 <X size={14} weight="bold" />
+              </button>
+            )}
+            {filter && (
+              <button
+                type="button"
+                className={`${styles.filter} ${filter.active ? styles.filterActive : ""}`}
+                onClick={filter.onOpen}
+                aria-label={filter.label}
+              >
+                <Faders size={20} />
               </button>
             )}
             {onSubmit && (

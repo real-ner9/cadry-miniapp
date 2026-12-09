@@ -5,7 +5,7 @@ import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { SearchDock } from "@/components/SearchDock/SearchDock";
 import { VacancyCard } from "@/components/VacancyCard/VacancyCard";
-import { FilterChips, type FilterChipItem } from "@/components/FilterChips/FilterChips";
+import { FilterSheet, type FilterOption } from "@/components/FilterSheet/FilterSheet";
 import { useVacancySearch } from "@/hooks/useVacancySearch";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { queryKeys } from "@/lib/queryKeys";
@@ -29,7 +29,8 @@ export function Jobs() {
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
 
-  const typeFilters: FilterChipItem[] = [
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const typeFilters: FilterOption[] = [
     { id: null, label: t("common.all") },
     ...TYPE_IDS.map((id) => ({ id, label: t(`jobs.${id}`) })),
   ];
@@ -109,7 +110,21 @@ export function Jobs() {
         onChange={setQuery}
         placeholder={t("jobs.placeholder1")}
         clearLabel={t("common.clear")}
-        above={<FilterChips items={typeFilters} activeId={typeFilter} onSelect={setTypeFilter} />}
+        filter={{
+          label: t("common.filters"),
+          active: typeFilter ? t(`jobs.${typeFilter}`) : null,
+          onOpen: () => setFiltersOpen(true),
+          onReset: () => setTypeFilter(null),
+          resetLabel: t("common.resetFilter"),
+        }}
+      />
+      <FilterSheet
+        open={filtersOpen}
+        title={t("jobs.typeTitle")}
+        options={typeFilters}
+        activeId={typeFilter}
+        onSelect={setTypeFilter}
+        onClose={() => setFiltersOpen(false)}
       />
     </div>
   );

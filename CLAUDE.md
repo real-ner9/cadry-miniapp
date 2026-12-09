@@ -38,7 +38,7 @@ Guidance for Claude Code when working in this repository.
 ## Conventions
 
 - Bot text lives in `apps/api/internal/app/bot_messages.go` (ru/en); UI text in `apps/web/src/i18n/{en,ru}.json`. Add keys to both.
-- Search fields sit at the bottom, above the tab bar (`components/SearchDock`: the field, an optional row of filter chips over it, and its own spacer so the list scrolls past). The home screen keeps its two tabs (AI match / people search) on top; both type into the same dock. Use the dock for any new list search instead of a field in the header.
+- Search fields sit at the bottom, above the tab bar (`components/SearchDock`: the field, an optional filter button in it that opens the page's `FilterSheet`, the chosen filter as a removable tag in the field, and its own spacer so the list scrolls past). The home screen keeps its two tabs (AI match / people search) on top; both type into the same dock. Use the dock for any new list search instead of a field in the header.
 - Pages set their header through `useHeader()`; inside Telegram the native BackButton replaces the arrow (`telegram/useBackButton.ts`). Pages own their top padding (`calc($mobileNavHeight + var(--sat) + …)`).
 - Editable profile fields are whitelisted in `pickProfileFields` (`apps/api/internal/app/users.go`).
 - SQL is hand-written against Prisma's old table names (quoted camelCase: `"User"."telegramId"`). Ids are cuids (`newID`); every update of `User`, `Shortlist` and `VacancyApplication` sets `"updatedAt"` itself (`updateUser` does it for users), since nothing else does. Timestamps are `TIMESTAMP(3)` in UTC; use `now()` from `util.go`, not SQL `now()`.

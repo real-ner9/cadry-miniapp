@@ -1,5 +1,7 @@
 {
   "common": {
+    "filters": "Фильтры",
+    "resetFilter": "Сбросить фильтр",
     "clear": "Очистить",
     "back": "Назад",
     "save": "Сохранить",
@@ -110,6 +112,8 @@
     "not-looking": "Не ищу"
   },
   "search": {
+    "vacancyTitle": "Под вакансию",
+    "anyVacancy": "Без вакансии",
     "tabAi": "AI-подбор",
     "tabPeople": "Поиск людей",
     "aiPlaceholder": "Опиши кандидата",
@@ -124,6 +128,7 @@
     "noApplicants": "Откликов пока нет"
   },
   "jobs": {
+    "typeTitle": "Тип занятости",
     "title": "Вакансии",
     "placeholder1": "Поиск вакансий",
     "fulltime": "Полная занятость",

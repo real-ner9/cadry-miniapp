@@ -12,37 +12,12 @@
   pointer-events: none;
 }
 
-.inner {
+.field {
   max-width: 900px - 2 * $space3;
   margin: 0 auto;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
-  gap: $space2;
-  pointer-events: auto;
-}
-
-.above {
-  // Bleeds to the screen edges so chips slide out of view, not into a wall
-  margin: 0 (-$space3);
-  padding: 0 $space3;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  > * {
-    flex-wrap: nowrap;
-    width: max-content;
-  }
-}
-
-.field {
-  display: flex;
-  align-items: flex-end;
-  gap: $space1;
   min-height: 48px;
   padding: 6px;
   background: rgba(34, 34, 34, 0.82);
@@ -61,6 +36,91 @@
       0 10px 30px rgba(0, 0, 0, 0.45),
       0 0 0 3px rgba(255, 132, 55, 0.12),
       inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: $space1;
+}
+
+// The filter that is on, as a tag over the text
+.tags {
+  display: flex;
+  padding: 2px 2px 4px 6px;
+  min-width: 0;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  max-width: 100%;
+  padding: 3px 4px 3px $space3;
+  border-radius: $radiusFull;
+  background: rgba(255, 132, 55, 0.14);
+  color: $accentPurple;
+  font-size: $fontSize13;
+  font-weight: 600;
+}
+
+.tagLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tagX {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 132, 55, 0.18);
+  color: inherit;
+  cursor: pointer;
+}
+
+.filter {
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $textSecondary;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.filterActive {
+  color: $accentPurple;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $accentPurple;
+    box-shadow: 0 0 0 2px rgb(34, 34, 34);
   }
 }
 

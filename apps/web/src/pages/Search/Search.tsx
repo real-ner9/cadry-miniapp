@@ -5,7 +5,11 @@ import { Users, Sparkle } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { TabBar } from "@/components/TabBar/TabBar";
 import { SearchDock } from "@/components/SearchDock/SearchDock";
-import { VacancyFilterChips } from "@/components/VacancyFilterChips/VacancyFilterChips";
+import { FilterSheet } from "@/components/FilterSheet/FilterSheet";
+import { useAuthStore } from "@/stores/authStore";
+import { useApiQuery } from "@/hooks/useApiQuery";
+import { queryKeys } from "@/lib/queryKeys";
+import type { Vacancy } from "@cadry/types";
 import { SearchPeopleTab } from "./SearchPeopleTab";
 import { SearchAITab } from "./SearchAITab";
 import { useAISearchStore } from "@/stores/aiSearchStore";
@@ -67,6 +71,18 @@ export function Search() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, query, aiQuery, vacancyId]);
 
+  // The viewer's vacancies scope the search: AI matches against one, people shows its applicants
+  const authUser = useAuthStore((s) => s.user);
+  const { data: myVacancies } = useApiQuery<Vacancy[]>(queryKeys.vacancies.byUser(authUser?.id ?? ""), `/vacancies?userId=${authUser?.id}`, {
+    enabled: !!authUser?.id,
+  });
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const selectedVacancy = myVacancies?.find((v) => v.id === vacancyId);
+  const vacancyOptions = [
+    { id: null, label: t("search.anyVacancy") },
+    ...(myVacancies ?? []).map((v) => ({ id: v.id, label: v.title, badge: v.applicationCount })),
+  ];
+
   const isAi = mode === "ai";
   const canSubmit = !!aiText.trim() || !!vacancyId;
 
@@ -92,7 +108,25 @@ export function Search() {
         showClear={isAi ? !!aiText || !!aiQuery : undefined}
         clearLabel={t("common.clear")}
         submitLabel={t("search.find")}
-        above={<VacancyFilterChips vacancyId={vacancyId} onSelectVacancy={setVacancyId} />}
+        filter={
+          myVacancies?.length
+            ? {
+                label: t("search.vacancyTitle"),
+                active: selectedVacancy?.title ?? null,
+                onOpen: () => setFiltersOpen(true),
+                onReset: () => setVacancyId(null),
+                resetLabel: t("common.resetFilter"),
+              }
+            : undefined
+        }
+      />
+      <FilterSheet
+        open={filtersOpen}
+        title={t("search.vacancyTitle")}
+        options={vacancyOptions}
+        activeId={selectedVacancy ? vacancyId : null}
+        onSelect={setVacancyId}
+        onClose={() => setFiltersOpen(false)}
       />
     </div>
   );

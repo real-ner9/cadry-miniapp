@@ -154,7 +154,8 @@ test("jobs: filter, detail, apply toggle", async ({ page }) => {
   await page.goto("/jobs");
   await waitForApp(page);
   await expect(page.getByRole("heading", { name: "Копирайтер на проект" }).first()).toBeVisible();
-  await page.getByRole("button", { name: t.jobs.contract, exact: true }).click();
+  await page.getByRole("button", { name: t.common.filters }).click();
+  await page.getByRole("dialog").getByRole("button", { name: t.jobs.contract, exact: true }).click();
   await expect(page.getByText(t.jobs.contract).nth(1)).toBeVisible();
   await shot(page, "10-jobs");
 
