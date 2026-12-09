@@ -120,9 +120,6 @@
     "noApplicants": "No applicants yet"
   },
   "jobs": {
-    "forYou": "For you",
-    "forYouHint": "By the skills and title in your profile",
-    "all": "All vacancies",
     "title": "Jobs",
     "placeholder1": "Search vacancies",
     "fulltime": "Full-time",

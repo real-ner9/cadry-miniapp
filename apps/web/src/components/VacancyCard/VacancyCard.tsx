@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Check, MapPin, Users } from "@phosphor-icons/react";
+import { MapPin, Users } from "@phosphor-icons/react";
 import type { Vacancy, VacancyAuthor } from "@cadry/types";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { VacancyActions } from "@/components/VacancyActions/VacancyActions";
@@ -10,11 +10,9 @@ interface VacancyCardProps {
   author?: VacancyAuthor;
   onClick?: () => void;
   showActions?: boolean;
-  /** The viewer's skills this vacancy names, shown as a reason it fits. */
-  matched?: string[];
 }
 
-export function VacancyCard({ vacancy, author, onClick, showActions, matched }: VacancyCardProps) {
+export function VacancyCard({ vacancy, author, onClick, showActions }: VacancyCardProps) {
   const { t } = useTranslation();
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -48,16 +46,6 @@ export function VacancyCard({ vacancy, author, onClick, showActions, matched }: 
         <span className={`${styles.badge} ${styles[vacancy.type]}`}>{t(`jobs.${vacancy.type}`)}</span>
       </div>
       <p className={onClick ? styles.descriptionClamped : styles.description}>{vacancy.description}</p>
-      {matched && matched.length > 0 && (
-        <div className={styles.matched}>
-          {matched.slice(0, 4).map((skill) => (
-            <span key={skill} className={styles.matchedSkill}>
-              <Check size={12} weight="bold" />
-              {skill}
-            </span>
-          ))}
-        </div>
-      )}
       <div className={styles.meta}>
         {vacancy.location && (
           <span className={styles.location}>
