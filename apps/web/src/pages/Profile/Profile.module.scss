@@ -34,17 +34,25 @@
   object-fit: cover;
 }
 
+// Three steps under the note: who (large), what they do (medium), where and
+// how long (small, quiet). Sizes are a step apart so the eye reads them in order.
 .name {
-  font-size: $fontSize24;
+  font-size: 1.625rem;
   font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: $textPrimary;
   margin-top: $space2;
+  text-wrap: balance;
 }
 
-.handle {
-  font-size: $fontSize13;
-  color: $textMuted;
-  margin-top: -$space2;
+.role {
+  font-size: $fontSize16;
+  font-weight: 500;
+  line-height: 1.35;
+  color: $textPrimary;
+  margin-top: -$space1;
+  text-wrap: balance;
 }
 
 .meta {
@@ -53,8 +61,10 @@
   justify-content: center;
   align-items: center;
   gap: $space2;
-  font-size: $fontSize13;
-  color: $textSecondary;
+  font-size: $fontSize14;
+  line-height: 1.4;
+  color: $textMuted;
+  margin-top: -$space1;
 
   span {
     display: inline-flex;
@@ -72,10 +82,17 @@
 }
 
 .bio {
-  font-size: $fontSize14;
-  line-height: 1.7;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   color: $textSecondary;
   text-align: center;
+  text-wrap: pretty;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.bioLong {
+  text-align: left;
 }
 
 .skills {
@@ -100,8 +117,8 @@
   height: 40px;
   padding: 0 $space3;
   border-radius: $radiusMd;
-  font-size: $fontSize14;
-  font-weight: 500;
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: $accentPurple;
   transition: background $transitionFast;
 
@@ -115,7 +132,8 @@
 }
 
 .hint {
-  font-size: $fontSize12;
+  font-size: $fontSize13;
+  line-height: 1.4;
   color: $textMuted;
   text-align: center;
 }
@@ -135,8 +153,9 @@
 }
 
 .sectionTitle {
-  font-size: $fontSize16;
+  font-size: $fontSize18;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: $textPrimary;
 }
 
@@ -144,7 +163,7 @@
   display: inline-flex;
   align-items: center;
   gap: $space1;
-  font-size: $fontSize13;
+  font-size: $fontSize14;
   font-weight: 600;
   color: $accentPurple;
 }
@@ -229,11 +248,13 @@
   gap: 2px;
   flex: 1;
   min-width: 0;
-  font-size: $fontSize12;
+  font-size: $fontSize13;
+  line-height: 1.35;
   color: $textSecondary;
 
   strong {
-    font-size: $fontSize14;
+    font-size: 0.9375rem;
+    font-weight: 600;
     color: $textPrimary;
   }
 }
@@ -261,7 +282,7 @@
 
 .viewersLabel {
   width: 100%;
-  font-size: $fontSize12;
+  font-size: $fontSize13;
   color: $textMuted;
 }
 

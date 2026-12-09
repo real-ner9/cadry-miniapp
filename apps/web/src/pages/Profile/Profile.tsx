@@ -26,6 +26,9 @@ import { CopyHandle } from "@/components/CopyHandle/CopyHandle";
 import { ReportButton } from "@/components/ReportButton/ReportButton";
 import styles from "./Profile.module.scss";
 
+/** A couple of lines read fine centred; a paragraph needs a straight left edge. */
+const LONG_BIO = 140;
+
 export function Profile() {
   const { t } = useTranslation();
   const { id: paramId } = useParams<{ id?: string }>();
@@ -84,7 +87,6 @@ export function Profile() {
 
   const displayName = profile.name || profile.tgUsername || t("common.unknown");
   const metaItems = [
-    profile.title,
     profile.location,
     profile.experience ? t("common.yearsExp", { count: profile.experience }) : null,
   ].filter(Boolean) as string[];
@@ -101,6 +103,7 @@ export function Profile() {
           </div>
         )}
         <h1 className={styles.name}>{displayName}</h1>
+        {profile.title && <p className={styles.role}>{profile.title}</p>}
         {metaItems.length > 0 && (
           <div className={styles.meta}>
             {metaItems.map((item, i) => (
@@ -113,12 +116,12 @@ export function Profile() {
         )}
       </div>
 
-      {profile.bio && <p className={styles.bio}>{profile.bio}</p>}
+      {profile.bio && <p className={`${styles.bio} ${profile.bio.length > LONG_BIO ? styles.bioLong : ""}`}>{profile.bio}</p>}
 
       {profile.skills.length > 0 && (
         <div className={styles.skills}>
           {profile.skills.map((skill) => (
-            <SkillTag key={skill} skill={skill} size="sm" />
+            <SkillTag key={skill} skill={skill} size="md" />
           ))}
         </div>
       )}

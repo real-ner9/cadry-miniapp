@@ -35,7 +35,7 @@ export function CopyHandle({ username }: { username: string }) {
   return (
     <button type="button" className={styles.handle} onClick={copy} aria-label={t("profile.copyUsername")}>
       <span className={styles.text}>{copied ? t("common.copied") : `@${username}`}</span>
-      {copied ? <Check size={14} weight="bold" className={styles.done} /> : <Copy size={14} className={styles.icon} />}
+      {copied ? <Check size={16} weight="bold" className={styles.done} /> : <Copy size={16} className={styles.icon} />}
     </button>
   );
 }
