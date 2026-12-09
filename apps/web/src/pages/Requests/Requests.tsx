@@ -11,6 +11,7 @@ import { useHeader } from "@/hooks/useHeader";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { openTelegramLink } from "@/telegram/init";
+import { PersonListSkeleton } from "@/components/Skeleton/PersonListSkeleton";
 import styles from "./Requests.module.scss";
 
 /**
@@ -30,7 +31,7 @@ export function Requests() {
   return (
     <div className={styles.page}>
       {isLoading ? (
-        Array.from({ length: 3 }).map((_, i) => <div key={i} className={styles.skeleton} />)
+        <PersonListSkeleton count={3} />
       ) : incoming.length + outgoing.length === 0 ? (
         <div className={styles.empty}>
           <ChatsCircle size={48} />

@@ -7,6 +7,7 @@ import { usePeopleSearch } from "@/hooks/usePeopleSearch";
 import { useApplicants } from "@/hooks/useApplicants";
 import { usePlan } from "@/hooks/useBilling";
 import { UpgradeCard } from "@/components/UpgradeCard/UpgradeCard";
+import { PersonListSkeleton } from "@/components/Skeleton/PersonListSkeleton";
 import styles from "./SearchPeopleTab.module.scss";
 
 function Spinner() {
@@ -43,9 +44,7 @@ function KeywordContent({ query }: { query: string }) {
     <>
       {loading && results.length === 0 ? (
         <div className={styles.list}>
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className={styles.skeletonRow} />
-          ))}
+          <PersonListSkeleton count={8} />
         </div>
       ) : results.length > 0 ? (
         <div className={styles.list}>
@@ -82,9 +81,7 @@ function ApplicantsList({ vacancyId }: { vacancyId: string }) {
   if (isLoading) {
     return (
       <div className={styles.list}>
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className={styles.skeletonRow} />
-        ))}
+        <PersonListSkeleton count={5} />
       </div>
     );
   }

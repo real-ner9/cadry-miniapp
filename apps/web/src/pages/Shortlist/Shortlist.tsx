@@ -8,6 +8,7 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { useHeader } from "@/hooks/useHeader";
 import { useShortlist, useShortlistMutations } from "@/hooks/useShortlist";
 import { useWriteTo, type WritePerson } from "@/hooks/useWriteTo";
+import { PersonListSkeleton } from "@/components/Skeleton/PersonListSkeleton";
 import styles from "./Shortlist.module.scss";
 
 /** Saved candidates: a plain list. Open the profile, write in Telegram, or take the bookmark off. */
@@ -28,11 +29,7 @@ export function Shortlist() {
   return (
     <div className={styles.page}>
       {isLoading ? (
-        <div className={styles.list}>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className={styles.skeletonRow} />
-          ))}
-        </div>
+        <PersonListSkeleton count={5} />
       ) : rows.length === 0 ? (
         <div className={styles.empty}>
           <BookmarkSimple size={48} />

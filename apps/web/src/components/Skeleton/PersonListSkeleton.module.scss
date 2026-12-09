@@ -1,0 +1,44 @@
+@use "../../styles/variables" as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  padding: $space4 $space4;
+  border-bottom: $borderWidth solid $glassBorder;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  // each next row is fainter and its shimmer starts a beat later
+  @for $i from 2 through 6 {
+    &:nth-child(#{$i}) {
+      opacity: #{1 - ($i - 1) * 0.18};
+
+      span {
+        animation-delay: #{($i - 1) * 0.12}s;
+      }
+    }
+  }
+}
+
+.avatar {
+  flex-shrink: 0;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  min-width: 0;
+
+  span {
+    max-width: 100%;
+  }
+}
