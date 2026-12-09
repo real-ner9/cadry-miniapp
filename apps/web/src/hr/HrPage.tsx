@@ -37,7 +37,7 @@ export function HrNewVacancy() {
       title={t("jobs.postTitle")}
       back={{ to: "/hr", label: t("hr.nav.vacancies") }}
     >
-      <CreateVacancy vacancyPath={vacancyPath} />
+      <CreateVacancy vacancyPath={vacancyPath} embedded />
     </HrPage>
   );
 }

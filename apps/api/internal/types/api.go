@@ -337,6 +337,14 @@ type CompareResult struct {
 }
 
 // VacancyDraft is a vacancy written from a brief.
+// VacancyChatTurn is the assistant's answer in the vacancy dialog: a line for
+// the recruiter and, once written, the whole vacancy (null while it is asking).
+type VacancyChatTurn struct {
+	Reply   string        `json:"reply"`
+	Draft   *VacancyDraft `json:"draft"`
+	Session string        `json:"session"`
+}
+
 type VacancyDraft struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`

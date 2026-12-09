@@ -48,6 +48,8 @@ export type {
   CandidateAnalysis,
   CompareResult,
   VacancyDraft,
+  VacancyChatMessage,
+  VacancyChatTurn,
   ProfileReview,
   ResumeProfile,
   ProfileViewsSummary,

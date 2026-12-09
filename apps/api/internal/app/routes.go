@@ -100,6 +100,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/ai/analysis", a.auth(a.handleAnalysis))
 	mux.HandleFunc("POST /api/ai/compare", a.auth(a.handleCompare))
 	mux.HandleFunc("POST /api/ai/vacancy-draft", a.auth(a.handleVacancyDraft))
+	mux.HandleFunc("POST /api/ai/vacancy-chat", a.auth(a.newLimiter(minute, devLimit(20), byUser).wrap(a.handleVacancyChat)))
 	mux.HandleFunc("POST /api/ai/profile-review", a.auth(a.handleProfileReview))
 	mux.HandleFunc("POST /api/ai/resume-profile", a.auth(a.handleResumeProfile))
 

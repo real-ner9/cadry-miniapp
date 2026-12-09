@@ -872,6 +872,9 @@ describe("plans, limits and AI gates", () => {
   it("writes a vacancy with AI on any plan (AI itself is off for test traffic)", async () => {
     const r = await call("POST", "/ai/vacancy-draft", { brief: "Senior Go developer, remote" }, ann.token);
     expect(r.status).toBe(503);
+    // the dialog version of the same thing
+    const chat = await call("POST", "/ai/vacancy-chat", { messages: [{ role: "user", content: "Senior Go developer" }] }, ann.token);
+    expect(chat.status).toBe(503);
   });
 
   it("unlocks them on a paid plan (AI itself is off for test traffic)", async () => {

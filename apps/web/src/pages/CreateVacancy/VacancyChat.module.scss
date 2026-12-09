@@ -1,0 +1,441 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// The dock is ~64px tall; the list ends above it
+$dockSpace: 96px;
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(
+    100dvh - #{$mobileNavHeight} *
+      2 - var(--sat) - env(safe-area-inset-bottom, 0px) - #{$space4}
+  );
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  flex: 1;
+  padding-bottom: $dockSpace;
+}
+
+// The last message stops above the field and the tab bar, not under them
+.end {
+  height: 1px;
+  scroll-margin-bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px) + #{$dockSpace});
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+}
+
+.bubble {
+  max-width: 88%;
+  padding: $space3 $space4;
+  border-radius: 20px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.theirs {
+  align-self: flex-start;
+  border-bottom-left-radius: 6px;
+  background: $bgElevated;
+  border: $borderWidth solid $glassBorder;
+  color: $textPrimary;
+}
+
+.mine {
+  align-self: flex-end;
+  border-bottom-right-radius: 6px;
+  background: rgba(255, 132, 55, 0.16);
+  border: $borderWidth solid rgba(255, 132, 55, 0.28);
+  color: $textPrimary;
+  // a pasted job description stays a message, not a wall
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  overflow: hidden;
+}
+
+.fileChip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  max-width: 100%;
+  font-weight: 600;
+
+  svg {
+    flex-shrink: 0;
+    color: $accentPurple;
+  }
+
+  span {
+    @include truncate(1);
+  }
+}
+
+.manual {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  min-height: 36px;
+  padding: 0 $space3;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusFull;
+  color: $textSecondary;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.thinking {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: $space2;
+  padding: $space2 $space3;
+  font-size: $fontSize14;
+  font-weight: 500;
+  // the light that runs over the text while the model works
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    $textMuted 30%,
+    $textPrimary 50%,
+    $textMuted 70%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shine 1.6s linear infinite;
+}
+
+.spark {
+  color: $accentPurple;
+  animation: turn 2.4s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -110% 0;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error {
+  font-size: $fontSize13;
+  color: $danger;
+}
+
+// ── the vacancy card ────────────────────────────────────────────────────────
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space4;
+  background: $glassBg;
+  border: $borderWidth solid rgba(255, 132, 55, 0.3);
+  border-radius: 20px;
+}
+
+.cardOld {
+  flex-direction: row;
+  align-items: baseline;
+  gap: $space2;
+  padding: $space2 $space3;
+  border-color: $glassBorder;
+  opacity: 0.6;
+  min-width: 0;
+}
+
+.cardOldLabel {
+  flex-shrink: 0;
+  font-size: $fontSize12;
+  color: $textMuted;
+}
+
+.cardOldTitle {
+  font-size: $fontSize13;
+  color: $textSecondary;
+  @include truncate(1);
+}
+
+.cardTitle {
+  font-size: $fontSize18;
+  font-weight: 700;
+  line-height: 1.25;
+  color: $textPrimary;
+  text-wrap: balance;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space2 $space3;
+  font-size: $fontSize13;
+  color: $textSecondary;
+}
+
+.cardType {
+  padding: 2px $space2;
+  border-radius: $radiusSm;
+  background: rgba(255, 132, 55, 0.12);
+  color: $accentPurple;
+  font-weight: 600;
+}
+
+.cardLocation {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cardText {
+  font-size: $fontSize14;
+  line-height: 1.55;
+  color: $textSecondary;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.cardTextFolded {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+
+.more {
+  align-self: flex-start;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $accentPurple;
+}
+
+.questions {
+  padding-top: $space3;
+  border-top: $borderWidth solid $glassBorder;
+
+  ol {
+    margin: $space2 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: $space2;
+    font-size: $fontSize14;
+    line-height: 1.45;
+    color: $textSecondary;
+  }
+}
+
+.questions li {
+  display: flex;
+  gap: $space2;
+
+  span {
+    flex-shrink: 0;
+    color: $textMuted;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.questionsTitle {
+  font-size: $fontSize12;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $textMuted;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space2;
+  margin-top: $space1;
+}
+
+.publish,
+.openForm {
+  flex: 1 1 140px;
+  min-height: 44px;
+  padding: 0 $space3;
+  border-radius: $radiusMd;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.publish {
+  background: $accentPurple;
+  color: #fff;
+}
+
+.openForm {
+  background: $bgSurface;
+  border: $borderWidth solid $glassBorder;
+  color: $textPrimary;
+}
+
+.cardHint {
+  font-size: $fontSize12;
+  line-height: 1.4;
+  color: $textMuted;
+}
+
+// ── the field: the same glass pill as the search dock, with a paperclip ─────
+
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  padding: $space6 $space3 $space2;
+  background: linear-gradient(to bottom, transparent 0, $bgBase #{$space6});
+  pointer-events: none;
+}
+
+.field {
+  max-width: 560px - 2 * $space3;
+  margin: 0 auto;
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: $space1;
+  min-height: 48px;
+  padding: 6px;
+  background: rgba(34, 34, 34, 0.82);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: $borderWidth solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    border-color $transitionFast,
+    box-shadow $transitionFast;
+
+  &:focus-within {
+    border-color: rgba(255, 132, 55, 0.55);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.45),
+      0 0 0 3px rgba(255, 132, 55, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+.attach,
+.send {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.attach {
+  color: $textSecondary;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.send {
+  background: $filterActiveGradient;
+  color: #1a0d04;
+  transition: transform $transitionFast;
+
+  &:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  &:disabled {
+    background: rgba(255, 255, 255, 0.08);
+    color: $textMuted;
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  // 16px keeps iOS from zooming the page on focus
+  font-size: $fontSize16;
+  font-family: inherit;
+  line-height: 22px;
+  padding: 7px $space1;
+  background: transparent;
+  border: none;
+  color: $textPrimary;
+  resize: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: $textMuted;
+  }
+}
+
+// In the desktop workspace the page scrolls inside its pane and has no tab bar
+.embedded {
+  min-height: calc(100dvh - 160px);
+
+  .end {
+    scroll-margin-bottom: $dockSpace;
+  }
+
+  .messages {
+    padding-bottom: $space4;
+  }
+
+  .dock {
+    position: sticky;
+    bottom: 0;
+    padding: $space4 0 0;
+  }
+
+  .field {
+    max-width: none;
+  }
+}

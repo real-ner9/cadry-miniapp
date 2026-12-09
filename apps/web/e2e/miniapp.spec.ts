@@ -472,12 +472,15 @@ test("max: analysis, compare and profile review pages", async ({ page, request }
 
   await page.goto("/vacancy/new");
   await waitForApp(page);
-  await expect(page.getByPlaceholder(t.draft.placeholder)).toBeVisible();
-  await shot(page, "21-vacancy-ai-draft");
-  // AI is off for test runs: the brief isn't lost, it lands in the form to finish by hand
-  await page.getByPlaceholder(t.draft.placeholder).fill("Senior Go developer, remote");
-  await page.getByRole("button", { name: t.draft.run }).click();
-  await expect(page.getByText(t.draft.failed)).toBeVisible();
+  // posting a vacancy is a dialog: the assistant greets and waits for a message or a file
+  await expect(page.getByText(t.vchat.hello)).toBeVisible();
+  await expect(page.getByPlaceholder(t.vchat.placeholder)).toBeVisible();
+  await page.getByPlaceholder(t.vchat.placeholder).fill("Senior Go developer, remote");
+  await page.getByRole("button", { name: t.vchat.send }).click();
+  // AI is off for test runs: it says so, and what was typed lands in the form to finish by hand
+  await expect(page.getByText(t.vchat.failed)).toBeVisible();
+  await shot(page, "21-vacancy-chat");
+  await page.getByRole("button", { name: t.draft.manual }).click();
   await expect(page.getByPlaceholder(t.jobs.descriptionPlaceholder)).toHaveValue("Senior Go developer, remote");
 
   // A job description file works the same way: its text is read on the server
@@ -488,5 +491,8 @@ test("max: analysis, compare and profile review pages", async ({ page, request }
     mimeType: "application/pdf",
     buffer: tinyPdf("Cadry QA vacancy from a file"),
   });
+  await expect(page.getByText("job.pdf")).toBeVisible();
+  await expect(page.getByText(t.vchat.failed)).toBeVisible();
+  await page.getByRole("button", { name: t.draft.manual }).click();
   await expect(page.getByPlaceholder(t.jobs.descriptionPlaceholder)).toHaveValue(/Cadry QA vacancy from a file/);
 });

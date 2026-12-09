@@ -1,51 +1,43 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowCounterClockwise, CheckCircle, FileArrowUp, Sparkle } from "@phosphor-icons/react";
-import type {
-  ApiResponse,
-  Vacancy,
-  VacancyDraft,
-  VacancyType,
-} from "@cadry/types";
+import { ChatCircleDots, CheckCircle } from "@phosphor-icons/react";
+import type { Vacancy, VacancyDraft, VacancyType } from "@cadry/types";
 import { MAX_QUESTION_LENGTH, MAX_VACANCY_QUESTIONS } from "@cadry/types";
 
-import { AiThinking } from "@/components/AiThinking/AiThinking";
 import { Input } from "@/components/Input/Input";
 import { Button } from "@/components/Button/Button";
 import { Select } from "@/components/Select/Select";
 import { LocationInput } from "@/components/LocationInput/LocationInput";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
-import { useFileUpload } from "@/hooks/useFileUpload";
 import { useCreateVacancy } from "@/hooks/mutations/useCreateVacancy";
 import { useUpdateVacancy } from "@/hooks/mutations/useUpdateVacancy";
 import { useUpgradeRedirect } from "@/hooks/useUpgradeRedirect";
-import { apiFetch } from "@/lib/api";
+import { VacancyChat, useVacancyChat } from "./VacancyChat";
 import styles from "./CreateVacancy.module.scss";
 
 const TYPES: VacancyType[] = ["fulltime", "parttime", "contract", "freelance"];
-const EXAMPLES = ["example1", "example2", "example3"] as const;
-const MIN_BRIEF = 3;
-/** Job descriptions come as PDF most often, sometimes Word or a text file */
-const FILE_TYPES = ".pdf,.docx,.txt,.md,application/pdf,text/plain";
-
 interface CreateVacancyProps {
   /** Where to go after posting or saving (the workspace has its own vacancy page) */
   vacancyPath?: (id: string) => string;
   /** Set to edit an existing vacancy instead of posting a new one */
   vacancy?: Vacancy;
+  /** Rendered inside the desktop workspace: no phone tab bar under the page */
+  embedded?: boolean;
 }
 
 /**
- * Posting a vacancy starts with one field: say who you need (or paste a ready
- * job description) and AI writes the whole post, questions included; the form
- * that follows is only for checking it. Editing (`vacancy` given) opens the
- * form straight away, and so does "fill in by hand".
+ * Posting a vacancy starts as a dialog (VacancyChat): say who you need, paste a
+ * job description or attach its file, and the assistant writes the whole post,
+ * questions included; it can be posted from there or opened in the form to
+ * change by hand. Editing (`vacancy` given) opens the form straight away, and
+ * so does "fill in by hand".
  */
 export function CreateVacancy({
   vacancyPath = (id: string) => `/vacancy/${id}`,
   vacancy,
+  embedded,
 }: CreateVacancyProps = {}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -68,52 +60,26 @@ export function CreateVacancy({
   );
   const [error, setError] = useState<string | null>(null);
   const upgradeOnLimit = useUpgradeRedirect();
-  const [brief, setBrief] = useState("");
-  const [step, setStep] = useState<"brief" | "writing" | "form">(editing ? "form" : "brief");
+  const [step, setStep] = useState<"chat" | "form">(editing ? "form" : "chat");
   /** The form holds what AI wrote and nobody has checked yet */
   const [written, setWritten] = useState(false);
+  const chat = useVacancyChat();
 
-  const fileInput = useRef<HTMLInputElement>(null);
-  const { upload, uploading } = useFileUpload<{ text: string }>("/api/upload/vacancy-text");
-
-  // A file is read on the server and goes straight to the writer: pick it and that's all
-  const writeFromFile = async (file: File | undefined) => {
-    if (!file) return;
-    setError(null);
-    try {
-      const { text } = await upload(file);
-      setBrief(text);
-      await writeWithAi(text);
-    } catch {
-      setError(t("draft.fileFailed"));
-    }
+  const fillForm = (draft: VacancyDraft) => {
+    setTitle(draft.title);
+    setDescription(draft.description);
+    setType(draft.type);
+    setLocation(draft.location);
+    setQuestions(Array.from({ length: MAX_VACANCY_QUESTIONS }, (_, i) => draft.questions?.[i] ?? ""));
   };
 
-  const writeWithAi = async (source = brief) => {
-    const text = source.trim();
-    if (text.length < MIN_BRIEF) return;
-    setStep("writing");
+  const publishDraft = async (draft: VacancyDraft) => {
     setError(null);
     try {
-      const res = await apiFetch<ApiResponse<VacancyDraft>>("/ai/vacancy-draft", {
-        method: "POST",
-        body: JSON.stringify({ brief: text }),
-      });
-      const draft = res.data!;
-      setTitle(draft.title);
-      setDescription(draft.description);
-      setType(draft.type);
-      setLocation(draft.location);
-      setQuestions(Array.from({ length: MAX_VACANCY_QUESTIONS }, (_, i) => draft.questions?.[i] ?? ""));
-      setWritten(true);
-      setStep("form");
+      const saved = await createVacancy.mutateAsync({ ...draft, questions: draft.questions.map((q) => q.trim()).filter(Boolean) });
+      navigate(vacancyPath(saved.id), { replace: true });
     } catch (err) {
-      if (upgradeOnLimit(err)) return;
-      // AI is down: nothing typed is lost, it becomes the description to finish by hand
-      if (!description.trim()) setDescription(text);
-      setWritten(false);
-      setError(t("draft.failed"));
-      setStep("form");
+      if (!upgradeOnLimit(err)) setError(err instanceof Error ? err.message : t("common.error"));
     }
   };
 
@@ -151,64 +117,29 @@ export function CreateVacancy({
     }
   };
 
-  if (step === "writing" || uploading) {
+  if (step === "chat") {
     return (
       <div className={styles.page}>
-        <AiThinking title={uploading ? t("draft.reading") : t("draft.running")} hint={t("draft.runningHint")} />
-      </div>
-    );
-  }
-
-  if (step === "brief") {
-    const ready = brief.trim().length >= MIN_BRIEF;
-    return (
-      <div className={styles.page}>
-        <div className={styles.brief}>
-          <h1 className={styles.briefTitle}>{t("draft.title")}</h1>
-          <p className={styles.subtitle}>{t("draft.subtitle")}</p>
-          <button type="button" className={styles.file} onClick={() => fileInput.current?.click()}>
-            <FileArrowUp size={22} />
-            <span>
-              <strong>{t("draft.file")}</strong>
-              <small>{t("draft.fileHint")}</small>
-            </span>
-          </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept={FILE_TYPES}
-            hidden
-            data-testid="vacancy-file"
-            onChange={(e) => {
-              void writeFromFile(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          <p className={styles.or}>{t("draft.or")}</p>
-          <textarea
-            className={`${styles.textarea} ${styles.briefInput}`}
-            placeholder={t("draft.placeholder")}
-            value={brief}
-            onChange={(e) => setBrief(e.target.value)}
-            rows={4}
-          />
-          {!brief.trim() && (
-            <div className={styles.examples}>
-              {EXAMPLES.map((key) => (
-                <button key={key} type="button" className={styles.example} onClick={() => setBrief(t(`draft.${key}`))}>
-                  {t(`draft.${key}`)}
-                </button>
-              ))}
-            </div>
-          )}
-          <Button variant="primary" size="lg" onClick={() => writeWithAi()} disabled={!ready}>
-            <Sparkle size={18} weight="fill" /> {t("draft.run")}
-          </Button>
-          {error && <p className={styles.error}>{error}</p>}
-          <button type="button" className={styles.manual} onClick={() => setStep("form")}>
-            {t("draft.manual")}
-          </button>
-        </div>
+        <VacancyChat
+          chat={chat}
+          embedded={embedded}
+          error={error}
+          publishing={createVacancy.isPending}
+          onPublish={publishDraft}
+          onOpenForm={(draft) => {
+            fillForm(draft);
+            setWritten(true);
+            setError(null);
+            setStep("form");
+          }}
+          onManual={() => {
+            // AI is down or skipped: nothing typed is lost, it becomes the description
+            if (!description.trim()) setDescription(chat.typed());
+            setWritten(false);
+            setError(null);
+            setStep("form");
+          }}
+        />
       </div>
     );
   }
@@ -219,8 +150,8 @@ export function CreateVacancy({
         <div className={styles.written}>
           <CheckCircle size={20} weight="fill" />
           <span>{t("draft.done")}</span>
-          <button type="button" onClick={() => setStep("brief")}>
-            <ArrowCounterClockwise size={14} weight="bold" /> {t("draft.again")}
+          <button type="button" onClick={() => setStep("chat")}>
+            <ChatCircleDots size={14} weight="bold" /> {t("draft.again")}
           </button>
         </div>
       )}

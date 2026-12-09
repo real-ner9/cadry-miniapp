@@ -119,6 +119,20 @@ export interface VacancyDraft {
   questions: string[];
 }
 
+/** One line of the vacancy dialog (POST /ai/vacancy-chat) */
+export interface VacancyChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/** The assistant's answer: a line for the recruiter and, once written, the whole vacancy */
+export interface VacancyChatTurn {
+  reply: string;
+  draft: VacancyDraft | null;
+  /** Send it back with the next message: one dialog is one use of the daily limit */
+  session: string;
+}
+
 export interface ProfileReview {
   score: number;
   summary: string;

@@ -8,6 +8,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -239,5 +240,29 @@ func TestFitVacanciesKeepsGoodFitsBestFirst(t *testing.T) {
 	f.reply = "sorry"
 	if fits, err := f.client().FitVacancies(context.Background(), candidateUser("a", "x"), vs); fits != nil || err != nil {
 		t.Errorf("bad reply: %+v %v", fits, err)
+	}
+}
+
+// The vacancy dialog: a question while the role is unclear, the whole vacancy once it isn't.
+func TestVacancyChatAsksThenWrites(t *testing.T) {
+	f := newFakeClaude(t)
+	f.reply = `{"reply":"Who do you need?","ready":false,"title":"","description":"","type":"fulltime","location":"","questions":[]}`
+	turn, err := f.client().VacancyChat(context.Background(), []ChatMessage{{Role: "user", Content: "need a person"}}, nil, Opts{Plan: types.PlanFree})
+	if err != nil || turn == nil || turn.Draft != nil || turn.Reply != "Who do you need?" {
+		t.Fatalf("question: %+v %v", turn, err)
+	}
+
+	f.reply = `{"reply":"Made it remote.","ready":true,"title":"Go developer","description":"Intro","type":"contract","location":"Remote","questions":["a","b","c","d"]}`
+	current := &types.VacancyDraft{Title: "Go developer", Description: "Intro", Type: "fulltime", Questions: []string{"a"}}
+	turn, err = f.client().VacancyChat(context.Background(), []ChatMessage{
+		{Role: "user", Content: "Go developer"}, {Role: "assistant", Content: "Here it is."}, {Role: "user", Content: "make it remote"},
+	}, current, Opts{Plan: types.PlanFree})
+	if err != nil || turn == nil || turn.Draft == nil || turn.Draft.Location != "Remote" || len(turn.Draft.Questions) != types.MaxVacancyQuestions {
+		t.Fatalf("draft: %+v %v", turn, err)
+	}
+	// the vacancy as it stands and the whole dialog go to the model
+	prompt := fmt.Sprint(f.body["messages"])
+	if !strings.Contains(prompt, "<current_vacancy>") || !strings.Contains(prompt, "make it remote") || !strings.Contains(prompt, "<assistant>") {
+		t.Errorf("prompt: %s", prompt)
 	}
 }
