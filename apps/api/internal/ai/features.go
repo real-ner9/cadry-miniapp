@@ -222,3 +222,65 @@ Write title, skills and bio in the language of the resume. Use "" for anything t
 		Experience: years, Skills: skills, Bio: strings.TrimSpace(raw.Bio),
 	}, nil
 }
+
+// VacancyBrief is a vacancy as the model sees it when picking jobs for a person.
+type VacancyBrief struct{ Title, Type, Location, Description string }
+
+// VacancyFit is how well the vacancy at Index of the input suits the person, 0-100.
+type VacancyFit struct{ Index, Fit int }
+
+const (
+	fitResumeChars      = 1500
+	fitDescriptionChars = 400
+	// Below this a vacancy is not "for you"; it stays in the ordinary list.
+	minVacancyFit = 50
+)
+
+// FitVacancies picks the vacancies that suit a job seeker, best first. It
+// always uses the cheapest model: one short request per person, and the
+// judgement is coarse (same job, a neighbouring one, or a different one).
+// nil means the model gave no usable answer.
+func (c *Client) FitVacancies(ctx context.Context, user *types.User, vacancies []VacancyBrief) ([]VacancyFit, error) {
+	if len(vacancies) == 0 {
+		return []VacancyFit{}, nil
+	}
+	system := `You pick job vacancies for a job seeker on a hiring app. Judge each vacancy by the job itself:
+would this person do that work, given their profession, level and stack?
+- 85-100: the same profession and core stack.
+- 60-84: the same profession with a neighbouring stack or level (a Go backend developer and a Node.js backend vacancy).
+- below 50: another profession, even when the text names their tools. A recruiter, manager or salesperson
+  vacancy that mentions Go is not a job for a Go developer.
+Return every vacancy that scores 50 or more with its number and score; leave the others out.`
+	lines := make([]string, 0, len(vacancies))
+	for i, v := range vacancies {
+		line := itoa(i+1) + ". " + v.Title + " [" + v.Type
+		if v.Location != "" {
+			line += ", " + v.Location
+		}
+		lines = append(lines, line+"] "+utf16Prefix(strings.TrimSpace(whitespace.ReplaceAllString(v.Description, " ")), fitDescriptionChars))
+	}
+	prompt := "<person>\n" + DescribeCandidate(user, fitResumeChars) + "\n</person>\n\n<vacancies>\n" + strings.Join(lines, "\n") + "\n</vacancies>"
+	schema := object(map[string]any{"fits": arrayOf(object(map[string]any{"n": num(), "fit": num()}))})
+	var raw struct {
+		Fits []struct {
+			N   float64 `json:"n"`
+			Fit float64 `json:"fit"`
+		} `json:"fits"`
+	}
+	ok, err := c.askStructured(ctx, types.PlanFree, system, prompt, schema, EffortLow, &raw)
+	if err != nil || !ok {
+		return nil, err
+	}
+	out := []VacancyFit{}
+	seen := map[int]bool{}
+	for _, f := range raw.Fits {
+		i, fit := int(f.N)-1, ClampScore(f.Fit)
+		if i < 0 || i >= len(vacancies) || seen[i] || fit < minVacancyFit {
+			continue
+		}
+		seen[i] = true
+		out = append(out, VacancyFit{Index: i, Fit: fit})
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].Fit > out[j].Fit })
+	return out, nil
+}

@@ -219,3 +219,25 @@ func TestExtractProfileUsesTheCheapestModelAndCleansTheReply(t *testing.T) {
 		t.Errorf("bad reply: %+v %v", p, err)
 	}
 }
+
+func TestFitVacanciesKeepsGoodFitsBestFirst(t *testing.T) {
+	f := newFakeClaude(t)
+	f.reply = `{"fits":[{"n":3,"fit":70},{"n":1,"fit":95},{"n":2,"fit":20},{"n":9,"fit":90},{"n":1,"fit":60}]}`
+	vs := []VacancyBrief{{Title: "Go developer", Type: "fulltime"}, {Title: "IT recruiter (Go)", Type: "fulltime"}, {Title: "Node.js backend", Type: "contract", Location: "Remote", Description: "API  and\nqueues"}}
+	fits, err := f.client().FitVacancies(context.Background(), candidateUser("a", "Go Developer"), vs)
+	if err != nil || len(fits) != 2 || fits[0].Index != 0 || fits[1].Index != 2 {
+		t.Fatalf("fits %+v err %v", fits, err)
+	}
+	if f.body["model"] != PlanModels[types.PlanFree] {
+		t.Errorf("model %v", f.body["model"])
+	}
+	msgs := f.body["messages"].([]any)
+	prompt := msgs[0].(map[string]any)["content"].([]any)[0].(map[string]any)["text"].(string)
+	if !strings.Contains(prompt, "3. Node.js backend [contract, Remote] API and queues") {
+		t.Errorf("prompt: %q", prompt)
+	}
+	f.reply = "sorry"
+	if fits, err := f.client().FitVacancies(context.Background(), candidateUser("a", "x"), vs); fits != nil || err != nil {
+		t.Errorf("bad reply: %+v %v", fits, err)
+	}
+}

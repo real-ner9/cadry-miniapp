@@ -32,6 +32,9 @@ type App struct {
 	// Same request over the same inputs reuses Claude's answer
 	rankingCache *ttlCache
 	aiCache      *ttlCache
+	fitCache     *ttlCache // AI pick of vacancies per person
+	fitMu        sync.Mutex
+	fitRunning   map[string]chan struct{}
 
 	savedSearchMu sync.Mutex
 }
@@ -57,6 +60,8 @@ func New(d Deps) *App {
 		transcriber:  d.Transcriber,
 		rankingCache: newTTLCache(15*time.Minute, 500),
 		aiCache:      newTTLCache(time.Hour, 500),
+		fitCache:     newTTLCache(12*time.Hour, 2000),
+		fitRunning:   map[string]chan struct{}{},
 	}
 	if d.Telegram != nil {
 		a.bot = newBot(a, d.Telegram)

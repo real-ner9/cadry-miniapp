@@ -42,6 +42,9 @@ func (a *App) handleTelegramAuth(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		panic(err)
 	}
+	if user.Onboarded && a.aiEnabled(r) {
+		go a.warmMatchingVacancies(user.ID)
+	}
 	ok(w, types.AuthResponse{Token: a.signToken(user.ID), User: toUser(user, userOpts{private: true})})
 }
 

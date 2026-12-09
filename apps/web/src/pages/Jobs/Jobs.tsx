@@ -9,7 +9,7 @@ import { FilterSheet, type FilterOption } from "@/components/FilterSheet/FilterS
 import { useVacancySearch } from "@/hooks/useVacancySearch";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { queryKeys } from "@/lib/queryKeys";
-import type { VacancyMatch } from "@cadry/types";
+import type { VacancySearchResult } from "@cadry/types";
 import styles from "./Jobs.module.scss";
 
 const TYPE_IDS = ["fulltime", "parttime", "contract", "freelance"] as const;
@@ -21,10 +21,12 @@ export function Jobs() {
   const deferredQuery = useDeferredValue(query);
   const { typeFilter, setTypeFilter, results, loading, hasMore, loadMore } = useVacancySearch(deferredQuery);
   // With no search or filter, the vacancies that name the viewer's skills go first; the rest follow as they were
-  const { data: matching } = useApiQuery<{ vacancies: VacancyMatch[] }>(queryKeys.search.matchingVacancies, "/vacancies/matching");
+  const { data: matching, isLoading: matchingLoading } = useApiQuery<{ vacancies: VacancySearchResult[] }>(queryKeys.search.matchingVacancies, "/vacancies/matching");
   const fitting = !query.trim() && !typeFilter ? (matching?.vacancies ?? []) : [];
   const fittingIds = new Set(fitting.map((v) => v.id));
   const list = [...fitting, ...results.filter((v) => !fittingIds.has(v.id))];
+  // The order is not known until the fitting ones arrive; wait instead of reshuffling the list under the finger
+  const ordering = matchingLoading && !query.trim() && !typeFilter;
   const sentinelRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -76,7 +78,7 @@ export function Jobs() {
         />
       </div>
 
-      {loading && list.length === 0 ? (
+      {ordering || (loading && list.length === 0) ? (
         <div className={styles.list}>
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className={styles.skeleton} />

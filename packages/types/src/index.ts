@@ -14,7 +14,6 @@ export type {
   VacancyApplicant,
   VacancySearchResult,
   VacancySearchResponse,
-  VacancyMatch,
   CreateVacancyPayload,
   UpdateVacancyPayload,
   ApplicationStatus,
