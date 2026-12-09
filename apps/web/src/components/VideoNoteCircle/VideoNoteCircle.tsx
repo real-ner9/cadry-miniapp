@@ -16,6 +16,8 @@ interface VideoNoteCircleProps {
 const SOUND_EVENT = "cadry:video-note-sound";
 /** A finger that travels further than this is scrubbing, not tapping. */
 const DRAG_PX = 8;
+/** The progress ring sits a little inside the edge, as in Telegram (viewBox units, the circle is 100 wide). */
+const RING_R = 46.5;
 
 function clock(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
@@ -35,7 +37,9 @@ export function VideoNoteCircle({ src, poster, size = "lg", autoPlay = true, cla
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const arcRef = useRef<SVGCircleElement>(null);
+  const thumbRef = useRef<SVGCircleElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
+  const [length, setLength] = useState(0);
   const [active, setActive] = useState(false);
   const [paused, setPaused] = useState(false);
   // The gesture in progress; kept out of state so moving a finger renders nothing
@@ -60,6 +64,8 @@ export function VideoNoteCircle({ src, poster, size = "lg", autoPlay = true, cla
     const v = videoRef.current;
     if (!v) return;
     window.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: id }));
+    // Pausing before the rewind is what keeps iOS from freezing the clip after a few frames
+    v.pause();
     v.loop = false;
     v.muted = false;
     v.currentTime = 0;
@@ -95,8 +101,15 @@ export function VideoNoteCircle({ src, poster, size = "lg", autoPlay = true, cla
         }
         const total = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
         const at = drag.current?.scrubbing ? drag.current.progress * total : v.currentTime;
-        if (arcRef.current) arcRef.current.style.strokeDashoffset = String(total ? 1 - Math.min(1, at / total) : 1);
-        if (timeRef.current) timeRef.current.textContent = clock(total - at);
+        const progress = total ? Math.min(1, at / total) : 0;
+        if (arcRef.current) arcRef.current.style.strokeDashoffset = String(1 - progress);
+        // the dot on the ring shows where a finger can grab it: while paused or rewinding
+        if (thumbRef.current) {
+          thumbRef.current.setAttribute("cx", String(50 + RING_R * Math.cos(2 * Math.PI * progress)));
+          thumbRef.current.setAttribute("cy", String(50 + RING_R * Math.sin(2 * Math.PI * progress)));
+          thumbRef.current.style.opacity = v.paused ? "1" : "0";
+        }
+        if (timeRef.current) timeRef.current.textContent = clock(at);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -185,10 +198,12 @@ export function VideoNoteCircle({ src, poster, size = "lg", autoPlay = true, cla
           preload="auto"
           disablePictureInPicture
           onEnded={quiet}
+          onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && setLength(e.currentTarget.duration)}
         />
       </span>
       <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
-        <circle ref={arcRef} cx="50" cy="50" r="48.4" pathLength={1} />
+        <circle ref={arcRef} className={styles.arc} cx="50" cy="50" r={RING_R} pathLength={1} />
+        <circle ref={thumbRef} className={styles.thumb} cx={50 + RING_R} cy="50" r="2.6" />
       </svg>
       {active ? (
         <>
@@ -197,10 +212,13 @@ export function VideoNoteCircle({ src, poster, size = "lg", autoPlay = true, cla
               <Play weight="fill" />
             </span>
           )}
-          <span ref={timeRef} className={styles.time} />
+          <span className={styles.badge}>
+            <span ref={timeRef} />
+          </span>
         </>
       ) : (
-        <span className={styles.mute}>
+        <span className={styles.badge}>
+          {length > 0 && <span>{clock(length)}</span>}
           <SpeakerSimpleSlash weight="fill" />
         </span>
       )}
