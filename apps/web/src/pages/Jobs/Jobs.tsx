@@ -5,8 +5,9 @@ import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { SearchDock } from "@/components/SearchDock/SearchDock";
 import { VacancyCard } from "@/components/VacancyCard/VacancyCard";
-import { FilterSheet, type FilterOption } from "@/components/FilterSheet/FilterSheet";
-import { useVacancySearch } from "@/hooks/useVacancySearch";
+import { NO_FILTERS, useVacancySearch, type VacancyFilters } from "@/hooks/useVacancySearch";
+import { money } from "@/lib/salary";
+import { JobsFilterSheet } from "./JobsFilterSheet";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { queryKeys } from "@/lib/queryKeys";
 import type { VacancySearchResult } from "@cadry/types";
@@ -14,21 +15,21 @@ import { AiThinking } from "@/components/AiThinking/AiThinking";
 import { VacancyListSkeleton } from "@/components/VacancyCard/VacancyCardSkeleton";
 import styles from "./Jobs.module.scss";
 
-const TYPE_IDS = ["fulltime", "parttime", "contract", "freelance"] as const;
 
 export function Jobs() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const { typeFilter, setTypeFilter, results, loading, hasMore, loadMore } = useVacancySearch(deferredQuery);
+  const { filters, setFilters, filterCount, results, loading, hasMore, loadMore } = useVacancySearch(deferredQuery);
+  const filtered = filterCount > 0;
   // With no search or filter, the vacancies that name the viewer's skills go first; the rest follow as they were
   const { data: matching, isLoading: matchingLoading } = useApiQuery<{ vacancies: VacancySearchResult[] }>(queryKeys.search.matchingVacancies, "/vacancies/matching");
-  const fitting = !query.trim() && !typeFilter ? (matching?.vacancies ?? []) : [];
+  const fitting = !query.trim() && !filtered ? (matching?.vacancies ?? []) : [];
   const fittingIds = new Set(fitting.map((v) => v.id));
   const list = [...fitting, ...results.filter((v) => !fittingIds.has(v.id))];
   // The order is not known until the fitting ones arrive; wait instead of reshuffling the list under the finger
-  const ordering = matchingLoading && !query.trim() && !typeFilter;
+  const ordering = matchingLoading && !query.trim() && !filtered;
   // A short wait shows the cards' outlines; a long one (the model is reading vacancies) says what is going on
   const [slowOrdering, setSlowOrdering] = useState(false);
   useEffect(() => {
@@ -41,10 +42,18 @@ export function Jobs() {
   const [headerHeight, setHeaderHeight] = useState(0);
 
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const typeFilters: FilterOption[] = [
-    { id: null, label: t("common.all") },
-    ...TYPE_IDS.map((id) => ({ id, label: t(`jobs.${id}`) })),
-  ];
+  const closeFilters = useCallback(() => setFiltersOpen(false), []);
+  // The chosen filters in a few words, for the tag in the search field
+  const filterLabel = (f: VacancyFilters) =>
+    [
+      f.salaryMin > 0 ? t("jobs.salaryFromValue", { value: money(f.salaryMin, f.salaryCurrency) }) : f.withSalary ? t("jobs.filter.withSalaryShort") : "",
+      ...f.formats.map((v) => t(`jobs.format.${v}`)),
+      ...f.grades.map((v) => t(`jobs.grade.${v}`)),
+      ...f.types.map((v) => t(`jobs.${v}`)),
+      f.location,
+    ]
+      .filter(Boolean)
+      .join(" · ");
 
   useLayoutEffect(() => {
     const header = headerRef.current?.querySelector("header") as HTMLElement | null;
@@ -107,6 +116,11 @@ export function Jobs() {
           <div className={styles.empty}>
             <MagnifyingGlass size={48} />
             <p>{t("jobs.noVacancies")}</p>
+            {filtered && (
+              <button type="button" className={styles.resetFilters} onClick={() => setFilters(NO_FILTERS)}>
+                {t("jobs.filter.reset")}
+              </button>
+            )}
           </div>
         )
       )}
@@ -126,20 +140,13 @@ export function Jobs() {
         clearLabel={t("common.clear")}
         filter={{
           label: t("common.filters"),
-          active: typeFilter ? t(`jobs.${typeFilter}`) : null,
+          active: filtered ? filterLabel(filters) : null,
           onOpen: () => setFiltersOpen(true),
-          onReset: () => setTypeFilter(null),
+          onReset: () => setFilters(NO_FILTERS),
           resetLabel: t("common.resetFilter"),
         }}
       />
-      <FilterSheet
-        open={filtersOpen}
-        title={t("jobs.typeTitle")}
-        options={typeFilters}
-        activeId={typeFilter}
-        onSelect={setTypeFilter}
-        onClose={() => setFiltersOpen(false)}
-      />
+      <JobsFilterSheet open={filtersOpen} value={filters} onApply={setFilters} onClose={closeFilters} />
     </div>
   );
 }

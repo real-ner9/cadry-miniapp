@@ -20,7 +20,7 @@ type VacancyTurn struct {
 	Draft *types.VacancyDraft
 }
 
-const vacancyChatSystem = `You help a recruiter post a job vacancy in a Telegram hiring app by talking with them. Each turn you
+var vacancyChatSystem = `You help a recruiter post a job vacancy in a Telegram hiring app by talking with them. Each turn you
 either ask one short question or return the whole vacancy.
 
 When to write the vacancy (ready = true):
@@ -46,6 +46,7 @@ The vacancy:
 - questions: exactly three questions the applicant answers with a short video, under a minute each. Specific
   to this role, about real experience and how they work, answerable without preparation, at most 120
   characters each. Nothing about age, family, health, origin or other personal matters.
+` + vacancyFactsRules + `
 
 reply: what you say to the recruiter, one or two short sentences, plain text, informal, no emoji; in Russian
 address them as "ты", never "вы". With a
@@ -62,7 +63,7 @@ func (c *Client) VacancyChat(ctx context.Context, history []ChatMessage, current
 	var b strings.Builder
 	if current != nil && current.Title != "" {
 		b.WriteString("<current_vacancy>\ntitle: " + current.Title + "\ntype: " + current.Type + "\nlocation: " + current.Location +
-			"\ndescription:\n" + current.Description + "\nquestions:\n")
+			"\n" + describeFacts(current.VacancyFacts) + "description:\n" + current.Description + "\nquestions:\n")
 		for _, q := range current.Questions {
 			b.WriteString("- " + q + "\n")
 		}
@@ -80,6 +81,7 @@ func (c *Client) VacancyChat(ctx context.Context, history []ChatMessage, current
 		"type":     map[string]any{"type": "string", "enum": []string{"fulltime", "parttime", "contract", "freelance"}},
 		"location": str(), "questions": strings_(),
 	})
+	addFactsSchema(schema)
 	var raw struct {
 		Reply string `json:"reply"`
 		Ready bool   `json:"ready"`
@@ -107,6 +109,7 @@ func (c *Client) VacancyChat(ctx context.Context, history []ChatMessage, current
 		}
 	}
 	draft.Questions = questions
+	draft.VacancyFacts = draft.VacancyFacts.Clean()
 	turn.Draft = &draft
 	return turn, nil
 }

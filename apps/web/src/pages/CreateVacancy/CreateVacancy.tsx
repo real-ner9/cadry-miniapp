@@ -2,8 +2,16 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChatCircleDots, CheckCircle } from "@phosphor-icons/react";
-import type { Vacancy, VacancyDraft, VacancyType } from "@cadry/types";
-import { MAX_QUESTION_LENGTH, MAX_VACANCY_QUESTIONS } from "@cadry/types";
+import type { Vacancy, VacancyCurrency, VacancyDraft, VacancyFormat, VacancyGrade, VacancyType } from "@cadry/types";
+import {
+  MAX_QUESTION_LENGTH,
+  MAX_VACANCY_QUESTIONS,
+  MAX_VACANCY_SKILLS,
+  VACANCY_CURRENCIES,
+  VACANCY_FORMATS,
+  VACANCY_GRADES,
+} from "@cadry/types";
+import { SkillsEditor } from "@/components/SkillsEditor/SkillsEditor";
 
 import { Input } from "@/components/Input/Input";
 import { Button } from "@/components/Button/Button";
@@ -18,6 +26,10 @@ import { VacancyChat, useVacancyChat } from "./VacancyChat";
 import styles from "./CreateVacancy.module.scss";
 
 const TYPES: VacancyType[] = ["fulltime", "parttime", "contract", "freelance"];
+const CURRENCY_SIGN: Record<VacancyCurrency, string> = { RUB: "₽", USD: "$", EUR: "€", USDT: "USDT" };
+/** Amount fields hold digits only; shown with spaces between thousands */
+const digits = (s: string) => s.replace(/\D/g, "").slice(0, 9);
+const spaced = (s: string) => s.replace(/\B(?=(\d{3})+$)/g, " ");
 interface CreateVacancyProps {
   /** Where to go after posting or saving (the workspace has its own vacancy page) */
   vacancyPath?: (id: string) => string;
@@ -58,6 +70,12 @@ export function CreateVacancy({
       (_, i) => vacancy?.questions[i] ?? "",
     ),
   );
+  const [salaryFrom, setSalaryFrom] = useState(vacancy?.salaryFrom ? String(vacancy.salaryFrom) : "");
+  const [salaryTo, setSalaryTo] = useState(vacancy?.salaryTo ? String(vacancy.salaryTo) : "");
+  const [currency, setCurrency] = useState<VacancyCurrency>(vacancy?.currency ?? "RUB");
+  const [format, setFormat] = useState<VacancyFormat | "">(vacancy?.format ?? "");
+  const [grade, setGrade] = useState<VacancyGrade | "">(vacancy?.grade ?? "");
+  const [skills, setSkills] = useState<string[]>(vacancy?.skills ?? []);
   const [error, setError] = useState<string | null>(null);
   const upgradeOnLimit = useUpgradeRedirect();
   const [step, setStep] = useState<"chat" | "form">(editing ? "form" : "chat");
@@ -71,6 +89,12 @@ export function CreateVacancy({
     setType(draft.type);
     setLocation(draft.location);
     setQuestions(Array.from({ length: MAX_VACANCY_QUESTIONS }, (_, i) => draft.questions?.[i] ?? ""));
+    setSalaryFrom(draft.salaryFrom ? String(draft.salaryFrom) : "");
+    setSalaryTo(draft.salaryTo ? String(draft.salaryTo) : "");
+    if (draft.currency) setCurrency(draft.currency);
+    setFormat(draft.format ?? "");
+    setGrade(draft.grade ?? "");
+    setSkills(draft.skills ?? []);
   };
 
   const publishDraft = async (draft: VacancyDraft) => {
@@ -105,6 +129,12 @@ export function CreateVacancy({
       type,
       location,
       questions: questions.map((q) => q.trim()).filter(Boolean),
+      salaryFrom: Number(salaryFrom) || 0,
+      salaryTo: Number(salaryTo) || 0,
+      currency: salaryFrom || salaryTo ? currency : ("" as const),
+      format,
+      grade,
+      skills,
     };
     try {
       const saved = vacancy
@@ -179,6 +209,57 @@ export function CreateVacancy({
               placeholder="Remote"
             />
           </div>
+        </div>
+
+        <div className={styles.row}>
+          <Select
+            label={t("jobs.form.format")}
+            value={format}
+            onChange={(v) => setFormat(v as VacancyFormat | "")}
+            options={[{ value: "", label: t("jobs.form.notSet") }, ...VACANCY_FORMATS.map((v) => ({ value: v, label: t(`jobs.format.${v}`) }))]}
+          />
+          <Select
+            label={t("jobs.form.grade")}
+            value={grade}
+            onChange={(v) => setGrade(v as VacancyGrade | "")}
+            options={[{ value: "", label: t("jobs.form.notSet") }, ...VACANCY_GRADES.map((v) => ({ value: v, label: t(`jobs.grade.${v}`) }))]}
+          />
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label}>
+            {t("jobs.form.salary")} <span className={styles.optional}>({t("common.optional")})</span>
+          </label>
+          <div className={styles.salaryRow}>
+            <Input
+              aria-label={`${t("jobs.form.salary")}: ${t("jobs.form.from")}`}
+              placeholder={t("jobs.form.from")}
+              inputMode="numeric"
+              value={spaced(salaryFrom)}
+              onChange={(e) => setSalaryFrom(digits(e.target.value))}
+            />
+            <Input
+              aria-label={`${t("jobs.form.salary")}: ${t("jobs.form.to")}`}
+              placeholder={t("jobs.form.to")}
+              inputMode="numeric"
+              value={spaced(salaryTo)}
+              onChange={(e) => setSalaryTo(digits(e.target.value))}
+            />
+            <Select
+              aria-label={t("jobs.form.currency")}
+              value={currency}
+              onChange={(v) => setCurrency(v as VacancyCurrency)}
+              options={VACANCY_CURRENCIES.map((v) => ({ value: v, label: CURRENCY_SIGN[v] }))}
+            />
+          </div>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label}>
+            {t("jobs.form.skills")} <span className={styles.optional}>({t("common.optional")})</span>
+          </label>
+          <SkillsEditor value={skills} onChange={setSkills} max={MAX_VACANCY_SKILLS} />
+          <p className={styles.factsHint}>{t("jobs.form.hint")}</p>
         </div>
 
         <div className={styles.field}>

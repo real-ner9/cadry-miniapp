@@ -761,7 +761,16 @@
       "description": "Ищем сильного фронтенд-разработчика в продуктовую команду. Сложные интерфейсы на React и TypeScript, код-ревью, помощь младшим. Удалённо, созвоны по московскому времени.",
       "questions": [],
       "createdAt": "2026-11-03T09:00:00.000Z",
-      "id": "dev-vacancy-001"
+      "id": "dev-vacancy-001",
+      "salaryFrom": 350000,
+      "salaryTo": 450000,
+      "currency": "RUB",
+      "format": "remote",
+      "grade": "senior",
+      "skills": [
+        "React",
+        "TypeScript"
+      ]
     },
     {
       "userId": "@dev",
@@ -771,7 +780,17 @@
       "description": "Нужен дизайнер, который умеет разговаривать с пользователями и доводить макеты до разработки. Мобильное приложение и веб-кабинет, своя дизайн-система.",
       "questions": [],
       "createdAt": "2026-11-05T09:00:00.000Z",
-      "id": "dev-vacancy-002"
+      "id": "dev-vacancy-002",
+      "salaryFrom": 250000,
+      "salaryTo": 320000,
+      "currency": "RUB",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "Figma",
+        "UX research",
+        "Design system"
+      ]
     },
     {
       "userId": "@dev",
@@ -781,7 +800,17 @@
       "description": "Проект на 4 месяца: API для мобильного приложения на Node.js и PostgreSQL, интеграция с платёжной системой. Возможен переход в штат.",
       "questions": [],
       "createdAt": "2026-11-10T09:00:00.000Z",
-      "id": "dev-vacancy-003"
+      "id": "dev-vacancy-003",
+      "salaryFrom": 4000,
+      "salaryTo": 5000,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "Node.js",
+        "PostgreSQL",
+        "REST API"
+      ]
     },
     {
       "userId": "@dev",
@@ -791,7 +820,18 @@
       "description": "Ищем DevOps-инженера: Kubernetes, Terraform, CI/CD и мониторинг для 30 сервисов. Дежурства по графику.",
       "questions": [],
       "createdAt": "2026-11-14T09:00:00.000Z",
-      "id": "dev-vacancy-004"
+      "id": "dev-vacancy-004",
+      "salaryFrom": 300000,
+      "salaryTo": 400000,
+      "currency": "RUB",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "Kubernetes",
+        "Terraform",
+        "CI/CD",
+        "Prometheus"
+      ]
     },
     {
       "userId": "@dev",
@@ -804,7 +844,16 @@
         "Как вы поступите с токсичным, но активным участником?"
       ],
       "createdAt": "2026-11-20T09:00:00.000Z",
-      "id": "dev-vacancy-005"
+      "id": "dev-vacancy-005",
+      "salaryFrom": 60000,
+      "salaryTo": 80000,
+      "currency": "RUB",
+      "format": "remote",
+      "grade": "",
+      "skills": [
+        "Telegram",
+        "Community"
+      ]
     },
     {
       "userId": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
@@ -813,7 +862,17 @@
       "location": "Удалённо",
       "description": "Беттинг-платформа на 2 млн игроков. Сервисы расчёта ставок и кошелька на Go, Kafka и PostgreSQL. Нагрузка до 12 тысяч запросов в секунду.",
       "questions": [],
-      "createdAt": "2026-11-04T09:00:00.000Z"
+      "createdAt": "2026-11-04T09:00:00.000Z",
+      "salaryFrom": 6000,
+      "salaryTo": 8000,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "senior",
+      "skills": [
+        "Go",
+        "Kafka",
+        "PostgreSQL"
+      ]
     },
     {
       "userId": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
@@ -822,7 +881,17 @@
       "location": "Удалённо",
       "description": "Контракт на 6 месяцев с возможным продлением. Тестирование кабинета игрока и платёжных сценариев, автотесты на Playwright.",
       "questions": [],
-      "createdAt": "2026-11-13T09:00:00.000Z"
+      "createdAt": "2026-11-13T09:00:00.000Z",
+      "salaryFrom": 2500,
+      "salaryTo": 3200,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "Playwright",
+        "QA",
+        "TypeScript"
+      ]
     },
     {
       "userId": "d0e1f2a3-b4c5-4d5e-7f8a-9b0c1d2e3f4a",
@@ -831,7 +900,17 @@
       "location": "Удалённо",
       "description": "Кабинет игрока и live-линия на React и TypeScript: коэффициенты в реальном времени, купон, история ставок.",
       "questions": [],
-      "createdAt": "2026-11-19T09:00:00.000Z"
+      "createdAt": "2026-11-19T09:00:00.000Z",
+      "salaryFrom": 4000,
+      "salaryTo": 5500,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "React",
+        "TypeScript",
+        "WebSocket"
+      ]
     },
     {
       "userId": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
@@ -840,7 +919,17 @@
       "location": "Москва",
       "description": "В команду подбора iGaming-холдинга. 5–6 senior-наймов в месяц, сорсинг в LinkedIn и Telegram, работа с нанимающими менеджерами.",
       "questions": [],
-      "createdAt": "2026-11-06T09:00:00.000Z"
+      "createdAt": "2026-11-06T09:00:00.000Z",
+      "salaryFrom": 200000,
+      "salaryTo": 280000,
+      "currency": "RUB",
+      "format": "office",
+      "grade": "middle",
+      "skills": [
+        "Sourcing",
+        "LinkedIn",
+        "IT recruiting"
+      ]
     },
     {
       "userId": "c9d0e1f2-a3b4-4c5d-6e7f-8a9b0c1d2e3f",
@@ -849,7 +938,17 @@
       "location": "Удалённо",
       "description": "Поиск кандидатов под Go, DevOps и медиабаинг. Нужны цепкость и умение написать первое сообщение, на которое отвечают.",
       "questions": [],
-      "createdAt": "2026-11-12T09:00:00.000Z"
+      "createdAt": "2026-11-12T09:00:00.000Z",
+      "salaryFrom": 0,
+      "salaryTo": 0,
+      "currency": "",
+      "format": "remote",
+      "grade": "",
+      "skills": [
+        "Sourcing",
+        "LinkedIn",
+        "Telegram"
+      ]
     },
     {
       "userId": "e1f2a3b4-c5d6-4e5f-8a9b-0c1d2e3f4a5b",
@@ -862,7 +961,17 @@
         "Расскажите о партнёре, которого вы привели и вырастили. С каких объёмов до каких?",
         "Как вы проверяете качество трафика нового партнёра?"
       ],
-      "createdAt": "2026-11-08T09:00:00.000Z"
+      "createdAt": "2026-11-08T09:00:00.000Z",
+      "salaryFrom": 2000,
+      "salaryTo": 0,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "Affiliate",
+        "iGaming",
+        "CPA"
+      ]
     },
     {
       "userId": "e1f2a3b4-c5d6-4e5f-8a9b-0c1d2e3f4a5b",
@@ -871,7 +980,17 @@
       "location": "Лимассол",
       "description": "Вести 40 действующих партнёров: сверки, выплаты, апсейл на новые гео. Английский от B2.",
       "questions": [],
-      "createdAt": "2026-11-15T09:00:00.000Z"
+      "createdAt": "2026-11-15T09:00:00.000Z",
+      "salaryFrom": 3000,
+      "salaryTo": 4000,
+      "currency": "EUR",
+      "format": "office",
+      "grade": "middle",
+      "skills": [
+        "Account management",
+        "iGaming",
+        "English"
+      ]
     },
     {
       "userId": "9d0e1f2a-3b4c-4022-7d8e-f9a0b1c2d3e4",
@@ -883,7 +1002,17 @@
         "С какими гео и источниками вы работали последние полгода?",
         "Опишите связку, которой вы гордитесь: бюджет, ROI, сколько прожила."
       ],
-      "createdAt": "2026-11-07T09:00:00.000Z"
+      "createdAt": "2026-11-07T09:00:00.000Z",
+      "salaryFrom": 0,
+      "salaryTo": 0,
+      "currency": "",
+      "format": "remote",
+      "grade": "senior",
+      "skills": [
+        "Facebook Ads",
+        "UAC",
+        "Gambling"
+      ]
     },
     {
       "userId": "9d0e1f2a-3b4c-4022-7d8e-f9a0b1c2d3e4",
@@ -895,7 +1024,16 @@
         "С какими источниками трафика вы уже работали?",
         "Опишите последнюю связку, которую вы тестировали, и что из неё вышло."
       ],
-      "createdAt": "2026-11-17T09:00:00.000Z"
+      "createdAt": "2026-11-17T09:00:00.000Z",
+      "salaryFrom": 1000,
+      "salaryTo": 1500,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "junior",
+      "skills": [
+        "Facebook Ads",
+        "Media buying"
+      ]
     },
     {
       "userId": "9d0e1f2a-3b4c-4022-7d8e-f9a0b1c2d3e4",
@@ -904,7 +1042,17 @@
       "location": "Удалённо",
       "description": "Делать видео- и статик-креативы под гемблинг и беттинг: 8–10 в день по готовым подходам и своим идеям.",
       "questions": [],
-      "createdAt": "2026-11-21T09:00:00.000Z"
+      "createdAt": "2026-11-21T09:00:00.000Z",
+      "salaryFrom": 1500,
+      "salaryTo": 2500,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "",
+      "skills": [
+        "After Effects",
+        "Photoshop",
+        "Creatives"
+      ]
     },
     {
       "userId": "1f2a3b4c-5d6e-4024-9f0a-b1c2d3e4f5a6",
@@ -913,7 +1061,17 @@
       "location": "Удалённо",
       "description": "Удержание игроков казино: сегменты, цепочки, бонусные кампании. Customer.io, A/B-тесты, работа с аналитиком.",
       "questions": [],
-      "createdAt": "2026-11-09T09:00:00.000Z"
+      "createdAt": "2026-11-09T09:00:00.000Z",
+      "salaryFrom": 2500,
+      "salaryTo": 3500,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "Customer.io",
+        "CRM",
+        "A/B tests"
+      ]
     },
     {
       "userId": "1f2a3b4c-5d6e-4024-9f0a-b1c2d3e4f5a6",
@@ -922,7 +1080,17 @@
       "location": "Удалённо",
       "description": "Бонус-абьюз, мультиаккаунты, скоринг трафика партнёров. SQL обязателен, Python желателен.",
       "questions": [],
-      "createdAt": "2026-11-16T09:00:00.000Z"
+      "createdAt": "2026-11-16T09:00:00.000Z",
+      "salaryFrom": 250000,
+      "salaryTo": 350000,
+      "currency": "RUB",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "SQL",
+        "Python",
+        "Antifraud"
+      ]
     },
     {
       "userId": "4e5f6a7b-8c9d-4017-2e3f-a4b5c6d7e8f9",
@@ -934,7 +1102,18 @@
         "С какими adult-сетями вы работали и на каких бюджетах?",
         "Какая связка сейчас даёт вам лучший ROI и почему?"
       ],
-      "createdAt": "2026-11-11T09:00:00.000Z"
+      "createdAt": "2026-11-11T09:00:00.000Z",
+      "salaryFrom": 0,
+      "salaryTo": 0,
+      "currency": "",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "Push",
+        "Popunder",
+        "Dating",
+        "Keitaro"
+      ]
     },
     {
       "userId": "7b8c9d0e-1f2a-4020-5b6c-d7e8f9a0b1c2",
@@ -943,7 +1122,17 @@
       "location": "Удалённо",
       "description": "Вести часть сетки казино-сайтов: семантика, ТЗ авторам, ссылки. Опыт в гемблинге или финансах обязателен.",
       "questions": [],
-      "createdAt": "2026-11-18T09:00:00.000Z"
+      "createdAt": "2026-11-18T09:00:00.000Z",
+      "salaryFrom": 2000,
+      "salaryTo": 3000,
+      "currency": "USD",
+      "format": "remote",
+      "grade": "middle",
+      "skills": [
+        "SEO",
+        "Ahrefs",
+        "Gambling"
+      ]
     },
     {
       "userId": "6e7f8a9b-0c1d-4029-4e5f-a6b7c8d9e0f1",
@@ -952,7 +1141,17 @@
       "location": "Удалённо",
       "description": "Модерация чата DeFi-протокола на 300 тысяч участников. Ночные смены по московскому времени, английский от B2.",
       "questions": [],
-      "createdAt": "2026-11-23T09:00:00.000Z"
+      "createdAt": "2026-11-23T09:00:00.000Z",
+      "salaryFrom": 800,
+      "salaryTo": 0,
+      "currency": "USDT",
+      "format": "remote",
+      "grade": "",
+      "skills": [
+        "Telegram",
+        "DeFi",
+        "English"
+      ]
     },
     {
       "userId": "b2c3d4e5-f6a7-4b5c-9d0e-1f2a3b4c5d6e",
@@ -961,7 +1160,18 @@
       "location": "Санкт-Петербург",
       "description": "Надёжность сервисов приёма ставок: SLO, разбор инцидентов, автоматизация. Дежурства оплачиваются.",
       "questions": [],
-      "createdAt": "2026-11-24T09:00:00.000Z"
+      "createdAt": "2026-11-24T09:00:00.000Z",
+      "salaryFrom": 400000,
+      "salaryTo": 500000,
+      "currency": "RUB",
+      "format": "hybrid",
+      "grade": "senior",
+      "skills": [
+        "SRE",
+        "Kubernetes",
+        "Prometheus",
+        "Go"
+      ]
     },
     {
       "userId": "2a3b4c5d-6e7f-4025-0a1b-c2d3e4f5a6b7",
@@ -970,7 +1180,17 @@
       "location": "Дубай",
       "description": "Привлекать проекты на листинг и вести их до запуска торгов. Английский C1, свои контакты в Web3 приветствуются.",
       "questions": [],
-      "createdAt": "2026-11-22T09:00:00.000Z"
+      "createdAt": "2026-11-22T09:00:00.000Z",
+      "salaryFrom": 5000,
+      "salaryTo": 7000,
+      "currency": "USD",
+      "format": "office",
+      "grade": "senior",
+      "skills": [
+        "BizDev",
+        "Web3",
+        "English"
+      ]
     },
     {
       "userId": "8a9b0c1d-2e3f-4031-6a7b-c8d9e0f1a2b3",
@@ -979,7 +1199,16 @@
       "location": "Удалённо",
       "description": "Нужны обзоры 30 слотов и 10 провайдеров на русском. Срок — три недели, оплата за текст.",
       "questions": [],
-      "createdAt": "2026-11-25T09:00:00.000Z"
+      "createdAt": "2026-11-25T09:00:00.000Z",
+      "salaryFrom": 0,
+      "salaryTo": 0,
+      "currency": "",
+      "format": "remote",
+      "grade": "",
+      "skills": [
+        "Copywriting",
+        "iGaming"
+      ]
     }
   ],
   "applications": [

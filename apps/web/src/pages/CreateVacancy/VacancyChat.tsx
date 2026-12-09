@@ -18,6 +18,7 @@ import type {
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { useUpgradeRedirect } from "@/hooks/useUpgradeRedirect";
 import { apiFetch } from "@/lib/api";
+import { VacancyFacts } from "@/components/VacancyFacts/VacancyFacts";
 import styles from "./VacancyChat.module.scss";
 
 /** Job descriptions come as PDF most often, sometimes Word or a text file */
@@ -372,6 +373,7 @@ function DraftCard({
           </span>
         )}
       </div>
+      <VacancyFacts vacancy={draft} maxSkills={open ? 12 : 5} />
       {/* Folded, the card fits on the screen with its buttons; the whole text is one tap away */}
       <p className={`${styles.cardText} ${open ? "" : styles.cardTextFolded}`}>{draft.description}</p>
       {open && draft.questions.length > 0 && (

@@ -55,6 +55,7 @@ type rawVacancy struct {
 	Description string    `json:"description"`
 	Questions   []string  `json:"questions"`
 	CreatedAt   time.Time `json:"createdAt"`
+	types.VacancyFacts
 }
 
 type rawApplication struct {
@@ -208,8 +209,13 @@ func run() error {
 		if questions == nil {
 			questions = []string{}
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO "Vacancy" ("id", "userId", "title", "description", "type", "location", "questions", "createdAt")
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, id, owner, v.Title, v.Description, v.Type, v.Location, questions, v.CreatedAt); err != nil {
+		// The fixtures state the facts themselves, so the tagger has nothing to read here
+		f := v.VacancyFacts.Clean()
+		if _, err := tx.Exec(ctx, `INSERT INTO "Vacancy" ("id", "userId", "title", "description", "type", "location", "questions", "createdAt",
+				"salaryFrom", "salaryTo", "currency", "format", "grade", "skills", "taggedAt")
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, 0), NULLIF($10, 0), NULLIF($11, ''), NULLIF($12, ''), NULLIF($13, ''), $14, $8)`,
+			id, owner, v.Title, v.Description, v.Type, v.Location, questions, v.CreatedAt,
+			f.SalaryFrom, f.SalaryTo, f.Currency, f.Format, f.Grade, f.Skills); err != nil {
 			return fmt.Errorf("vacancy %s: %w", id, err)
 		}
 	}

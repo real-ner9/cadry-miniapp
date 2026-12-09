@@ -81,6 +81,7 @@ func (a *App) Start(ctx context.Context) {
 	} else {
 		slog.Warn("TELEGRAM_BOT_TOKEN not set: bot disabled")
 	}
+	go a.tagVacancies(ctx)
 	go a.every(ctx, time.Hour, func() {
 		checked, notified := a.runSavedSearchCheck(ctx)
 		slog.Info("saved searches checked", "checked", checked, "notified", notified)

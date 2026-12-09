@@ -236,3 +236,23 @@
   font-weight: 400;
   color: $textMuted;
 }
+
+.salaryRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 78px;
+  gap: $space2;
+  align-items: end;
+
+  // Six-figure amounts have to fit in a third of a 320px screen
+  input,
+  select {
+    padding-left: $space3;
+    padding-right: $space2;
+  }
+}
+
+.factsHint {
+  font-size: $fontSize13;
+  line-height: 1.45;
+  color: $textMuted;
+}

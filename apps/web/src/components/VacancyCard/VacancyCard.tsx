@@ -3,6 +3,7 @@ import { MapPin, Users } from "@phosphor-icons/react";
 import type { Vacancy, VacancyAuthor } from "@cadry/types";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { VacancyActions } from "@/components/VacancyActions/VacancyActions";
+import { VacancyFacts } from "@/components/VacancyFacts/VacancyFacts";
 import styles from "./VacancyCard.module.scss";
 
 interface VacancyCardProps {
@@ -45,6 +46,7 @@ export function VacancyCard({ vacancy, author, onClick, showActions }: VacancyCa
         <h3 className={styles.title}>{vacancy.title}</h3>
         <span className={`${styles.badge} ${styles[vacancy.type]}`}>{t(`jobs.${vacancy.type}`)}</span>
       </div>
+      <VacancyFacts vacancy={vacancy} maxSkills={onClick ? 4 : 12} />
       <p className={onClick ? styles.descriptionClamped : styles.description}>{vacancy.description}</p>
       <div className={styles.meta}>
         {vacancy.location && (

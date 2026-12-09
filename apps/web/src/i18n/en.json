@@ -126,6 +126,42 @@
     "noApplicants": "No applicants yet"
   },
   "jobs": {
+    "salaryFromValue": "from {{value}}",
+    "salaryToValue": "up to {{value}}",
+    "format": {
+      "remote": "Remote",
+      "office": "Office",
+      "hybrid": "Hybrid"
+    },
+    "grade": {
+      "junior": "Junior",
+      "middle": "Middle",
+      "senior": "Senior",
+      "lead": "Lead"
+    },
+    "filter": {
+      "salary": "Pay per month",
+      "anySalary": "Any",
+      "withSalary": "Only with pay stated",
+      "withSalaryShort": "Pay stated",
+      "format": "Work format",
+      "grade": "Level",
+      "city": "City",
+      "cityPlaceholder": "For example, Berlin",
+      "reset": "Reset",
+      "show": "Show"
+    },
+    "form": {
+      "salary": "Pay per month",
+      "from": "from",
+      "to": "to",
+      "currency": "Currency",
+      "format": "Work format",
+      "grade": "Level",
+      "notSet": "Not set",
+      "skills": "Stack",
+      "hint": "Job seekers filter vacancies by these fields. The more you fill in, the more often yours is found."
+    },
     "matching": "Picking vacancies for you…",
     "matchStep1": "Looking at your stack…",
     "matchStep2": "Reading the newest vacancies…",

@@ -1,0 +1,165 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  background: $bgElevated;
+  border: $borderWidth solid $glassBorder;
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.handle {
+  display: flex;
+  flex-direction: column;
+  padding: $space2 $space5 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.grabber {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.title {
+  padding: $space4 0 $space2;
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: $space2 $space5 $space4;
+  display: flex;
+  flex-direction: column;
+  gap: $space5;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  min-width: 0;
+}
+
+.groupTitle {
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $textMuted;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space2;
+}
+
+.chip {
+  min-height: 38px;
+  padding: $space1 $space3;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusFull;
+  background: $bgSurface;
+  color: $textSecondary;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chipOn {
+  border-color: $accentPurple;
+  background: rgba(255, 132, 55, 0.12);
+  color: $textPrimary;
+  font-weight: 600;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: $space2 $space3;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  background: $bgSurface;
+  color: $textPrimary;
+  font-family: $fontFamily;
+  font-size: $fontSize16;
+
+  &::placeholder {
+    color: $textMuted;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $accentPurple;
+  }
+}
+
+.footer {
+  display: flex;
+  gap: $space2;
+  padding: $space3 $space5 calc($space4 + env(safe-area-inset-bottom, 0px));
+  border-top: $borderWidth solid $glassBorder;
+}
+
+.reset,
+.apply {
+  min-height: 48px;
+  border-radius: $radiusLg;
+  font-family: $fontFamily;
+  font-size: $fontSize16;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reset {
+  padding: 0 $space4;
+  border: $borderWidth solid $glassBorder;
+  background: transparent;
+  color: $textSecondary;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.apply {
+  flex: 1;
+  border: none;
+  background: $accentPurple;
+  color: #fff;
+}

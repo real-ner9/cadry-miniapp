@@ -1,3 +1,4 @@
+import type { VacancyFacts } from "./vacancy.js";
 export type Plan = "free" | "pro" | "max";
 
 export const PLANS = ["free", "pro", "max"] as const;
@@ -110,7 +111,7 @@ export interface CompareResult {
   recommendation: string;
 }
 
-export interface VacancyDraft {
+export interface VacancyDraft extends VacancyFacts {
   title: string;
   description: string;
   type: "fulltime" | "parttime" | "contract" | "freelance";
@@ -118,6 +119,7 @@ export interface VacancyDraft {
   /** Up to MAX_VACANCY_QUESTIONS video questions for applicants */
   questions: string[];
 }
+
 
 /** One line of the vacancy dialog (POST /ai/vacancy-chat) */
 export interface VacancyChatMessage {

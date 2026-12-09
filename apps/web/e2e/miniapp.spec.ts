@@ -161,8 +161,18 @@ test("jobs: filter, detail, apply toggle", async ({ page }) => {
   await waitForApp(page);
   await expect(page.getByRole("heading", { name: "Копирайтер на проект" }).first()).toBeVisible();
   await page.getByRole("button", { name: t.common.filters }).click();
-  await page.getByRole("dialog").getByRole("button", { name: t.jobs.contract, exact: true }).click();
-  await expect(page.getByText(t.jobs.contract).nth(1)).toBeVisible();
+  // Several filters are set in one go and apply on "Show"
+  const filters = page.getByRole("dialog");
+  await filters.getByRole("button", { name: t.jobs.contract, exact: true }).click();
+  await filters.getByRole("button", { name: t.jobs.format.remote, exact: true }).click();
+  await filters.getByRole("button", { name: /200\s000/ }).click();
+  await shot(page, "10a-jobs-filters");
+  await filters.getByRole("button", { name: t.jobs.filter.show, exact: true }).click();
+  await expect(filters).toBeHidden();
+  // The contract that pays 200 000 ₽ or more stays, the vacancy that is neither a contract nor says its pay goes
+  await expect(page.getByRole("heading", { name: "QA-инженер" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Копирайтер на проект" })).toHaveCount(0);
+  await expect(page.getByText("2 500 – 3 200 $")).toBeVisible();
   await shot(page, "10-jobs");
 
   await page.getByRole("button").filter({ hasText: "QA-инженер" }).first().click();

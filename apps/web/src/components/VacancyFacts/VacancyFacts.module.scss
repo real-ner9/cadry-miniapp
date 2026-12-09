@@ -1,0 +1,47 @@
+@use "../../styles/variables" as *;
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  min-width: 0;
+}
+
+.salary {
+  font-size: $fontSize16;
+  font-weight: 700;
+  color: $textPrimary;
+  letter-spacing: -0.01em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  max-width: 100%;
+  padding: 3px $space2;
+  border-radius: $radiusSm;
+  background: rgba(255, 255, 255, 0.06);
+  color: $textSecondary;
+  font-size: $fontSize12;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipStrong {
+  background: rgba(255, 132, 55, 0.12);
+  color: $accentPurple;
+  font-weight: 600;
+}
+
+.more {
+  font-size: $fontSize12;
+  color: $textMuted;
+}

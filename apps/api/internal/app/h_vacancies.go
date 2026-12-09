@@ -162,16 +162,31 @@ func (a *App) handleCreateVacancy(w http.ResponseWriter, r *http.Request) {
 		vt = "fulltime"
 	}
 	location, _ := strField(body, "location")
+	// The dialog and the form send the facts; a vacancy that comes without them is read by the tagger once.
+	// Test traffic never reaches a model, so its vacancies count as tagged.
+	facts, sent := factsFromBody(body)
+	facts = guessFacts(title, location, facts)
+	var taggedAt *time.Time
+	if (sent && !facts.Empty()) || !a.aiEnabled(r) {
+		t := now()
+		taggedAt = &t
+	}
+	salaryFrom, salaryTo, currency, format, grade, skills := factColumns(facts)
 	var v types.Vacancy
 	var created time.Time
-	err = a.db.QueryRow(ctx, `INSERT INTO "Vacancy" AS v ("id", "userId", "title", "description", "type", "location", "questions", "createdAt")
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING `+vacancyColumns,
-		newID(), id, prefix(title, 120), prefix(description, 5000), vt, cut(location, 80), cleanQuestions(body["questions"]), now()).
+	err = a.db.QueryRow(ctx, `INSERT INTO "Vacancy" AS v ("id", "userId", "title", "description", "type", "location", "questions", "createdAt",
+			"salaryFrom", "salaryTo", "currency", "format", "grade", "skills", "taggedAt")
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING `+vacancyColumns,
+		newID(), id, prefix(title, 120), prefix(description, 5000), vt, cut(location, 80), cleanQuestions(body["questions"]), now(),
+		salaryFrom, salaryTo, currency, format, grade, skills, taggedAt).
 		Scan(vacancyTargets(&v, &created)...)
 	if err != nil {
 		panic(err)
 	}
 	finishVacancy(&v, created)
+	if taggedAt == nil {
+		go a.tagVacancies(context.WithoutCancel(ctx))
+	}
 	writeJSON(w, http.StatusCreated, types.Response{Success: true, Data: v})
 }
 
@@ -234,6 +249,26 @@ func (a *App) handleUpdateVacancy(w http.ResponseWriter, r *http.Request) {
 	}
 	if v, present := body["questions"]; present {
 		s.set("questions", cleanQuestions(v))
+	}
+	// What the author sets by hand is final: the tagger leaves the vacancy alone after this
+	if facts, sent := factsFromBody(body); sent {
+		salaryFrom, salaryTo, currency, format, grade, skills := factColumns(facts)
+		has := func(k string) bool { _, present := body[k]; return present }
+		if has("salaryFrom") || has("salaryTo") || has("currency") {
+			s.set("salaryFrom", salaryFrom)
+			s.set("salaryTo", salaryTo)
+			s.set("currency", currency)
+		}
+		if has("format") {
+			s.set("format", format)
+		}
+		if has("grade") {
+			s.set("grade", grade)
+		}
+		if has("skills") {
+			s.set("skills", skills)
+		}
+		s.set("taggedAt", now())
 	}
 	ctx := r.Context()
 	if len(s.cols) > 0 {

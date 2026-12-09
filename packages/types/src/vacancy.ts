@@ -6,6 +6,14 @@ export type VacancyType = "fulltime" | "parttime" | "contract" | "freelance";
 export const MAX_VACANCY_QUESTIONS = 3;
 export const MAX_QUESTION_LENGTH = 200;
 
+export const VACANCY_FORMATS = ["remote", "office", "hybrid"] as const;
+export type VacancyFormat = (typeof VACANCY_FORMATS)[number];
+export const VACANCY_GRADES = ["junior", "middle", "senior", "lead"] as const;
+export type VacancyGrade = (typeof VACANCY_GRADES)[number];
+export const VACANCY_CURRENCIES = ["RUB", "USD", "EUR", "USDT"] as const;
+export type VacancyCurrency = (typeof VACANCY_CURRENCIES)[number];
+export const MAX_VACANCY_SKILLS = 12;
+
 export type ApplicationStatus = "interview" | "submitted";
 
 export interface InterviewAnswer {
@@ -28,6 +36,23 @@ export interface Vacancy {
   applicationCount: number;
   questions: string[];
   createdAt: string;
+  /** Pay per month as the vacancy states it; null when it doesn't */
+  salaryFrom: number | null;
+  salaryTo: number | null;
+  currency: VacancyCurrency | null;
+  format: VacancyFormat | null;
+  grade: VacancyGrade | null;
+  skills: string[];
+}
+
+/** The same facts where "not stated" is 0 / "": what the dialog returns and the forms send */
+export interface VacancyFacts {
+  salaryFrom: number;
+  salaryTo: number;
+  currency: VacancyCurrency | "";
+  format: VacancyFormat | "";
+  grade: VacancyGrade | "";
+  skills: string[];
 }
 
 export interface VacancyAuthor {
@@ -80,6 +105,12 @@ export interface CreateVacancyPayload {
   type?: VacancyType;
   location?: string;
   questions?: string[];
+  salaryFrom?: number | null;
+  salaryTo?: number | null;
+  currency?: VacancyCurrency | "" | null;
+  format?: VacancyFormat | "" | null;
+  grade?: VacancyGrade | "" | null;
+  skills?: string[];
 }
 
 /** PATCH /vacancies/:id — only the fields sent change */

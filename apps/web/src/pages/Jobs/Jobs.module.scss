@@ -68,3 +68,16 @@
     transform: rotate(360deg);
   }
 }
+
+.resetFilters {
+  min-height: 40px;
+  padding: 0 $space4;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusFull;
+  background: transparent;
+  color: $textPrimary;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 600;
+  cursor: pointer;
+}

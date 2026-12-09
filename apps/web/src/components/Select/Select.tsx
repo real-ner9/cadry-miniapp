@@ -12,6 +12,7 @@ interface SelectProps {
   label?: string;
   size?: "md" | "sm";
   className?: string;
+  "aria-label"?: string;
 }
 
 export function Select({
@@ -21,6 +22,7 @@ export function Select({
   label,
   size = "md",
   className,
+  "aria-label": ariaLabel,
 }: SelectProps) {
   return (
     <div className={[styles.wrapper, className].filter(Boolean).join(" ")}>
@@ -28,6 +30,7 @@ export function Select({
       <select
         className={`${styles.select} ${size === "sm" ? styles.sm : ""}`}
         value={value}
+        aria-label={ariaLabel}
         onChange={(e) => onChange(e.target.value)}
       >
         {options.map((opt) => (

@@ -130,6 +130,42 @@
     "noApplicants": "Откликов пока нет"
   },
   "jobs": {
+    "salaryFromValue": "от {{value}}",
+    "salaryToValue": "до {{value}}",
+    "format": {
+      "remote": "Удалёнка",
+      "office": "Офис",
+      "hybrid": "Гибрид"
+    },
+    "grade": {
+      "junior": "Junior",
+      "middle": "Middle",
+      "senior": "Senior",
+      "lead": "Lead"
+    },
+    "filter": {
+      "salary": "Зарплата в месяц",
+      "anySalary": "Любая",
+      "withSalary": "Только с указанной зарплатой",
+      "withSalaryShort": "С зарплатой",
+      "format": "Формат работы",
+      "grade": "Уровень",
+      "city": "Город",
+      "cityPlaceholder": "Например, Москва",
+      "reset": "Сбросить",
+      "show": "Показать"
+    },
+    "form": {
+      "salary": "Зарплата в месяц",
+      "from": "от",
+      "to": "до",
+      "currency": "Валюта",
+      "format": "Формат работы",
+      "grade": "Уровень",
+      "notSet": "Не указан",
+      "skills": "Стек",
+      "hint": "По этим полям кандидаты фильтруют вакансии. Чем больше указано, тем чаще вакансию находят."
+    },
     "matching": "Подбираю вакансии под тебя…",
     "matchStep1": "Смотрю твой стек…",
     "matchStep2": "Читаю свежие вакансии…",
@@ -157,7 +193,7 @@
     "vacancyTitlePlaceholder": "Например, Senior Frontend Engineer",
     "description": "Описание",
     "descriptionPlaceholder": "Обязанности, требования, команда, вилка — всё, что важно...",
-    "type": "Формат",
+    "type": "Занятость",
     "location": "Локация",
     "create": "Опубликовать",
     "creating": "Публикуем...",

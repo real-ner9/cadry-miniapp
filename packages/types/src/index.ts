@@ -22,7 +22,15 @@ export type {
   InterviewAnswer,
   ApplyResult,
 } from "./vacancy.js";
-export { MAX_VACANCY_QUESTIONS, MAX_QUESTION_LENGTH } from "./vacancy.js";
+export {
+  MAX_VACANCY_QUESTIONS,
+  MAX_QUESTION_LENGTH,
+  VACANCY_FORMATS,
+  VACANCY_GRADES,
+  VACANCY_CURRENCIES,
+  MAX_VACANCY_SKILLS,
+} from "./vacancy.js";
+export type { VacancyFormat, VacancyGrade, VacancyCurrency, VacancyFacts } from "./vacancy.js";
 export type {
   SearchQuery,
   SearchFilters,

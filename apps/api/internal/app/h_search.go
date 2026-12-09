@@ -3,6 +3,7 @@ package app
 import (
 	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -244,12 +245,14 @@ func (a *App) handleSearchPeople(w http.ResponseWriter, r *http.Request) {
 // visibleVacancySQL: vacancies anyone but their owner may see.
 const visibleVacancySQL = `v."hiddenAt" IS NULL AND u."hiddenAt" IS NULL`
 
-const vacancyColumns = `v."id", v."userId", v."title", v."description", v."type", v."location", v."applicationCount", v."questions", v."createdAt"`
+const vacancyColumns = `v."id", v."userId", v."title", v."description", v."type", v."location", v."applicationCount", v."questions", v."createdAt",
+	v."salaryFrom", v."salaryTo", v."currency", v."format", v."grade", v."skills"`
 // The author's username is never part of a vacancy: contacts open through an application or a request
 const authorColumns = `u."id", u."name", NULL::text, u."thumbnailUrl", u."videoNoteThumbUrl", u."title"`
 
 func vacancyTargets(v *types.Vacancy, created *time.Time) []any {
-	return []any{&v.ID, &v.UserID, &v.Title, &v.Description, &v.Type, &v.Location, &v.ApplicationCount, &v.Questions, created}
+	return []any{&v.ID, &v.UserID, &v.Title, &v.Description, &v.Type, &v.Location, &v.ApplicationCount, &v.Questions, created,
+		&v.SalaryFrom, &v.SalaryTo, &v.Currency, &v.Format, &v.Grade, &v.Skills}
 }
 
 func authorTargets(a *types.VacancyAuthor) []any {
@@ -261,13 +264,37 @@ func finishVacancy(v *types.Vacancy, created time.Time) {
 	if v.Questions == nil {
 		v.Questions = []string{}
 	}
+	if v.Skills == nil {
+		v.Skills = []string{}
+	}
 }
 
-// GET /api/search/vacancies?q=&type=&location=&limit=&offset=
+// vacancySearchPool is how many vacancies a typed request is ranked over.
+const vacancySearchPool = 500
+
+// oneOf keeps the values of a comma-separated parameter that are known.
+func oneOf(param string, known []string) []string {
+	out := []string{}
+	for _, v := range strings.Split(param, ",") {
+		if v = strings.TrimSpace(v); slices.Contains(known, v) {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// GET /api/search/vacancies?q=&type=&format=&grade=&location=&salaryMin=&salaryCurrency=&withSalary=&limit=&offset=
+//
+// No AI here. Filters are SQL over the facts each vacancy carries; type,
+// format and grade take several values separated by commas. salaryMin (in
+// salaryCurrency, roubles by default) drops vacancies that pay less and puts
+// the ones that state no pay after the rest; withSalary=1 drops those too. A
+// typed request is ranked word by word (search.VacancyQuery) over the newest
+// vacancies that pass the filters.
 func (a *App) handleSearchVacancies(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	qs := r.URL.Query()
-	limit := min(queryInt(r, "limit", 20), 60)
+	limit := max(min(queryInt(r, "limit", 20), 60), 1)
 	offset := max(queryInt(r, "offset", 0), 0)
 
 	where := visibleVacancySQL
@@ -276,41 +303,90 @@ func (a *App) handleSearchVacancies(w http.ResponseWriter, r *http.Request) {
 		args = append(args, v)
 		where += " AND " + strings.ReplaceAll(cond, "$?", "$"+strconv.Itoa(len(args)))
 	}
-	if q := strings.TrimSpace(qs.Get("q")); q != "" {
-		add(`(v."title" ILIKE $? OR v."description" ILIKE $?)`, likePattern(q))
+	if list := oneOf(qs.Get("type"), []string{"fulltime", "parttime", "contract", "freelance"}); len(list) > 0 {
+		add(`v."type" = ANY($?)`, list)
 	}
-	if t := qs.Get("type"); t != "" {
-		add(`v."type" = $?`, t)
+	if list := oneOf(qs.Get("format"), types.VacancyFormats); len(list) > 0 {
+		add(`v."format" = ANY($?)`, list)
+	}
+	if list := oneOf(qs.Get("grade"), types.VacancyGrades); len(list) > 0 {
+		add(`v."grade" = ANY($?)`, list)
 	}
 	if loc := strings.TrimSpace(qs.Get("location")); loc != "" {
 		add(`v."location" ILIKE $?`, likePattern(loc))
 	}
+	withSalary := qs.Get("withSalary") == "1"
+	order := `v."createdAt" DESC`
+	if salaryMin := queryInt(r, "salaryMin", 0); salaryMin > 0 {
+		rate := fxRub()[strings.ToUpper(qs.Get("salaryCurrency"))]
+		if rate == 0 {
+			rate = 1
+		}
+		if withSalary {
+			add(salaryRubSQL()+` >= $?`, float64(salaryMin)*rate)
+		} else {
+			add(`(`+noSalarySQL+` OR `+salaryRubSQL()+` >= $?)`, float64(salaryMin)*rate)
+			order = noSalarySQL + `, ` + order
+		}
+	} else if withSalary {
+		where += ` AND NOT ` + noSalarySQL
+	}
 	from := ` FROM "Vacancy" v JOIN "User" u ON u."id" = v."userId" WHERE ` + where
+	scan := func(sql string, args ...any) ([]types.VacancySearchResult, bool) {
+		rows, err := a.db.Query(ctx, `SELECT `+vacancyColumns+`, `+authorColumns+from+` ORDER BY `+order+sql, args...)
+		if err != nil {
+			slog.Error("vacancy search", "err", err)
+			fail(w, http.StatusInternalServerError, "Failed to search vacancies")
+			return nil, false
+		}
+		defer rows.Close()
+		out := []types.VacancySearchResult{}
+		for rows.Next() {
+			var res types.VacancySearchResult
+			var created time.Time
+			if err := rows.Scan(append(vacancyTargets(&res.Vacancy, &created), authorTargets(&res.Author)...)...); err != nil {
+				panic(err)
+			}
+			finishVacancy(&res.Vacancy, created)
+			out = append(out, res)
+		}
+		return out, true
+	}
+
+	if q := strings.TrimSpace(qs.Get("q")); q != "" {
+		pool, fine := scan(` LIMIT `+strconv.Itoa(vacancySearchPool), args...)
+		if !fine {
+			return
+		}
+		docs := make([]search.VacancyDoc, len(pool))
+		for i, v := range pool {
+			docs[i] = search.VacancyDoc{Title: v.Title, Description: v.Description, Location: v.Location, Skills: v.Skills}
+			if v.Format != nil {
+				docs[i].Format = *v.Format
+			}
+			if v.Grade != nil {
+				docs[i].Grade = *v.Grade
+			}
+		}
+		found := search.VacancyQuery(q, docs)
+		out := []types.VacancySearchResult{}
+		for _, i := range found[min(offset, len(found)):min(offset+limit, len(found))] {
+			out = append(out, pool[i])
+		}
+		ok(w, map[string]any{"vacancies": out, "total": len(found)})
+		return
+	}
+
 	total, err := a.count(ctx, `SELECT count(*)`+from, args...)
 	if err != nil {
 		slog.Error("vacancy search", "err", err)
 		fail(w, http.StatusInternalServerError, "Failed to search vacancies")
 		return
 	}
-	args = append(args, limit, offset)
 	n := len(args)
-	rows, err := a.db.Query(ctx, `SELECT `+vacancyColumns+`, `+authorColumns+from+
-		` ORDER BY v."createdAt" DESC LIMIT $`+strconv.Itoa(n-1)+` OFFSET $`+strconv.Itoa(n), args...)
-	if err != nil {
-		slog.Error("vacancy search", "err", err)
-		fail(w, http.StatusInternalServerError, "Failed to search vacancies")
+	out, fine := scan(` LIMIT $`+strconv.Itoa(n+1)+` OFFSET $`+strconv.Itoa(n+2), append(args, limit, offset)...)
+	if !fine {
 		return
-	}
-	defer rows.Close()
-	out := []types.VacancySearchResult{}
-	for rows.Next() {
-		var res types.VacancySearchResult
-		var created time.Time
-		if err := rows.Scan(append(vacancyTargets(&res.Vacancy, &created), authorTargets(&res.Author)...)...); err != nil {
-			panic(err)
-		}
-		finishVacancy(&res.Vacancy, created)
-		out = append(out, res)
 	}
 	ok(w, map[string]any{"vacancies": out, "total": total})
 }

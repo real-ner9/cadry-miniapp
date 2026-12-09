@@ -380,6 +380,36 @@ describe("shortlist", () => {
 });
 
 describe("vacancies & applications", () => {
+  it("vacancy search filters by format, level and pay, and reads slang", async () => {
+    const list = async (query: string) =>
+      (await call("GET", `/search/vacancies?limit=60&${query}`)).json.data
+        .vacancies as any[];
+    const strict = await list(
+      "format=remote&grade=senior,middle&salaryMin=3000&salaryCurrency=USD&withSalary=1",
+    );
+    expect(strict.length).toBeGreaterThan(0);
+    for (const v of strict) {
+      expect(v.format).toBe("remote");
+      expect(["senior", "middle"]).toContain(v.grade);
+      expect(v.salaryFrom ?? v.salaryTo).toBeGreaterThan(0);
+    }
+    // A rouble vacancy passes a dollar threshold through the fixed rate
+    expect(strict.some((v) => v.currency === "RUB")).toBe(true);
+    // Without "only with pay" the ones that state none come after the rest
+    const loose = await list("salaryMin=3000&salaryCurrency=USD");
+    const firstBlank = loose.findIndex((v) => v.salaryFrom == null && v.salaryTo == null);
+    expect(firstBlank).toBeGreaterThan(0);
+    expect(
+      loose.slice(firstBlank).every((v) => v.salaryFrom == null && v.salaryTo == null),
+    ).toBe(true);
+    // "сеньор го разраб на удалёнку": no such phrase anywhere, the Go vacancy is still first
+    const slang = await list(
+      `q=${encodeURIComponent("сеньор го разраб на удалёнку")}`,
+    );
+    expect(slang[0].title).toBe("Senior Go-разработчик");
+    expect(slang.some((v) => /React/.test(v.title))).toBe(false);
+  });
+
   let vacancyId: string;
 
   it("validates and creates a vacancy", async () => {
@@ -399,8 +429,43 @@ describe("vacancies & applications", () => {
     );
     expect(r.status).toBe(201);
     expect(r.json.data.type).toBe("fulltime");
+    // The location says it, so the format is known without anyone filling it in
+    expect(r.json.data.format).toBe("remote");
+    expect(r.json.data.salaryFrom).toBeNull();
+    expect(r.json.data.skills).toEqual([]);
     vacancyId = r.json.data.id;
     createdVacancies.push(vacancyId);
+
+    // The facts as the form sends them: cleaned, and "to" below "from" is put right
+    const facts = await call(
+      "PATCH",
+      `/vacancies/${vacancyId}`,
+      {
+        salaryFrom: 4000,
+        salaryTo: 3000,
+        currency: "usd",
+        format: "hybrid",
+        grade: "wizard",
+        skills: ["Playwright", " playwright ", "CI"],
+      },
+      ann.token,
+    );
+    expect(facts.json.data).toMatchObject({
+      salaryFrom: 3000,
+      salaryTo: 4000,
+      currency: "USD",
+      format: "hybrid",
+      grade: null,
+      skills: ["Playwright", "CI"],
+    });
+    // Fields left out stay as they are
+    const kept = await call(
+      "PATCH",
+      `/vacancies/${vacancyId}`,
+      { grade: "middle" },
+      ann.token,
+    );
+    expect(kept.json.data).toMatchObject({ salaryFrom: 3000, format: "hybrid", grade: "middle" });
   });
 
   it("owner cannot apply; others toggle apply and the count follows", async () => {

@@ -156,6 +156,15 @@ type Vacancy struct {
 	ApplicationCount int      `json:"applicationCount"`
 	Questions        []string `json:"questions"`
 	CreatedAt        string   `json:"createdAt"`
+	// Pay per month as the vacancy states it; null when it doesn't
+	SalaryFrom *int    `json:"salaryFrom"`
+	SalaryTo   *int    `json:"salaryTo"`
+	Currency   *string `json:"currency"`
+	// remote | office | hybrid
+	Format *string `json:"format"`
+	// junior | middle | senior | lead
+	Grade  *string  `json:"grade"`
+	Skills []string `json:"skills"`
 }
 
 // VacancyAuthor is who posted a vacancy.
@@ -352,7 +361,28 @@ type VacancyDraft struct {
 	Location    string `json:"location"`
 	// Up to MaxVacancyQuestions video questions for applicants
 	Questions []string `json:"questions"`
+	VacancyFacts
 }
+
+// VacancyFacts is what a vacancy says in a form filters can use; zero values
+// mean it doesn't say.
+type VacancyFacts struct {
+	SalaryFrom int      `json:"salaryFrom"`
+	SalaryTo   int      `json:"salaryTo"`
+	Currency   string   `json:"currency"`
+	Format     string   `json:"format"`
+	Grade      string   `json:"grade"`
+	Skills     []string `json:"skills"`
+}
+
+// What the vacancy filters choose from; mirrored in packages/types/src/vacancy.ts.
+var (
+	VacancyFormats    = []string{"remote", "office", "hybrid"}
+	VacancyGrades     = []string{"junior", "middle", "senior", "lead"}
+	VacancyCurrencies = []string{"RUB", "USD", "EUR", "USDT"}
+)
+
+const MaxVacancySkills = 12
 
 // ProfileReview is how a candidate's own profile reads.
 type ProfileReview struct {
