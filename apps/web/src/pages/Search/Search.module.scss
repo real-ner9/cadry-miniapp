@@ -6,7 +6,6 @@
   margin: 0 auto;
   // Fills the screen above the tab bar so an empty state can sit low, next to the field
   min-height: calc(100dvh - #{$mobileNavHeight} - env(safe-area-inset-bottom, 0px));
-  padding-top: var(--sat);
   display: flex;
   flex-direction: column;
 }
@@ -16,35 +15,4 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-
-// AI / people switch inside the search field
-.modes {
-  flex-shrink: 0;
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: $radiusFull;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.mode {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: $textMuted;
-  cursor: pointer;
-  transition: color $transitionFast, background $transitionFast;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.modeActive {
-  background: rgba(255, 132, 55, 0.16);
-  color: $accentPurple;
 }

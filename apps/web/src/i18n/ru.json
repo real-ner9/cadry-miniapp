@@ -111,7 +111,7 @@
   },
   "search": {
     "tabAi": "AI-подбор",
-    "tabPeople": "Люди",
+    "tabPeople": "Поиск людей",
     "aiPlaceholder": "Опиши кандидата",
     "aiChipPlaceholder": "Уточни детали",
     "peoplePlaceholder": "Имя, навык или должность",

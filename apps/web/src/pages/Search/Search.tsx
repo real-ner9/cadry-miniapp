@@ -2,6 +2,8 @@ import { useState, useEffect, useDeferredValue } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Users, Sparkle } from "@phosphor-icons/react";
+import { PageHeader } from "@/components/PageHeader/PageHeader";
+import { TabBar } from "@/components/TabBar/TabBar";
 import { SearchDock } from "@/components/SearchDock/SearchDock";
 import { VacancyFilterChips } from "@/components/VacancyFilterChips/VacancyFilterChips";
 import { SearchPeopleTab } from "./SearchPeopleTab";
@@ -11,7 +13,7 @@ import styles from "./Search.module.scss";
 
 type Mode = "ai" | "people";
 
-/** Home screen: AI candidate match + keyword people search, typed into one field docked at the bottom. */
+/** Home screen: AI candidate match + keyword people search, two tabs on top, one field docked at the bottom. */
 export function Search() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -68,30 +70,17 @@ export function Search() {
   const isAi = mode === "ai";
   const canSubmit = !!aiText.trim() || !!vacancyId;
 
-  const modeSwitch = (
-    <div className={styles.modes}>
-      {(
-        [
-          ["ai", t("search.tabAi"), Sparkle],
-          ["people", t("search.tabPeople"), Users],
-        ] as const
-      ).map(([id, label, Icon]) => (
-        <button
-          key={id}
-          type="button"
-          className={`${styles.mode} ${mode === id ? styles.modeActive : ""}`}
-          onClick={() => setMode(id)}
-          aria-label={label}
-          aria-pressed={mode === id}
-        >
-          <Icon size={18} weight={mode === id ? "fill" : "regular"} />
-        </button>
-      ))}
-    </div>
-  );
+  const tabs = [
+    { id: "ai", label: t("search.tabAi"), icon: <Sparkle size={18} />, activeIcon: <Sparkle size={18} weight="fill" /> },
+    { id: "people", label: t("search.tabPeople"), icon: <Users size={18} />, activeIcon: <Users size={18} weight="fill" /> },
+  ];
 
   return (
     <div className={styles.search}>
+      <PageHeader
+        position="sticky"
+        center={<TabBar tabs={tabs} activeTab={mode} onTabChange={(id) => setMode(id as Mode)} layoutId="searchTabs" />}
+      />
       <div className={styles.content}>{isAi ? <SearchAITab /> : <SearchPeopleTab query={deferredQuery} vacancyId={vacancyId} />}</div>
       <SearchDock
         value={isAi ? aiText : query}
@@ -103,7 +92,6 @@ export function Search() {
         showClear={isAi ? !!aiText || !!aiQuery : undefined}
         clearLabel={t("common.clear")}
         submitLabel={t("search.find")}
-        leading={modeSwitch}
         above={<VacancyFilterChips vacancyId={vacancyId} onSelectVacancy={setVacancyId} />}
       />
     </div>

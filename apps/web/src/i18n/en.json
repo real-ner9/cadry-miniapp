@@ -107,7 +107,7 @@
   },
   "search": {
     "tabAi": "AI Match",
-    "tabPeople": "People",
+    "tabPeople": "People search",
     "aiPlaceholder": "Describe the candidate",
     "aiChipPlaceholder": "Add details",
     "peoplePlaceholder": "Name, skill or title",
