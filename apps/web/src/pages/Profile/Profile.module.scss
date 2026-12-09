@@ -259,6 +259,19 @@
   }
 }
 
+.insightBadge {
+  flex-shrink: 0;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: $radiusFull;
+  background: $accentPurple;
+  color: #fff;
+  font-size: $fontSize12;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
 .insightLock {
   align-self: flex-start;
   display: inline-flex;

@@ -21,6 +21,8 @@ export interface PlanLimits {
   /** null = unlimited */
   shortlist: number | null;
   savedSearches: number;
+  /** Contact requests a day to people who have not applied to the sender's vacancies */
+  contactRequests: number;
   features: PlanFeature[];
   /** Price for 30 days in Telegram Stars; 0 for free */
   priceStars: number;
@@ -32,6 +34,7 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     vacancies: 1,
     shortlist: 20,
     savedSearches: 0,
+    contactRequests: 5,
     features: [],
     priceStars: 0,
   },
@@ -40,6 +43,7 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     vacancies: 5,
     shortlist: null,
     savedSearches: 5,
+    contactRequests: 40,
     features: ["detailedReasons", "applicantScoring", "savedSearches", "profileViewers"],
     priceStars: 750,
   },
@@ -48,6 +52,7 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
     vacancies: 20,
     shortlist: null,
     savedSearches: 20,
+    contactRequests: 150,
     features: [
       "detailedReasons",
       "applicantScoring",

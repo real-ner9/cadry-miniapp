@@ -21,6 +21,12 @@ type botStrings struct {
 	openApplicants, openSearch, needConsent                                                                          string
 	openVacancy, vacancyGone                                                                                         string
 	noteAsk, noteReplace, noteKeep, noteKept, noteGone, noteReplacing                                                string
+	// Contact requests (h_contacts.go)
+	contactRequest                                                     func(name, title, vacancy, message string) string
+	contactReply                                                       func(name, vacancy, message string) string
+	contactAccepted                                                    func(name, vacancy string) string
+	contactOpened, contactWrite                                        func(name string) string
+	contactAccept, contactDecline, contactDeclined, contactGone, openProfile string
 	// Small talk: canned lines for things people send the bot for no reason, one picked at random
 	noteCompliments, voiceReplies, photoReplies, stickerReplies, fileReplies []string
 	vacancyLink                                                                                                      func(title, location string) string
@@ -52,6 +58,8 @@ func (m *botStrings) label(key string) string {
 		return m.openSearch
 	case "openVacancy":
 		return m.openVacancy
+	case "openProfile":
+		return m.openProfile
 	}
 	return m.openApp
 }
@@ -106,6 +114,41 @@ var botEN = &botStrings{
 	noteKept:       "OK, your profile keeps the video note it had.",
 	noteGone:       "I can't find that video note any more. Send it again.",
 	noteReplacing:  "Replacing the video note in your profile.",
+	contactRequest: func(name, title, vacancy, message string) string {
+		who := name
+		if title != "" {
+			who += ", " + title
+		}
+		text := who + " would like to get in touch"
+		if vacancy != "" {
+			text += " about the vacancy «" + vacancy + "»"
+		}
+		text += "."
+		if message != "" {
+			text += "\n\n«" + message + "»"
+		}
+		return text + "\n\nIf you reply, you both see each other's usernames and can write directly. Until then your username stays hidden."
+	},
+	contactReply: func(name, vacancy, message string) string {
+		text := "There is an answer to your application for «" + vacancy + "»: " + name + " would like to talk."
+		if message != "" {
+			text += "\n\n«" + message + "»"
+		}
+		return text
+	},
+	contactAccepted: func(name, vacancy string) string {
+		if vacancy != "" {
+			return "Request accepted: " + name + " is ready to talk about «" + vacancy + "»."
+		}
+		return "Request accepted: " + name + " is ready to talk."
+	},
+	contactOpened:   func(name string) string { return "Contacts are open. " + name + " can write to you now too." },
+	contactWrite:    func(name string) string { return "Write to " + name },
+	contactAccept:   "Reply",
+	contactDecline:  "Not interested",
+	contactDeclined: "OK, declined. The sender isn't told.",
+	contactGone:     "This request is no longer available.",
+	openProfile:     "Open the profile",
 	noteCompliments: []string{
 		"Looking great! But what was that for?",
 		"Nice shot, the camera likes you. Why did you send it, though?",
@@ -259,6 +302,41 @@ var botRU = &botStrings{
 	noteKept:       "Ок, в профиле остался прежний кружок.",
 	noteGone:       "Этот кружок уже не найти. Отправь его ещё раз.",
 	noteReplacing:  "Меняю кружок в профиле.",
+	contactRequest: func(name, title, vacancy, message string) string {
+		who := name
+		if title != "" {
+			who += ", " + title
+		}
+		text := who + " хочет связаться с тобой"
+		if vacancy != "" {
+			text += " по вакансии «" + vacancy + "»"
+		}
+		text += "."
+		if message != "" {
+			text += "\n\n«" + message + "»"
+		}
+		return text + "\n\nЕсли ответишь, вы увидите ники друг друга и сможете писать напрямую. До этого твой ник скрыт."
+	},
+	contactReply: func(name, vacancy, message string) string {
+		text := "По твоему отклику на «" + vacancy + "» есть ответ: " + name + " хочет пообщаться."
+		if message != "" {
+			text += "\n\n«" + message + "»"
+		}
+		return text
+	},
+	contactAccepted: func(name, vacancy string) string {
+		if vacancy != "" {
+			return "Запрос принят: " + name + " на связи по вакансии «" + vacancy + "»."
+		}
+		return "Запрос принят: " + name + " на связи."
+	},
+	contactOpened:   func(name string) string { return "Контакт открыт. Теперь " + name + " тоже может тебе написать." },
+	contactWrite:    func(name string) string { return "Написать: " + name },
+	contactAccept:   "Ответить",
+	contactDecline:  "Не интересно",
+	contactDeclined: "Ок, отклонил. Отправителю об этом не сообщаю.",
+	contactGone:     "Этот запрос уже недоступен.",
+	openProfile:     "Открыть профиль",
 	noteCompliments: []string{
 		"Классно выглядишь! Но зачем это мне?",
 		"Отличный кадр, камера тебя любит. А зачем прислал-то?",

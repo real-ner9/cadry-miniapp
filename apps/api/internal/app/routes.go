@@ -85,6 +85,10 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/vacancies/{id}/applicants", a.auth(a.handleApplicants))
 	mux.HandleFunc("GET /api/vacancies/{id}/applied", a.auth(a.handleApplied))
 
+	mux.HandleFunc("GET /api/contacts", a.auth(a.handleListContacts))
+	mux.HandleFunc("POST /api/contacts", a.auth(a.newLimiter(minute, devLimit(20), byUser).wrap(a.handleCreateContact)))
+	mux.HandleFunc("POST /api/contacts/{id}/accept", a.auth(a.handleAnswerContact(true)))
+	mux.HandleFunc("POST /api/contacts/{id}/decline", a.auth(a.handleAnswerContact(false)))
 	mux.HandleFunc("GET /api/shortlist", a.auth(a.handleListShortlist))
 	mux.HandleFunc("PUT /api/shortlist/{userId}", a.auth(a.handleUpsertShortlist))
 	mux.HandleFunc("DELETE /api/shortlist/{userId}", a.auth(a.handleDeleteShortlist))

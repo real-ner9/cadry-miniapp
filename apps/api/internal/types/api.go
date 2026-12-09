@@ -84,6 +84,46 @@ type User struct {
 	CreatedAt         string        `json:"createdAt"`
 	UpdatedAt         string        `json:"updatedAt"`
 	Shortlist         Opt[StageRef] `json:"shortlist,omitzero"`
+	// Contact is where the viewer stands with this person; absent on the viewer's own profile and for guests
+	Contact Opt[ContactRef] `json:"contact,omitzero"`
+}
+
+// Contact statuses as one side sees them.
+const (
+	ContactNone     = "none"     // nothing yet: a request can be sent
+	ContactSent     = "sent"     // the viewer asked and waits (a declined request looks the same)
+	ContactIncoming = "incoming" // they asked the viewer
+	ContactOpen     = "open"     // accepted: usernames are visible to each other
+)
+
+// ContactRef is the viewer's contact state with a user.
+type ContactRef struct {
+	Status    string  `json:"status"`
+	RequestID *string `json:"requestId"`
+}
+
+// ContactVacancy is the vacancy a request is about.
+type ContactVacancy struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+}
+
+// ContactRequest is one request in the viewer's list.
+type ContactRequest struct {
+	ID        string          `json:"id"`
+	Direction string          `json:"direction"` // in | out
+	Status    string          `json:"status"`    // sent | incoming | open | declined (declined only for the one who declined)
+	Message   string          `json:"message"`
+	Vacancy   *ContactVacancy `json:"vacancy"`
+	User      UserSummary     `json:"user"`
+	CreatedAt string          `json:"createdAt"`
+}
+
+// ContactResult answers POST /contacts and the accept endpoint.
+type ContactResult struct {
+	Status     string  `json:"status"`
+	RequestID  string  `json:"requestId"`
+	TgUsername *string `json:"tgUsername"`
 }
 
 // UserSummary is the compact list shape.

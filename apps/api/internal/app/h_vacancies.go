@@ -554,6 +554,17 @@ func (a *App) handleApplicants(w http.ResponseWriter, r *http.Request) {
 		item.User = types.ApplicantUser{UserSummary: summary, Experience: x.exp, Availability: x.avail}
 		out[i] = item
 	}
+	// Applicants the owner has already answered show their username
+	ids := make([]string, len(out))
+	for i := range out {
+		ids[i] = out[i].UserID
+	}
+	open := a.openContacts(ctx, userID(r), ids)
+	for i := range out {
+		if name, yes := open[out[i].UserID]; yes {
+			out[i].User.TgUsername = name
+		}
+	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Score > out[j].Score })
 	ok(w, map[string]any{"applicants": out})
 }

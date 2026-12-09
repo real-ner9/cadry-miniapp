@@ -1,10 +1,13 @@
 import type { ShortlistStage } from "./shortlist.js";
+import type { ContactRef } from "./contacts.js";
 
 export type Language = "en" | "ru";
 
 export interface User {
   id: string;
+  /** Own profile only; empty for anyone else */
   telegramId: string;
+  /** Own profile, or someone the viewer has open contacts with; null otherwise */
   tgUsername: string | null;
   tgFirstName: string;
   tgLastName: string | null;
@@ -38,11 +41,14 @@ export interface User {
 
   /** Viewer's shortlist entry for this user, when viewing someone else */
   shortlist?: { stage: ShortlistStage } | null;
+  /** Contact state with this person, when viewing someone else signed in */
+  contact?: ContactRef;
 }
 
 /** Compact user shape used in lists (search results, shortlist, applicants) */
 export interface UserSummary {
   id: string;
+  /** Set only for people the viewer has open contacts with */
   tgUsername: string | null;
   name: string | null;
   title: string;

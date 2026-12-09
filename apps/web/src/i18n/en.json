@@ -189,6 +189,38 @@
     "pause": "Pause",
     "play": "Play"
   },
+  "contact": {
+    "write": "Message",
+    "answer": "Reply to the request",
+    "title": "Contact request · {{name}}",
+    "hint": "Telegram usernames stay hidden until the person agrees. They get this message in the bot and decide whether to reply.",
+    "about": "Which vacancy it is about",
+    "noVacancy": "No vacancy",
+    "placeholder": "A few words: who you are and what you offer",
+    "send": "Send the request",
+    "sentTitle": "Request sent",
+    "sentText": "When {{name}} replies, the bot sends you a link to the chat.",
+    "ok": "Got it",
+    "sentButton": "Request sent",
+    "sentHint": "Waiting for an answer. The bot will tell you when contacts open.",
+    "incomingHint": "{{name}} would like to get in touch. Reply and you both see each other's usernames.",
+    "noUsername": "Both of you need a Telegram username: there is no chat to open without one.",
+    "failed": "Couldn't send it. Try again."
+  },
+  "requests": {
+    "title": "Requests",
+    "cta": "Who wants to get in touch, and whom you asked",
+    "waitingCount_one": "{{count}} is waiting for an answer",
+    "waitingCount_other": "{{count}} are waiting for an answer",
+    "incoming": "To you",
+    "outgoing": "From you",
+    "about": "Vacancy: {{title}}",
+    "accept": "Reply",
+    "decline": "Not interested",
+    "waiting": "Waiting for an answer",
+    "empty": "No requests yet",
+    "emptyHint": "People who want to get in touch with you, and the ones you asked, show up here."
+  },
   "write": {
     "title": "What is it about?",
     "plain": "Just say hello",

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, PaperPlaneTilt, Plus, Sparkle } from "@phosphor-icons/react";
-import type { ApiResponse, ProfileViewsSummary, User, Vacancy } from "@cadry/types";
+import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, PaperPlaneTilt, Plus, Sparkle, Clock, ChatsCircle } from "@phosphor-icons/react";
+import type { ApiResponse, ContactRequest, ContactResult, ProfileViewsSummary, User, Vacancy } from "@cadry/types";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
@@ -19,7 +20,7 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { goToBotChat } from "@/telegram/init";
+import { goToBotChat, openTelegramLink } from "@/telegram/init";
 import { useWriteTo } from "@/hooks/useWriteTo";
 import { useAuthStore } from "@/stores/authStore";
 import { CopyHandle } from "@/components/CopyHandle/CopyHandle";
@@ -52,6 +53,18 @@ export function Profile() {
     `/vacancies?userId=${userId}`,
     { enabled: !!userId },
   );
+
+  // They asked first: answering opens contacts and goes straight to the chat
+  const qc = useQueryClient();
+  const answer = useMutation({
+    mutationFn: () =>
+      apiFetch<ApiResponse<ContactResult>>("/contacts", { method: "POST", body: JSON.stringify({ userId: paramId }) }).then((r) => r.data!),
+    onSuccess: (result) => {
+      void qc.invalidateQueries({ queryKey: queryKeys.profile.all });
+      void qc.invalidateQueries({ queryKey: queryKeys.contacts });
+      if (result.tgUsername) openTelegramLink(`https://t.me/${result.tgUsername}`);
+    },
+  });
 
   const settingsBtn = useMemo(
     () => (
@@ -86,6 +99,7 @@ export function Profile() {
   }
 
   const displayName = profile.name || profile.tgUsername || t("common.unknown");
+  const contact = profile.contact?.status ?? "none";
   const metaItems = [
     profile.location,
     profile.experience ? t("common.yearsExp", { count: profile.experience }) : null,
@@ -142,14 +156,30 @@ export function Profile() {
           </>
         ) : (
           <>
-            <Button
-              variant="primary"
-              size="md"
-              disabled={!profile.tgUsername}
-              onClick={() => profile.tgUsername && write(profile.tgUsername)}
-            >
-              <PaperPlaneTilt size={16} weight="fill" /> {t("profile.writeInTelegram")}
-            </Button>
+            {/* Their username is hidden until contacts are open, so the button follows the request's state */}
+            {contact === "sent" ? (
+              <Button variant="secondary" size="md" disabled>
+                <Clock size={16} /> {t("contact.sentButton")}
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="md"
+                disabled={answer.isPending}
+                onClick={() =>
+                  contact === "incoming" || contact === "declined"
+                    ? answer.mutate()
+                    : write({ id: profile.id, name: displayName, tgUsername: profile.tgUsername })
+                }
+              >
+                <PaperPlaneTilt size={16} weight="fill" />{" "}
+                {contact === "open"
+                  ? t("profile.writeInTelegram")
+                  : contact === "incoming" || contact === "declined"
+                    ? t("contact.answer")
+                    : t("contact.write")}
+              </Button>
+            )}
             <ShortlistButton candidateId={profile.id} stage={profile.shortlist?.stage} variant="full" />
             <button
               type="button"
@@ -168,7 +198,8 @@ export function Profile() {
           </>
         )}
       </div>
-      {!isOwn && !profile.tgUsername && <p className={styles.hint}>{t("profile.noUsername")}</p>}
+      {!isOwn && contact === "sent" && <p className={styles.hint}>{t("contact.sentHint")}</p>}
+      {!isOwn && contact === "incoming" && <p className={styles.hint}>{t("contact.incomingHint", { name: displayName })}</p>}
 
       {isOwn && <ProfileInsights />}
 
@@ -208,6 +239,8 @@ function ProfileInsights() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: views } = useApiQuery<ProfileViewsSummary>(queryKeys.profileViews, "/me/views");
+  const { data: requests } = useApiQuery<ContactRequest[]>(queryKeys.contacts, "/contacts");
+  const waiting = (requests ?? []).filter((r) => r.status === "incoming").length;
 
   return (
     <section className={styles.insights}>
@@ -217,6 +250,16 @@ function ProfileInsights() {
           <strong>{t("review.cta")}</strong>
           <span>{t("review.ctaHint")}</span>
         </span>
+        <CaretRight size={16} />
+      </button>
+
+      <button type="button" className={styles.insightRow} onClick={() => navigate("/requests")}>
+        <ChatsCircle size={20} className={styles.insightIcon} />
+        <span className={styles.insightText}>
+          <strong>{t("requests.title")}</strong>
+          <span>{waiting > 0 ? t("requests.waitingCount", { count: waiting }) : t("requests.cta")}</span>
+        </span>
+        {waiting > 0 && <span className={styles.insightBadge}>{waiting}</span>}
         <CaretRight size={16} />
       </button>
 

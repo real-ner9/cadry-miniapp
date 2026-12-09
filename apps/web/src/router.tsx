@@ -9,6 +9,7 @@ import {
 import { Search } from "@/pages/Search/Search";
 import { Jobs } from "@/pages/Jobs/Jobs";
 import { Shortlist } from "@/pages/Shortlist/Shortlist";
+import { Requests } from "@/pages/Requests/Requests";
 import { Profile } from "@/pages/Profile/Profile";
 import { EditProfile } from "@/pages/EditProfile/EditProfile";
 import { Settings } from "@/pages/Settings/Settings";
@@ -59,6 +60,7 @@ export function AppRoutes() {
               <Route path="/" element={<Search />} />
               <Route path="/jobs" element={<Jobs />} />
               <Route path="/shortlist" element={<Shortlist />} />
+              <Route path="/requests" element={<Requests />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/profile/edit" element={<EditProfile />} />
               <Route path="/profile/settings" element={<Settings />} />

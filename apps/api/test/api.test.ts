@@ -218,7 +218,9 @@ describe("profiles & privacy", () => {
       bob.token,
     );
     expect("email" in other.json.data).toBe(false);
-    expect(other.json.data.telegramId).toBe("900001");
+    // nothing that opens a Telegram chat goes out to other people
+    expect(other.json.data.telegramId).toBe("");
+    expect(other.json.data.tgUsername).toBeNull();
   });
 
   it("whitelists profile updates and stores a manual language override", async () => {
@@ -430,6 +432,51 @@ describe("vacancies & applications", () => {
       bob.token,
     );
     expect(b.json.data).toEqual({ applied: false, applicationCount: 0 });
+  });
+
+  it("contacts: usernames stay hidden until a request is accepted; an application is the request", async () => {
+    // an applicant has already asked: the owner writing back opens contacts at once
+    await call("POST", `/vacancies/${vacancyId}/apply`, undefined, bob.token);
+    const hidden = await call("GET", `/vacancies/${vacancyId}/applicants`, undefined, ann.token);
+    expect(hidden.json.data.applicants[0].user.tgUsername).toBeNull();
+    const reply = await call("POST", "/contacts", { userId: bob.user.id, vacancyId, message: "Let's talk" }, ann.token);
+    expect(reply.json.data).toMatchObject({ status: "open", tgUsername: "bob_test" });
+    const shown = await call("GET", `/vacancies/${vacancyId}/applicants`, undefined, ann.token);
+    expect(shown.json.data.applicants[0].user.tgUsername).toBe("bob_test");
+    const annForBob = await call("GET", `/users/${ann.user.id}`, undefined, bob.token);
+    expect(annForBob.json.data).toMatchObject({ tgUsername: "ann_test", contact: { status: "open" } });
+    await call("POST", `/vacancies/${vacancyId}/apply`, undefined, bob.token);
+
+    // a cold request: nothing is visible until the other side accepts
+    const cat = await login({ id: 900055, first_name: "Cat", username: "cat_test", language_code: "en" });
+    const before = await call("GET", `/users/${ann.user.id}`, undefined, cat.token);
+    expect(before.json.data).toMatchObject({ tgUsername: null, contact: { status: "none" } });
+    expect((await call("POST", "/contacts", { userId: cat.user.id }, cat.token)).status).toBe(400);
+    const sent = await call("POST", "/contacts", { userId: ann.user.id, message: "Hi Ann" }, cat.token);
+    expect(sent.json.data).toMatchObject({ status: "sent", tgUsername: null });
+    const id = sent.json.data.requestId;
+    // asking twice doesn't make a second request
+    expect((await call("POST", "/contacts", { userId: ann.user.id }, cat.token)).json.data.requestId).toBe(id);
+    expect((await call("GET", `/users/${ann.user.id}`, undefined, cat.token)).json.data.tgUsername).toBeNull();
+    const inbox = (await call("GET", "/contacts", undefined, ann.token)).json.data as any[];
+    expect(inbox[0]).toMatchObject({ id, direction: "in", status: "incoming", message: "Hi Ann" });
+    expect(inbox[0].user.tgUsername).toBeNull();
+    // only the recipient answers
+    expect((await call("POST", `/contacts/${id}/accept`, undefined, cat.token)).status).toBe(404);
+    // declining is silent: the sender still sees "sent"
+    expect((await call("POST", `/contacts/${id}/decline`, undefined, ann.token)).json.data.status).toBe("declined");
+    expect((await call("GET", `/users/${ann.user.id}`, undefined, cat.token)).json.data.contact.status).toBe("sent");
+    // the recipient may still change their mind by writing back
+    const opened = await call("POST", "/contacts", { userId: cat.user.id }, ann.token);
+    expect(opened.json.data).toMatchObject({ status: "open", tgUsername: "cat_test" });
+    expect((await call("GET", `/users/${ann.user.id}`, undefined, cat.token)).json.data).toMatchObject({
+      tgUsername: "ann_test",
+      contact: { status: "open" },
+    });
+    const list = (await call("GET", "/contacts", undefined, cat.token)).json.data as any[];
+    expect(list[0]).toMatchObject({ direction: "out", status: "open" });
+    expect(list[0].user.tgUsername).toBe("ann_test");
+    await call("DELETE", "/me", undefined, cat.token);
   });
 
   it("applicants are owner-only and scored against the vacancy", async () => {

@@ -1,0 +1,145 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.page {
+  @include container;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: $space6;
+  padding-top: calc($mobileNavHeight + var(--sat) + $space5);
+  padding-bottom: $space8;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+}
+
+.heading {
+  font-size: $fontSize13;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $textMuted;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space4;
+  background: $glassBg;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: $space3;
+  min-width: 0;
+  text-align: left;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: $fontSize16;
+  font-weight: 600;
+  color: $textPrimary;
+  @include truncate(1);
+}
+
+.sub {
+  font-size: $fontSize13;
+  color: $textSecondary;
+  @include truncate(1);
+}
+
+.vacancy {
+  font-size: $fontSize13;
+  font-weight: 600;
+  color: $accentPurple;
+}
+
+.message {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: $textSecondary;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: $space2;
+}
+
+.primary,
+.secondary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space2;
+  min-height: 42px;
+  padding: 0 $space3;
+  border-radius: $radiusMd;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.primary {
+  background: $accentPurple;
+  color: #fff;
+}
+
+.secondary {
+  background: $bgSurface;
+  border: $borderWidth solid $glassBorder;
+  color: $textSecondary;
+}
+
+.waiting {
+  font-size: $fontSize13;
+  color: $textMuted;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space3;
+  padding: $space16 $space4;
+  text-align: center;
+  color: $textMuted;
+
+  h3 {
+    font-size: $fontSize18;
+    font-weight: 600;
+    color: $textSecondary;
+  }
+
+  p {
+    font-size: $fontSize14;
+    line-height: 1.5;
+  }
+}
+
+.skeleton {
+  height: 132px;
+  border-radius: $radiusLg;
+  background: rgba(255, 255, 255, 0.06);
+}

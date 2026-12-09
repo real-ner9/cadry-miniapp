@@ -215,6 +215,7 @@ func (a *App) handleDevReset(w http.ResponseWriter, r *http.Request) {
 	}
 	a.db.Exec(ctx, `DELETE FROM "AiUsage" WHERE "userId" = $1`, updated.ID)
 	a.db.Exec(ctx, `DELETE FROM "SavedSearch" WHERE "userId" = $1`, updated.ID)
+	a.db.Exec(ctx, `DELETE FROM "ContactRequest" WHERE "fromId" = $1 OR "toId" = $1`, updated.ID)
 	ok(w, toUser(updated, userOpts{private: true}))
 }
 
@@ -264,7 +265,16 @@ func (a *App) handleGetUser(w http.ResponseWriter, r *http.Request) {
 		opts.stage, opts.stageSet = stageOf(stages, id), true
 		background(r, "profile view record", func(ctx context.Context) error { return a.recordProfileView(ctx, viewer, id) })
 	}
-	ok(w, toUser(row, opts))
+	out := toUser(row, opts)
+	if viewer != "" && !isOwn {
+		// Their username shows only once contacts are open between the two
+		ref := a.contactRef(ctx, viewer, id)
+		out.Contact = types.Some(ref)
+		if ref.Status == types.ContactOpen {
+			out.TgUsername = row.TgUsername
+		}
+	}
+	ok(w, out)
 }
 
 // GET /api/me/profile

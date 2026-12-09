@@ -71,6 +71,8 @@ type PlanLimits struct {
 	// nil means unlimited
 	Shortlist     *int          `json:"shortlist"`
 	SavedSearches int           `json:"savedSearches"`
+	// Contact requests a day to people who haven't applied to the sender's vacancies
+	ContactRequests int `json:"contactRequests"`
 	Features      []PlanFeature `json:"features"`
 	// Price for 30 days in Telegram Stars; 0 for free
 	PriceStars int `json:"priceStars"`
@@ -85,6 +87,7 @@ var Limits = map[Plan]PlanLimits{
 		Vacancies:     1,
 		Shortlist:     intp(20),
 		SavedSearches: 0,
+		ContactRequests: 5,
 		Features:      []PlanFeature{},
 		PriceStars:    0,
 	},
@@ -93,6 +96,7 @@ var Limits = map[Plan]PlanLimits{
 		Vacancies:     5,
 		Shortlist:     nil,
 		SavedSearches: 5,
+		ContactRequests: 40,
 		Features:      []PlanFeature{FeatureDetailedReasons, FeatureApplicantScoring, FeatureSavedSearches, FeatureProfileViewers},
 		PriceStars:    750,
 	},
@@ -101,6 +105,7 @@ var Limits = map[Plan]PlanLimits{
 		Vacancies:     20,
 		Shortlist:     nil,
 		SavedSearches: 20,
+		ContactRequests: 150,
 		Features: []PlanFeature{
 			FeatureDetailedReasons, FeatureApplicantScoring, FeatureSavedSearches, FeatureProfileViewers,
 			FeatureDeepAnalysis, FeatureCompare,

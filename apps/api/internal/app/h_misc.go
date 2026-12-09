@@ -51,6 +51,16 @@ func (a *App) handleListShortlist(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, e)
 	}
+	ids := make([]string, len(out))
+	for i := range out {
+		ids[i] = out[i].CandidateID
+	}
+	open := a.openContacts(r.Context(), userID(r), ids)
+	for i := range out {
+		if name, yes := open[out[i].CandidateID]; yes {
+			out[i].User.TgUsername = name
+		}
+	}
 	ok(w, out)
 }
 
@@ -168,7 +178,7 @@ func (a *App) handleProfileViews(w http.ResponseWriter, r *http.Request) {
 	}
 	out := types.ProfileViewsSummary{Views30d: views, ShortlistedBy: shortlistedBy}
 	if types.PlanHas(a.userPlan(ctx, me), types.FeatureProfileViewers) {
-		rows, err := a.db.Query(ctx, `SELECT u."id", u."name", u."tgUsername", u."title", u."thumbnailUrl", p."viewedAt"
+		rows, err := a.db.Query(ctx, `SELECT u."id", u."name", NULL::text, u."title", u."thumbnailUrl", p."viewedAt"
 			FROM "ProfileView" p JOIN "User" u ON u."id" = p."viewerId"
 			WHERE p."viewedId" = $1 AND p."viewedAt" >= $2 ORDER BY p."viewedAt" DESC LIMIT 50`, me, since)
 		if err != nil {

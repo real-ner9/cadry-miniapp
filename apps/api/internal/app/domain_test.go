@@ -230,7 +230,14 @@ func TestToUser(t *testing.T) {
 		return m
 	}
 	u := j(toUser(row, userOpts{}))
-	if u["telegramId"] != "123456789012" || u["verifiedAt"] != "2026-01-02T03:04:05.000Z" || u["createdAt"] != "2026-01-01T00:00:00.000Z" {
+	// to anyone else the ways into the person's Telegram stay closed
+	if u["telegramId"] != "" || u["tgUsername"] != nil {
+		t.Fatalf("contacts must stay private: %v", u)
+	}
+	if own := j(toUser(row, userOpts{private: true})); own["telegramId"] != "123456789012" || own["tgUsername"] != "ann" {
+		t.Fatalf("owner sees their own: %v", own)
+	}
+	if u["verifiedAt"] != "2026-01-02T03:04:05.000Z" || u["createdAt"] != "2026-01-01T00:00:00.000Z" {
 		t.Fatalf("fields: %v", u)
 	}
 	if _, has := u["email"]; has {

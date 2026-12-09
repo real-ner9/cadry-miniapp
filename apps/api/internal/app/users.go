@@ -141,11 +141,12 @@ type userOpts struct {
 func withStage(stage *string) userOpts { return userOpts{stage: stage, stageSet: true} }
 
 // toUser converts a row to the API's User. telegramId goes out as a string.
+// The Telegram username goes out only on one's own profile; for anyone else
+// the handler adds it when contacts are open (openContacts).
 func toUser(u *userRow, o userOpts) types.User {
 	out := types.User{
 		ID:                u.ID,
-		TelegramID:        strconv.FormatInt(u.TelegramID, 10),
-		TgUsername:        u.TgUsername,
+		TgUsername:        nil,
 		TgFirstName:       u.TgFirstName,
 		TgLastName:        u.TgLastName,
 		TgPhotoURL:        u.TgPhotoURL,
@@ -172,6 +173,9 @@ func toUser(u *userRow, o userOpts) types.User {
 		out.Availability = "immediate"
 	}
 	if o.private {
+		// the numeric id opens a chat as well as the username does, so it is private too
+		out.TelegramID = strconv.FormatInt(u.TelegramID, 10)
+		out.TgUsername = u.TgUsername
 		out.Email = types.OptPtr(u.Email)
 		out.ConsentVersion = types.OptPtr(u.ConsentVersion)
 	}
@@ -212,7 +216,7 @@ func toSummary(s *summaryRow) types.UserSummary {
 		skills = []string{}
 	}
 	return types.UserSummary{
-		ID: s.ID, TgUsername: s.TgUsername, Name: s.Name, Title: s.Title,
+		ID: s.ID, Name: s.Name, Title: s.Title,
 		ThumbnailURL: s.ThumbnailURL, VideoNoteThumbURL: s.VideoNoteThumbURL, Location: s.Location, Skills: skills,
 	}
 }

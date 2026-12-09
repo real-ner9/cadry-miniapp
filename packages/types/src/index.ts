@@ -6,6 +6,8 @@ export type {
   AuthResponse,
 } from "./user.js";
 export type { ApiResponse } from "./api-response.js";
+export type { ContactStatus, ContactRef, ContactRequest, CreateContactPayload, ContactResult } from "./contacts.js";
+export { CONTACT_MESSAGE_MAX } from "./contacts.js";
 export type {
   Vacancy,
   VacancyType,

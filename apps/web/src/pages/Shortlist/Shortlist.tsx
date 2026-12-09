@@ -7,7 +7,7 @@ import type { ShortlistEntry } from "@cadry/types";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { useHeader } from "@/hooks/useHeader";
 import { useShortlist, useShortlistMutations } from "@/hooks/useShortlist";
-import { useWriteTo } from "@/hooks/useWriteTo";
+import { useWriteTo, type WritePerson } from "@/hooks/useWriteTo";
 import styles from "./Shortlist.module.scss";
 
 /** Saved candidates: a plain list. Open the profile, write in Telegram, or take the bookmark off. */
@@ -51,12 +51,12 @@ export function Shortlist() {
   );
 }
 
-function ShortlistRow({ entry, saved, onWrite }: { entry: ShortlistEntry; saved: boolean; onWrite: (username: string) => void }) {
+function ShortlistRow({ entry, saved, onWrite }: { entry: ShortlistEntry; saved: boolean; onWrite: (person: WritePerson) => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { upsert, remove, pending } = useShortlistMutations();
   const { user } = entry;
-  const displayName = user.name || user.tgUsername || t("common.unknown");
+  const displayName = user.name || t("common.unknown");
 
   return (
     <div className={`${styles.row} ${saved ? "" : styles.removed}`}>
@@ -72,8 +72,7 @@ function ShortlistRow({ entry, saved, onWrite }: { entry: ShortlistEntry; saved:
         <button
           type="button"
           className={styles.iconBtn}
-          disabled={!user.tgUsername}
-          onClick={() => user.tgUsername && onWrite(user.tgUsername)}
+          onClick={() => onWrite({ id: user.id, name: displayName, tgUsername: user.tgUsername })}
           aria-label={t("shortlist.write")}
         >
           <PaperPlaneTilt size={20} />

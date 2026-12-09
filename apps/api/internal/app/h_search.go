@@ -245,7 +245,8 @@ func (a *App) handleSearchPeople(w http.ResponseWriter, r *http.Request) {
 const visibleVacancySQL = `v."hiddenAt" IS NULL AND u."hiddenAt" IS NULL`
 
 const vacancyColumns = `v."id", v."userId", v."title", v."description", v."type", v."location", v."applicationCount", v."questions", v."createdAt"`
-const authorColumns = `u."id", u."name", u."tgUsername", u."thumbnailUrl", u."videoNoteThumbUrl", u."title"`
+// The author's username is never part of a vacancy: contacts open through an application or a request
+const authorColumns = `u."id", u."name", NULL::text, u."thumbnailUrl", u."videoNoteThumbUrl", u."title"`
 
 func vacancyTargets(v *types.Vacancy, created *time.Time) []any {
 	return []any{&v.ID, &v.UserID, &v.Title, &v.Description, &v.Type, &v.Location, &v.ApplicationCount, &v.Questions, created}

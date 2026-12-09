@@ -466,3 +466,72 @@ func TestCommandParsing(t *testing.T) {
 		}
 	}
 }
+
+// A contact request in the bot chat: "Reply" opens contacts and tells the sender, "Not interested" is silent.
+func TestBotContactRequest(t *testing.T) {
+	a, fake, _ := botApp(t)
+	ctx := context.Background()
+	const hrTG, candTG = 900041, 900042
+	deleteTelegramUsers(t, a, hrTG, candTG)
+	t.Cleanup(func() { deleteTelegramUsers(t, a, hrTG, candTG) })
+	hr := createUser(t, a, hrTG, "Hana", map[string]any{"tgUsername": "hana_hr", "name": "Hana", "title": "Recruiter", "language": "en", "onboarded": true})
+	cand := createUser(t, a, candTG, "Cody", map[string]any{"tgUsername": "cody_dev", "name": "Cody", "language": "en", "onboarded": true})
+	request := func() string {
+		mustExec(t, a, `DELETE FROM "ContactRequest" WHERE "fromId" = $1`, hr)
+		id := newID()
+		mustExec(t, a, `INSERT INTO "ContactRequest" ("id", "fromId", "toId", "message", "createdAt", "updatedAt") VALUES ($1, $2, $3, 'Hi', $4, $4)`, id, hr, cand, now())
+		return id
+	}
+	status := func(id string) (s string) {
+		a.db.QueryRow(ctx, `SELECT "status" FROM "ContactRequest" WHERE "id" = $1`, id).Scan(&s)
+		return
+	}
+
+	// nothing is visible before an answer
+	if open := a.openContacts(ctx, hr, []string{cand}); len(open) != 0 {
+		t.Fatalf("closed by default: %v", open)
+	}
+	// the request shows who asks and the two answers
+	id := request()
+	hrRow, _ := findUser(ctx, a.db, hr)
+	candRow, _ := findUser(ctx, a.db, cand)
+	a.notifyContactRequest(ctx, contactNotice{id: id, from: hrRow, to: candRow, vacancy: "Go dev", message: "Hi"})
+	if s := fake.sent(); len(s) != 1 || !strings.Contains(s[0]["text"].(string), "Hana, Recruiter") || !strings.Contains(s[0]["text"].(string), "Go dev") ||
+		!strings.Contains(markup(s[0]), "cr:a:"+id) || strings.Contains(s[0]["text"].(string), "hana_hr") {
+		t.Fatalf("request: %v", s)
+	}
+
+	// someone else can't answer it
+	fake.reset()
+	a.bot.handle(ctx, callback(hrTG, "cr:a:"+id))
+	if status(id) != contactPending {
+		t.Fatal("only the recipient answers")
+	}
+
+	// "Not interested": declined, the sender hears nothing
+	fake.reset()
+	a.bot.handle(ctx, callback(candTG, "cr:d:"+id))
+	if s := fake.byMethod("editMessageText"); status(id) != contactDeclined || len(s) != 1 || s[0]["text"] != botEN.contactDeclined || len(fake.sent()) != 0 {
+		t.Fatalf("decline: %v", s)
+	}
+
+	// "Reply": contacts open both ways, the sender gets a button to the chat
+	id = request()
+	fake.reset()
+	a.bot.handle(ctx, callback(candTG, "cr:a:"+id))
+	deadline := time.Now().Add(2 * time.Second)
+	for len(fake.sent()) == 0 && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	edits, sent := fake.byMethod("editMessageText"), fake.sent()
+	if status(id) != contactAccepted || len(edits) != 1 || !strings.Contains(markup(edits[0]), "https://t.me/hana_hr") ||
+		len(sent) != 1 || !strings.Contains(markup(sent[0]), "https://t.me/cody_dev") {
+		t.Fatalf("accept: %v %v", edits, sent)
+	}
+	if open := a.openContacts(ctx, hr, []string{cand}); deref(open[cand]) != "cody_dev" {
+		t.Fatalf("open for the sender: %v", open)
+	}
+	if open := a.openContacts(ctx, cand, []string{hr}); deref(open[hr]) != "hana_hr" {
+		t.Fatalf("open for the recipient: %v", open)
+	}
+}

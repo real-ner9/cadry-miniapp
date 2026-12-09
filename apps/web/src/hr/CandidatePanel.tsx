@@ -21,6 +21,7 @@ import { useShortlistMutations } from "@/hooks/useShortlist";
 import { PdfView } from "@/components/PdfView/PdfView";
 import { queryKeys } from "@/lib/queryKeys";
 import { ScoreMeter, stageClass } from "./parts";
+import { useWriteTo } from "@/hooks/useWriteTo";
 import styles from "./Hr.module.scss";
 
 interface CandidatePanelProps {
@@ -53,12 +54,14 @@ export function CandidatePanel({
     `/users/${userId}`,
   );
   const { upsert, remove, pending } = useShortlistMutations();
+  const { write, sheet: writeSheet } = useWriteTo();
   const [tab, setTab] = useState<Tab>(
     answers.length > 0 ? "answers" : "profile",
   );
 
   if (!user) return <aside className={styles.panel} aria-busy="true" />;
   const name = user.name || user.tgUsername || t("common.unknown");
+  const contact = user.contact?.status ?? "none";
   const stage = user.shortlist?.stage ?? null;
   const hasResume = Boolean(user.resumeText || user.resumeUrl);
   const resumeText = user.resumeText ? (
@@ -111,18 +114,17 @@ export function CandidatePanel({
         </div>
 
         <div className={styles.panelActions}>
-          <a
-            className={`${styles.primaryButton} ${user.tgUsername ? "" : styles.disabled}`}
-            href={
-              user.tgUsername ? `https://t.me/${user.tgUsername}` : undefined
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-disabled={!user.tgUsername}
+          {/* The username is hidden until contacts are open: an applicant's open on the first message, others get a request */}
+          <button
+            type="button"
+            className={styles.primaryButton}
+            disabled={contact === "sent"}
+            onClick={() => write({ id: user.id, name, tgUsername: user.tgUsername })}
           >
             <PaperPlaneTilt size={16} weight="fill" />
-            {t("profile.writeInTelegram")}
-          </a>
+            {contact === "open" ? t("profile.writeInTelegram") : contact === "sent" ? t("contact.sentButton") : t("contact.write")}
+          </button>
+          {writeSheet}
           {user.resumeUrl && (
             <a
               className={styles.ghostButton}

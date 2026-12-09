@@ -39,6 +39,8 @@ export const SEED = {
   /** The only person with this first name */
   searchName: "Камила",
   searchFullName: "Камила Юсупова",
+  /** Has not applied to any of the dev account's vacancies */
+  strangerName: "Даниил Попов",
   /** The dev account's vacancy that has applicants */
   vacancyId: "dev-vacancy-001",
   /** A heading every seeded resume has */

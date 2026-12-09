@@ -197,6 +197,7 @@ var (
 	webLoginStart = regexp.MustCompile(`^login_([A-Za-z0-9_-]{20,40})$`)
 	vacancyStart  = regexp.MustCompile(`^v_([a-z0-9]{10,40})$`)
 	webLoginData  = regexp.MustCompile(`^wl:([A-Za-z0-9_-]{20,40})$`)
+	contactData   = regexp.MustCompile(`^cr:([ad]):([a-z0-9]{10,40})$`)
 	modData       = regexp.MustCompile(`^mod:([hk]):([uv]):(.+)$`)
 )
 
@@ -320,6 +321,9 @@ func (b *Bot) onCallback(ctx context.Context, q *tg.CallbackQuery) error {
 	}
 	if match := modData.FindStringSubmatch(q.Data); match != nil {
 		return b.onModeration(ctx, q, match[1] == "h", match[2], match[3])
+	}
+	if match := contactData.FindStringSubmatch(q.Data); match != nil {
+		return b.onContactDecision(ctx, q, match[1] == "a", match[2])
 	}
 	if q.Data == noteReplaceData || q.Data == noteKeepData {
 		return b.onNoteDecision(ctx, q, q.Data == noteReplaceData)

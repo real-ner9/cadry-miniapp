@@ -106,7 +106,9 @@ test("other user's profile: video intro, telegram button, resume", async ({ page
   await waitForApp(page);
   await expect(page.getByRole("heading", { name: SEED.candidateName })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: new RegExp(t.profile.writeInTelegram) })).toBeEnabled();
+  // contacts are closed: no username in the header, "Message" asks for them
+  await expect(page.locator("header").getByText("@")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: t.contact.write, exact: true })).toBeEnabled();
   await expect(page.getByRole("button", { name: new RegExp(`^(${t.shortlist.add}|${t.shortlist.saved})$`) })).toBeVisible();
   await shot(page, "06-profile-other");
 
@@ -291,10 +293,10 @@ test("shortlist: a plain list, write about a vacancy, removal", async ({ page, r
   await expect(bookmarks.first()).toBeVisible();
   const before = await bookmarks.count();
   await shot(page, "14-shortlist");
-  // the dev account owns vacancies, so writing first asks which one it is about
-  await page.getByRole("button", { name: t.shortlist.write }).first().click();
-  const sheet = page.getByRole("dialog", { name: t.write.title });
-  await expect(sheet.getByRole("button", { name: t.write.plain })).toBeVisible();
+    await page.getByRole("button", { name: t.shortlist.write }).first().click();
+  // their usernames are hidden, so writing starts with a contact request
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("button", { name: t.contact.send })).toBeVisible();
   await shot(page, "14-shortlist-write");
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
@@ -311,6 +313,38 @@ test("shortlist: a plain list, write about a vacancy, removal", async ({ page, r
   await page.reload();
   await waitForApp(page);
   await expect(page.getByRole("button", { name: t.shortlist.add })).toHaveCount(0);
+});
+
+test("contacts: a request to a stranger waits; an applicant's contacts open at once", async ({ page, request }) => {
+  // a stranger: the request is sent and the button waits for their answer
+  const token = await apiLogin(request);
+  const people = (await api(request, token, "get", `/search/people?q=${encodeURIComponent(SEED.strangerName)}`)).json.data.users as { id: string }[];
+  await page.goto(`/user/${people[0].id}`);
+  await waitForApp(page);
+  await page.getByRole("button", { name: t.contact.write, exact: true }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByPlaceholder(t.contact.placeholder).fill("Привет! Ищем фронтендера в финтех.");
+  await shot(page, "15-contact-request");
+  await sheet.getByRole("button", { name: t.contact.send }).click();
+  await expect(sheet.getByText(t.contact.sentTitle)).toBeVisible();
+  await sheet.getByRole("button", { name: t.contact.ok }).click();
+  await expect(page.getByRole("button", { name: t.contact.sentButton })).toBeDisabled();
+  await expect(page.locator("header").getByText("@")).toHaveCount(0);
+
+  // it is in "Requests", with nothing that leads to their Telegram
+  await page.goto("/requests");
+  await waitForApp(page);
+  await expect(page.getByText(SEED.strangerName)).toBeVisible();
+  await expect(page.getByText(t.requests.waiting)).toBeVisible();
+  await shot(page, "15-requests");
+
+  // someone who applied to my vacancy has already asked: the first message opens contacts
+  await page.goto(`/user/${SEED.candidateId}`);
+  await waitForApp(page);
+  await page.getByRole("button", { name: t.contact.write, exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: t.contact.send }).click();
+  await expect(page.getByRole("button", { name: new RegExp(t.profile.writeInTelegram) })).toBeVisible();
+  await expect(page.locator("header").getByText(/^@/)).toBeVisible();
 });
 
 test("report: a profile complaint goes through", async ({ page }) => {

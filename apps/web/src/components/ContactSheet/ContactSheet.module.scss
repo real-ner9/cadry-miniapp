@@ -1,0 +1,170 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space2 $space4 calc($space4 + env(safe-area-inset-bottom, 0px));
+  background: $bgElevated;
+  border: $borderWidth solid $glassBorder;
+  border-bottom: none;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.grabber {
+  align-self: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.title {
+  margin-top: $space2;
+  font-size: $fontSize18;
+  font-weight: 700;
+  line-height: 1.25;
+  color: $textPrimary;
+  text-wrap: balance;
+}
+
+.text {
+  font-size: $fontSize14;
+  line-height: 1.5;
+  color: $textSecondary;
+}
+
+// One row that scrolls sideways: a long list of vacancies must not push the message off the screen
+.vacancies {
+  display: flex;
+  flex-shrink: 0;
+  gap: $space2;
+  margin: 0 (-$space4);
+  padding: 0 $space4;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.chip {
+  flex-shrink: 0;
+  max-width: 78%;
+  min-height: 34px;
+  padding: $space1 $space3;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusFull;
+  background: $bgSurface;
+  color: $textSecondary;
+  font-family: $fontFamily;
+  font-size: $fontSize13;
+  @include truncate(1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chipOn {
+  border-color: $accentPurple;
+  background: rgba(255, 132, 55, 0.12);
+  color: $textPrimary;
+  font-weight: 600;
+}
+
+.message {
+  width: 100%;
+  min-height: 104px;
+  padding: $space3;
+  border: $borderWidth solid $glassBorder;
+  border-radius: $radiusLg;
+  background: $bgSurface;
+  color: $textPrimary;
+  font-family: $fontFamily;
+  // 16px keeps iOS from zooming the page when the field is focused
+  font-size: $fontSize16;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+
+  &::placeholder {
+    color: $textMuted;
+  }
+
+  &:focus {
+    border-color: $accentPurple;
+  }
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: $space3;
+  margin-top: -$space1;
+  font-size: $fontSize12;
+  color: $textMuted;
+}
+
+.error {
+  color: $danger;
+  text-align: right;
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space2;
+  flex-shrink: 0;
+  min-height: 48px;
+  border-radius: $radiusLg;
+  background: $accentPurple;
+  color: #fff;
+  font-family: $fontFamily;
+  font-size: $fontSize16;
+  font-weight: 700;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space3;
+  padding-top: $space3;
+  text-align: center;
+
+  .submit {
+    align-self: stretch;
+    margin-top: $space2;
+  }
+}
+
+.doneIcon {
+  color: $accentTeal;
+}

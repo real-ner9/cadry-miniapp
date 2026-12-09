@@ -2,17 +2,31 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Vacancy } from "@cadry/types";
 
+import { ContactSheet } from "@/components/ContactSheet/ContactSheet";
 import { FilterSheet } from "@/components/FilterSheet/FilterSheet";
 import { queryKeys } from "@/lib/queryKeys";
 import { useAuthStore } from "@/stores/authStore";
 import { openTelegramLink } from "@/telegram/init";
 import { useApiQuery } from "./useApiQuery";
 
+/** Who "write" is about. `tgUsername` is set only when contacts are already open with them. */
+export interface WritePerson {
+  id: string;
+  name: string;
+  tgUsername: string | null;
+}
+
 /**
- * "Write in Telegram". Someone with vacancies of their own is first asked
- * which one the message is about: the chat then opens with a draft that names
- * the vacancy and links to it through the bot. Everyone else goes straight to
- * the chat. Render `sheet` once on the page and call `write(username)`.
+ * "Write". Telegram usernames are hidden until contacts are open, so there are two roads:
+ *
+ * - contacts are open (the username is there): the chat opens; someone with
+ *   vacancies of their own first picks which one it is about, and the chat
+ *   gets a draft naming it with a link through the bot;
+ * - not yet: a sheet asks for a short message and sends a contact request.
+ *   The person had applied to the sender's vacancy? Then contacts open at once
+ *   and the chat follows.
+ *
+ * Render `sheet` once on the page and call `write(person)`.
  */
 export function useWriteTo() {
   const { t } = useTranslation();
@@ -21,26 +35,39 @@ export function useWriteTo() {
     enabled: !!me?.id,
   });
   const { data: config } = useApiQuery<{ botUrl: string | null }>(["public", "config"], "/public/config", { staleTime: Infinity });
-  const [username, setUsername] = useState<string | null>(null);
+  const [chatWith, setChatWith] = useState<string | null>(null);
+  const [asking, setAsking] = useState<{ id: string; name: string } | null>(null);
 
-  const open = (to: string, vacancyId: string | null) => {
-    const vacancy = vacancies?.find((v) => v.id === vacancyId);
-    if (!vacancy || !config?.botUrl) return openTelegramLink(`https://t.me/${to}`);
+  const openChat = (username: string, vacancy: Vacancy | undefined) => {
+    if (!vacancy || !config?.botUrl) return openTelegramLink(`https://t.me/${username}`);
     const text = t("write.vacancyText", { title: vacancy.title, url: `${config.botUrl}?start=v_${vacancy.id}` });
-    openTelegramLink(`https://t.me/${to}?text=${encodeURIComponent(text)}`);
+    openTelegramLink(`https://t.me/${username}?text=${encodeURIComponent(text)}`);
   };
 
-  const write = (to: string) => (vacancies?.length && config?.botUrl ? setUsername(to) : open(to, null));
+  const write = (person: WritePerson) => {
+    if (!person.tgUsername) return setAsking({ id: person.id, name: person.name });
+    if (vacancies?.length && config?.botUrl) return setChatWith(person.tgUsername);
+    openChat(person.tgUsername, undefined);
+  };
 
   const sheet = (
-    <FilterSheet
-      open={!!username}
-      title={t("write.title")}
-      options={[{ id: null, label: t("write.plain") }, ...(vacancies ?? []).map((v) => ({ id: v.id, label: v.title }))]}
-      activeId=""
-      onSelect={(id) => username && open(username, id)}
-      onClose={() => setUsername(null)}
-    />
+    <>
+      <FilterSheet
+        open={!!chatWith}
+        title={t("write.title")}
+        options={[{ id: null, label: t("write.plain") }, ...(vacancies ?? []).map((v) => ({ id: v.id, label: v.title }))]}
+        activeId=""
+        onSelect={(id) =>
+          chatWith &&
+          openChat(
+            chatWith,
+            vacancies?.find((v) => v.id === id),
+          )
+        }
+        onClose={() => setChatWith(null)}
+      />
+      <ContactSheet person={asking} vacancies={vacancies ?? []} onOpened={openChat} onClose={() => setAsking(null)} />
+    </>
   );
 
   return { write, sheet };
