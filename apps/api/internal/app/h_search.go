@@ -16,6 +16,9 @@ import (
 // minScore keeps weak matches out of the results.
 const minScore = 25
 
+// The model returns its closest candidates whatever the fit; below this they are not shown.
+const minAIScore = 50
+
 type scoredUser struct {
 	user    *types.User
 	score   int
@@ -94,8 +97,8 @@ func (a *App) handleSearch(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		sort.SliceStable(pool, func(i, j int) bool { return keywordScore[pool[i].ID] > keywordScore[pool[j].ID] })
-		if len(pool) > ai.PoolSize {
-			pool = pool[:ai.PoolSize]
+		if size := ai.PoolFor(plan); len(pool) > size {
+			pool = pool[:size]
 		}
 
 		poolKey := make([][2]string, len(pool))
@@ -109,7 +112,11 @@ func (a *App) handleSearch(w http.ResponseWriter, r *http.Request) {
 		} else if allowed, err := a.consumeAiUsage(ctx, viewer, types.UsageSearch, plan); err != nil {
 			panic(err)
 		} else if allowed {
-			m, ok, err := a.ai.Rank(ctx, query, pool, ai.RankOpts{Opts: ai.Opts{Plan: plan, Language: language}})
+			request := query
+			if plain := search.Plain(query); plain != "" && len(query) < 200 {
+				request += "\n(in plain terms: " + plain + ")"
+			}
+			m, ok, err := a.ai.Rank(ctx, request, pool, ai.RankOpts{Opts: ai.Opts{Plan: plan, Language: language}})
 			switch {
 			case err != nil:
 				slog.Error("AI match error, using keyword ranking", "err", err)
@@ -124,14 +131,15 @@ func (a *App) handleSearch(w http.ResponseWriter, r *http.Request) {
 			aiLimitReached = true
 		}
 
-		if matches != nil {
+		// An empty AI answer while keywords found people is the model giving up, not a verdict
+		if matches != nil && (len(matches) > 0 || len(scored) == 0) {
 			byID := map[string]*types.User{}
 			for _, u := range pool {
 				byID[u.ID] = u
 			}
 			scored = []scoredUser{}
 			for _, m := range matches {
-				if u := byID[m.ID]; u != nil && m.Score >= minScore {
+				if u := byID[m.ID]; u != nil && m.Score >= minAIScore {
 					scored = append(scored, scoredUser{user: u, score: m.Score, reason: m.Reason, details: m.Details})
 				}
 			}

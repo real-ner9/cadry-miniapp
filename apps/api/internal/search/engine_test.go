@@ -86,3 +86,14 @@ func TestIndexMapsBackToInput(t *testing.T) {
 		t.Fatal("index should point at the input row")
 	}
 }
+
+func TestSlangAndFillerInTheRequest(t *testing.T) {
+	node := Candidate{ID: "node", Title: "Senior Fullstack-разработчик", Skills: []string{"Node.js", "React"}, Experience: 6}
+	res := Users([]Candidate{devops, node}, "Фуллстек дев на ноде.", nil)
+	if len(res) == 0 || res[0].Candidate.ID != "node" || res[0].Score < 20 {
+		t.Fatalf("slang request: %+v", res)
+	}
+	if got := strings.Join(queryTokens("ищу сеньор гошника с кубером"), " "); got != "senior go kubernetes" {
+		t.Fatalf("tokens: %q", got)
+	}
+}

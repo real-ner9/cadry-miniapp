@@ -111,12 +111,12 @@ export const SearchAITab = memo(function SearchAITab() {
 
       {hasSearched &&
         (loading && results.length === 0 ? (
-          <div className={styles.aiList}>
-            <AiThinking title={t("ai.thinking")} hint={t("ai.thinkingHint")} />
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className={styles.skeletonRowAi} />
-            ))}
-          </div>
+          <AiThinking
+            fill
+            title={t("ai.thinking")}
+            steps={[t("ai.step1"), t("ai.step2"), t("ai.step3"), t("ai.step4")]}
+            hint={t("ai.thinkingHint")}
+          />
         ) : results.length > 0 ? (
           <div className={styles.aiList}>
             {results.map((result) => (

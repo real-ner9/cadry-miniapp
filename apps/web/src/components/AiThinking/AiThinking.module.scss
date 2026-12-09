@@ -9,63 +9,127 @@
   text-align: center;
 }
 
-.icon {
-  color: $accentPurple;
-  animation: pulse 1.4s ease-in-out infinite;
+.fill {
+  flex: 1;
+  justify-content: center;
 }
 
+.spark {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin-bottom: $space2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $accentPurple;
+}
+
+.glow {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 132, 55, 0.28) 0%, rgba(255, 132, 55, 0) 65%);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.star {
+  position: relative;
+  animation: turn 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.small {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  color: $accentTeal;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.lineBox {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// A light runs across the words
 .title {
   font-size: $fontSize16;
   font-weight: 600;
-  color: $textPrimary;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.45) 35%, #fff 50%, rgba(255, 255, 255, 0.45) 65%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 1.8s linear infinite;
 }
 
 .hint {
+  max-width: 280px;
   font-size: $fontSize13;
   color: $textMuted;
 }
 
-.bar {
-  width: min(220px, 70%);
-  height: 4px;
-  margin-top: $space2;
-  border-radius: $radiusFull;
-  background: $bgSurface;
-  overflow: hidden;
-}
-
-.fill {
-  width: 40%;
-  height: 100%;
-  border-radius: inherit;
-  background: $accentPurple;
-  animation: slide 1.6s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
+@keyframes turn {
+  0% {
+    transform: rotate(0deg) scale(1);
   }
   50% {
-    opacity: 0.55;
-    transform: scale(0.88);
+    transform: rotate(90deg) scale(0.72);
+  }
+  100% {
+    transform: rotate(180deg) scale(1);
   }
 }
 
-@keyframes slide {
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes shine {
   0% {
-    transform: translateX(-110%);
+    background-position: 110% 0;
   }
   100% {
-    transform: translateX(260%);
+    background-position: -110% 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon,
-  .fill {
+  .star,
+  .small,
+  .glow,
+  .title {
     animation: none;
+  }
+
+  .small {
+    opacity: 1;
+  }
+
+  .title {
+    color: $textPrimary;
+    background: none;
   }
 }

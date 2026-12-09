@@ -13,15 +13,38 @@ const PoolSize = 40
 // Enough of a resume to judge fit without paying for whole CVs on every search.
 const matchResumeChars = 1500
 
+// The cheapest model mixes people up when it reads forty long profiles at
+// once, so the free plan sends it half as many and less of each resume.
+const (
+	freePoolSize    = 20
+	freeResumeChars = 600
+)
+
+// PoolFor is how many candidates one search sends to the plan's model.
+func PoolFor(plan types.Plan) int {
+	if plan == types.PlanFree {
+		return freePoolSize
+	}
+	return PoolSize
+}
+
 const matchSystem = `You rank job candidates for a recruiter on a hiring platform.
 You get the recruiter's request (free text, or a vacancy description) and a list of candidate profiles.
 Judge real fit: role and seniority, skills including close equivalents (Next.js implies React, Postgres is SQL),
 years of experience, location and availability when the request mentions them. Do not reward keyword overlap alone.
+The request is often short, informal or transliterated Russian slang: "фуллстек дев на ноде" asks for a fullstack
+developer with Node.js, "гошник" for a Go developer. Work out the role and stack it asks for before scoring.
+Score the role first. Someone whose own job is that role with that stack scores highest. A neighbouring role
+(backend-only or frontend-only for a fullstack request, the same role on another stack) is 50-70. A manager, CTO or
+another profession who merely has the skills in their history is below 50. List each candidate at most once.
 Give each candidate a score from 0 to 100 and a one-sentence reason naming concrete evidence from the profile, no filler.
 The reason is shown to the recruiter in the app. Order the result best first.`
 
 const (
-	onlyFits    = "Return only candidates who are a plausible fit; leave out clear mismatches."
+	// The cheap model, told to leave mismatches out, often returns nothing at all;
+	// asked for the closest ten with honest scores it answers, and the caller cuts by score.
+	onlyFits    = `Return the ten closest candidates, best first, even when the fit is weak: the score tells how close each one is.
+Never return an empty list.`
 	scoreAll    = "Return every candidate, including weak fits, so the recruiter sees all of them scored."
 	answersNote = `Some candidates answered the vacancy's questions in short video notes; you get the speech-to-text.
 Weigh what they said: whether they answered the question, concrete examples, clarity. Transcripts may contain
@@ -62,9 +85,13 @@ func (c *Client) Rank(ctx context.Context, query string, candidates []*types.Use
 	}
 	detailed := types.PlanHas(opts.Plan, types.FeatureDetailedReasons)
 
+	resumeChars := matchResumeChars
+	if opts.Plan == types.PlanFree {
+		resumeChars = freeResumeChars
+	}
 	profiles := make([]string, 0, len(candidates))
 	for _, u := range candidates {
-		p := DescribeCandidate(u, matchResumeChars)
+		p := DescribeCandidate(u, resumeChars)
 		if said := opts.Answers[u.ID]; said != "" {
 			p += "\ninterview answers (speech-to-text):\n" + said
 		}
@@ -112,6 +139,7 @@ func (c *Client) Rank(ctx context.Context, query string, candidates []*types.Use
 		if !known[m.ID] || strings.TrimSpace(m.Reason) == "" {
 			continue
 		}
+		known[m.ID] = false // a repeated id keeps its first entry
 		out := Match{ID: m.ID, Score: ClampScore(m.Score), Reason: m.Reason}
 		if m.Risks != nil {
 			ask := ""

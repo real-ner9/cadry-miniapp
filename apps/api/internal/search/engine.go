@@ -32,6 +32,66 @@ type Scored struct {
 
 const seniorityWeight = 20
 
+// People type requests the way they talk: Russian slang and transliteration
+// for words that profiles spell in English. Keys are word stems (a key ending
+// in "$" must be the whole word), values what profiles say.
+var slang = map[string]string{
+	"нод": "node", "фуллстек": "fullstack", "фулстек": "fullstack", "фулстэк": "fullstack", "фуллстэк": "fullstack",
+	"фронт": "frontend", "бэк": "backend", "бек$": "backend", "бекенд": "backend", "реакт": "react", "вью$": "vue",
+	"ангуляр": "angular", "го$": "go", "гошник": "go", "голанг": "go", "питон": "python", "пайтон": "python",
+	"джава$": "java", "джаваскрипт": "javascript", "джс$": "javascript", "тайпскрипт": "typescript", "раст$": "rust",
+	"девопс": "devops", "кубер": "kubernetes", "докер": "docker", "постгр": "postgresql", "кафк": "kafka",
+	"редис": "redis", "флаттер": "flutter", "свифт": "swift", "котлин": "kotlin", "пхп$": "php", "шарп": "c#",
+	"дев$": "разработчик", "разраб": "разработчик", "девелопер": "разработчик", "прогер": "разработчик", "программист": "разработчик",
+	"сеньор": "senior", "синьор": "senior", "сениор": "senior", "джун": "junior", "мидл": "middle", "миддл": "middle",
+	"лид$": "lead", "тимлид": "lead", "тестировщик": "qa", "кьюэй": "qa", "эйчар": "hr", "рекрутер": "рекрутер",
+}
+
+// Words that say nothing about the person wanted.
+var stopWords = map[string]bool{
+	"на": true, "в": true, "с": true, "со": true, "и": true, "или": true, "для": true, "по": true, "от": true, "до": true,
+	"нужен": true, "нужна": true, "ищу": true, "ищем": true, "the": true, "a": true, "an": true, "and": true, "or": true,
+	"with": true, "for": true, "in": true, "of": true, "on": true,
+}
+
+// Plain is the request with slang spelled the way profiles spell it and
+// filler dropped ("фуллстек дев на ноде" → "fullstack разработчик node"),
+// or "" when that changes nothing. The cheap model reads it next to the
+// original: on its own it gives up on slang.
+func Plain(query string) string {
+	q := strings.ToLower(strings.TrimSpace(query))
+	plain := strings.Join(queryTokens(q), " ")
+	if plain == strings.Join(strings.Fields(q), " ") {
+		return ""
+	}
+	return plain
+}
+
+// queryTokens splits a lower-cased request into the words to look for:
+// punctuation and filler dropped, slang turned into what profiles say.
+func queryTokens(q string) []string {
+	out := []string{}
+	for _, t := range strings.Fields(q) {
+		t = strings.Trim(t, ".,;:!?()«»"+`"'`)
+		if t == "" || stopWords[t] {
+			continue
+		}
+		for stem, word := range slang {
+			if whole, ok := strings.CutSuffix(stem, "$"); ok {
+				if t == whole {
+					t = word
+					break
+				}
+			} else if strings.HasPrefix(t, stem) {
+				t = word
+				break
+			}
+		}
+		out = append(out, t)
+	}
+	return out
+}
+
 func seniorityAdjustment(q string, experience int) int {
 	adj := 0
 	if strings.Contains(q, "senior") {
@@ -73,7 +133,9 @@ func Users(users []Candidate, query string, filters *types.SearchFilters) []Scor
 	}
 
 	queryLower := strings.ToLower(query)
-	tokens := strings.Fields(strings.ToLower(strings.TrimSpace(query)))
+	tokens := queryTokens(queryLower)
+	// Seniority words may have come in as slang ("сеньор")
+	queryLower += " " + strings.Join(tokens, " ")
 
 	for i, u := range users {
 		total := 0

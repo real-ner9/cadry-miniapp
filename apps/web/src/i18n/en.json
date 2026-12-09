@@ -265,6 +265,10 @@
     "searchLimit": "Today's AI searches are used up — showing keyword matches. More on Pro."
   },
   "ai": {
+    "step1": "Reading the request…",
+    "step2": "Going through profiles…",
+    "step3": "Comparing experience and stack…",
+    "step4": "Picking the best…",
     "thinking": "Matching candidates…",
     "thinkingHint": "AI reads every profile, takes a few seconds",
     "risks": "Risks",
