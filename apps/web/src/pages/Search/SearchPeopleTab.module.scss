@@ -4,13 +4,10 @@
 .peopleTab {
   max-width: 900px;
   margin: 0 auto;
+  width: 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-}
-
-.filtersWrap {
-  padding: $space4 $space4 0;
 }
 
 .list {

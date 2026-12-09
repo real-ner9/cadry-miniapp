@@ -1,50 +1,22 @@
-import {
-  useState,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useDeferredValue,
-} from "react";
+import { useState, useEffect, useDeferredValue } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Users, Sparkle } from "@phosphor-icons/react";
-import { SwipeTabs } from "@/components/SwipeTabs/SwipeTabs";
-import { SwipeTabPanel } from "@/components/SwipeTabs/SwipeTabPanel";
-import { TabBar } from "@/components/TabBar/TabBar";
-import { PageHeader } from "@/components/PageHeader/PageHeader";
-import { SearchBar } from "@/components/SearchBar/SearchBar";
-import { useAuthStore } from "@/stores/authStore";
-import { useApiQuery } from "@/hooks/useApiQuery";
-import { queryKeys } from "@/lib/queryKeys";
-import type { Vacancy } from "@cadry/types";
+import { SearchDock } from "@/components/SearchDock/SearchDock";
+import { VacancyFilterChips } from "@/components/VacancyFilterChips/VacancyFilterChips";
 import { SearchPeopleTab } from "./SearchPeopleTab";
 import { SearchAITab } from "./SearchAITab";
 import { useAISearchStore } from "@/stores/aiSearchStore";
 import styles from "./Search.module.scss";
 
-/** Home screen: AI candidate match + keyword people search. */
+type Mode = "ai" | "people";
+
+/** Home screen: AI candidate match + keyword people search, typed into one field docked at the bottom. */
 export function Search() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(
-    () => searchParams.get("tab") || "ai",
-  );
-  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
-
-  const tabs = [
-    {
-      id: "ai",
-      label: t("search.tabAi"),
-      icon: <Sparkle size={22} />,
-      activeIcon: <Sparkle size={22} weight="fill" />,
-    },
-    {
-      id: "people",
-      label: t("search.tabPeople"),
-      icon: <Users size={22} />,
-      activeIcon: <Users size={22} weight="fill" />,
-    },
-  ];
+  const [mode, setMode] = useState<Mode>(() => (searchParams.get("tab") === "people" ? "people" : "ai"));
+  const [query, setQuery] = useState(() => (searchParams.get("tab") === "people" ? (searchParams.get("q") ?? "") : ""));
 
   const aiText = useAISearchStore((s) => s.text);
   const setAiText = useAISearchStore((s) => s.setText);
@@ -54,34 +26,19 @@ export function Search() {
   const setVacancyId = useAISearchStore((s) => s.setVacancyId);
   const submitSearch = useAISearchStore((s) => s.submitSearch);
 
-  // Hydrate store from URL on first visit / page refresh
+  // Hydrate from the URL: a refresh, or a link from a vacancy ("AI match", "Applicants")
   useEffect(() => {
-    const tab = searchParams.get("tab");
     const q = searchParams.get("q");
-    if (tab === "ai" && q && !aiQuery) {
+    if (searchParams.get("tab") !== "people" && q && !aiQuery) {
       setAiText(q);
       setAiQuery(q);
     }
+    const urlVacancy = searchParams.get("vacancy");
+    if (urlVacancy) setVacancyId(urlVacancy);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const deferredQuery = useDeferredValue(query);
-
-  // Measure the fixed header so content padding follows the search bar height
-  const headerWrapperRef = useRef<HTMLDivElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-
-  useLayoutEffect(() => {
-    const header = headerWrapperRef.current?.querySelector(
-      "header",
-    ) as HTMLElement | null;
-    if (!header) return;
-    const update = () => setHeaderHeight(header.offsetHeight);
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(header);
-    return () => ro.disconnect();
-  }, []);
 
   useEffect(() => {
     // Passive effect cleanups run after the next paint, so a tap on a row can
@@ -93,10 +50,12 @@ export function Search() {
       setSearchParams(
         (prev) => {
           const params = new URLSearchParams(prev);
-          params.set("tab", activeTab);
-          const q = activeTab === "ai" ? aiQuery : query;
+          params.set("tab", mode);
+          const q = mode === "ai" ? aiQuery : query;
           if (q) params.set("q", q);
           else params.delete("q");
+          if (vacancyId) params.set("vacancy", vacancyId);
+          else params.delete("vacancy");
           return params;
         },
         { replace: true },
@@ -104,97 +63,49 @@ export function Search() {
     }, 400);
     return () => clearTimeout(handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, query, aiQuery]);
+  }, [mode, query, aiQuery, vacancyId]);
 
-  const authUser = useAuthStore((s) => s.user);
-  const { data: myVacancies } = useApiQuery<Vacancy[]>(
-    queryKeys.vacancies.byUser(authUser?.id ?? ""),
-    `/vacancies?userId=${authUser?.id}`,
-    { enabled: !!authUser?.id },
+  const isAi = mode === "ai";
+  const canSubmit = !!aiText.trim() || !!vacancyId;
+
+  const modeSwitch = (
+    <div className={styles.modes}>
+      {(
+        [
+          ["ai", t("search.tabAi"), Sparkle],
+          ["people", t("search.tabPeople"), Users],
+        ] as const
+      ).map(([id, label, Icon]) => (
+        <button
+          key={id}
+          type="button"
+          className={`${styles.mode} ${mode === id ? styles.modeActive : ""}`}
+          onClick={() => setMode(id)}
+          aria-label={label}
+          aria-pressed={mode === id}
+        >
+          <Icon size={18} weight={mode === id ? "fill" : "regular"} />
+        </button>
+      ))}
+    </div>
   );
-  const selectedVacancy = myVacancies?.find((v) => v.id === vacancyId);
-
-  const handleAiSubmit = () => {
-    if (aiText.trim() || vacancyId) submitSearch(aiText.trim());
-  };
-
-  const isAiTab = activeTab === "ai";
-
-  const bottomSlot = (
-    <SearchBar
-      value={isAiTab ? aiText : query}
-      onChange={isAiTab ? setAiText : setQuery}
-      onSubmit={isAiTab ? handleAiSubmit : undefined}
-      placeholders={
-        isAiTab
-          ? [t("search.aiPlaceholder")]
-          : [t("search.peoplePlaceholder1"), t("search.peoplePlaceholder2")]
-      }
-      aiMode={isAiTab}
-      aiPlaceholder={t("search.aiPlaceholder")}
-      aiChipPlaceholder={t("search.aiChipPlaceholder")}
-      onClear={isAiTab ? () => useAISearchStore.getState().clear() : undefined}
-      showClear={isAiTab ? !!aiText || !!aiQuery : undefined}
-      vacancyChip={
-        isAiTab && selectedVacancy
-          ? {
-              id: selectedVacancy.id,
-              label: selectedVacancy.title,
-              onRemove: () => setVacancyId(null),
-            }
-          : null
-      }
-    />
-  );
-
-  const headerVar = isAiTab
-    ? "0px"
-    : headerHeight
-      ? `${headerHeight}px`
-      : undefined;
 
   return (
-    <div
-      className={styles.search}
-      style={
-        headerVar
-          ? ({ "--header-h": headerVar } as React.CSSProperties)
-          : undefined
-      }
-    >
-      <SwipeTabs
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        layoutId="searchTabs"
-        swipeEnabled={!isAiTab}
-        renderTabBar={(props) => (
-          <div ref={headerWrapperRef}>
-            <PageHeader
-              position={isAiTab ? "sticky" : "fixed"}
-              autoHide={!isAiTab}
-              center={
-                <TabBar
-                  tabs={props.tabs}
-                  activeTab={props.activeTab}
-                  onTabChange={props.onTabChange}
-                  layoutId="searchTabs"
-                />
-              }
-              bottom={bottomSlot}
-            />
-          </div>
-        )}
-      >
-        <SwipeTabPanel id="ai">
-          <SearchAITab />
-        </SwipeTabPanel>
-        <SwipeTabPanel id="people">
-          <div className={styles.content}>
-            <SearchPeopleTab query={deferredQuery} />
-          </div>
-        </SwipeTabPanel>
-      </SwipeTabs>
+    <div className={styles.search}>
+      <div className={styles.content}>{isAi ? <SearchAITab /> : <SearchPeopleTab query={deferredQuery} vacancyId={vacancyId} />}</div>
+      <SearchDock
+        value={isAi ? aiText : query}
+        onChange={isAi ? setAiText : setQuery}
+        onSubmit={isAi ? () => submitSearch(aiText.trim()) : undefined}
+        canSubmit={canSubmit}
+        placeholder={isAi ? t(vacancyId ? "search.aiChipPlaceholder" : "search.aiPlaceholder") : t("search.peoplePlaceholder")}
+        onClear={isAi ? () => useAISearchStore.getState().clear() : undefined}
+        showClear={isAi ? !!aiText || !!aiQuery : undefined}
+        clearLabel={t("common.clear")}
+        submitLabel={t("search.find")}
+        leading={modeSwitch}
+        above={<VacancyFilterChips vacancyId={vacancyId} onSelectVacancy={setVacancyId} />}
+      />
     </div>
   );
 }

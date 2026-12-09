@@ -1,0 +1,146 @@
+@use "../../styles/variables" as *;
+
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  padding: $space6 $space3 $space2;
+  // The list fades out under the field instead of being cut by a hard edge
+  background: linear-gradient(to top, $bgBase 0%, $bgBase 62%, transparent 100%);
+  pointer-events: none;
+}
+
+.inner {
+  max-width: 900px - 2 * $space3;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: $space2;
+  pointer-events: auto;
+}
+
+.above {
+  // Bleeds to the screen edges so chips slide out of view, not into a wall
+  margin: 0 (-$space3);
+  padding: 0 $space3;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  > * {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+}
+
+.field {
+  display: flex;
+  align-items: flex-end;
+  gap: $space1;
+  min-height: 48px;
+  padding: 6px;
+  background: rgba(34, 34, 34, 0.82);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border: $borderWidth solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color $transitionFast, box-shadow $transitionFast;
+
+  &:focus-within {
+    border-color: rgba(255, 132, 55, 0.55);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.45),
+      0 0 0 3px rgba(255, 132, 55, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: $textMuted;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  // 16px keeps iOS from zooming the page on focus
+  font-size: $fontSize16;
+  font-family: inherit;
+  line-height: 22px;
+  padding: 7px $space1;
+  background: transparent;
+  border: none;
+  color: $textPrimary;
+  resize: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &::placeholder {
+    color: $textMuted;
+  }
+}
+
+.clear {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 7px $space1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: $bgBase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.send {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: $filterActiveGradient;
+  color: #1a0d04;
+  cursor: pointer;
+  transition: transform $transitionFast, opacity $transitionFast, background $transitionFast;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  &:disabled {
+    background: rgba(255, 255, 255, 0.08);
+    color: $textMuted;
+    cursor: default;
+  }
+}

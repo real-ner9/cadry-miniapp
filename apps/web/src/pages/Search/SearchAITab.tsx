@@ -1,39 +1,28 @@
 import { memo, useEffect, useRef, useCallback, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { BellRinging, BookmarkSimple, MagnifyingGlass } from "@phosphor-icons/react";
+import { BellRinging, BookmarkSimple, MagnifyingGlass, Sparkle } from "@phosphor-icons/react";
 import { AiThinking } from "@/components/AiThinking/AiThinking";
 import { PersonRow } from "@/components/PersonRow/PersonRow";
 import { UpgradeCard } from "@/components/UpgradeCard/UpgradeCard";
-import { VacancyFilterChips } from "@/components/VacancyFilterChips/VacancyFilterChips";
 import { usePlan } from "@/hooks/useBilling";
 import { useSavedSearchMutations } from "@/hooks/useSavedSearches";
 import { useSearch } from "@/hooks/useSearch";
 import { useAISearchStore } from "@/stores/aiSearchStore";
 import styles from "./SearchAITab.module.scss";
 
-const SUGGESTION_KEYS = ["suggestion1", "suggestion2", "suggestion3", "suggestion4", "suggestion5"] as const;
+const SUGGESTION_KEYS = ["suggestion1", "suggestion2", "suggestion3", "suggestion4"] as const;
 
 export const SearchAITab = memo(function SearchAITab() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
   const query = useAISearchStore((s) => s.query);
   const setText = useAISearchStore((s) => s.setText);
   const expandedId = useAISearchStore((s) => s.expandedUserId);
   const setExpandedId = useAISearchStore((s) => s.setExpandedUserId);
-  const vacancyId = useAISearchStore((s) => s.vacancyId);
-  const setVacancyId = useAISearchStore((s) => s.setVacancyId);
   const searchNonce = useAISearchStore((s) => s.searchNonce);
   const submittedVacancyId = useAISearchStore((s) => s.submittedVacancyId);
-
-  // Hydrate vacancy filter from URL (e.g. "AI Match" button on a vacancy)
-  useEffect(() => {
-    const urlVacancy = searchParams.get("vacancy");
-    if (urlVacancy && urlVacancy !== vacancyId) setVacancyId(urlVacancy);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
 
   const { results, loading, ranking, aiLimitReached } = useSearch(query, {
     vacancyId: submittedVacancyId,
@@ -83,18 +72,23 @@ export const SearchAITab = memo(function SearchAITab() {
 
   return (
     <div className={styles.aiTab}>
-      <div className={styles.filtersWrap}>
-        <VacancyFilterChips vacancyId={vacancyId} onSelectVacancy={setVacancyId} />
-      </div>
-
       {showSuggestions && (
-        <div className={styles.suggestions}>
-          <span className={styles.suggestionsLabel}>{t("search.tryLabel")}</span>
-          {SUGGESTION_KEYS.map((key) => (
-            <button key={key} type="button" className={styles.suggestionChip} onClick={() => setText(t(`search.${key}`))}>
-              {t(`search.${key}`)}
-            </button>
-          ))}
+        <div className={styles.welcome}>
+          <div className={styles.hero}>
+            <span className={styles.heroIcon}>
+              <Sparkle size={26} weight="fill" />
+            </span>
+            <h1 className={styles.heroTitle}>{t("search.heroTitle")}</h1>
+            <p className={styles.heroText}>{t("search.heroText")}</p>
+          </div>
+          <div className={styles.suggestions}>
+            <span className={styles.suggestionsLabel}>{t("search.tryLabel")}</span>
+            {SUGGESTION_KEYS.map((key) => (
+              <button key={key} type="button" className={styles.suggestionChip} onClick={() => setText(t(`search.${key}`))}>
+                {t(`search.${key}`)}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

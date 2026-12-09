@@ -2,60 +2,49 @@
 @use "../../styles/mixins" as *;
 
 .search {
-  @include container;
   max-width: 900px;
   margin: 0 auto;
-  padding-top: $space10;
-  padding-bottom: $space10;
-
-  @include tablet {
-    padding: 0;
-    // --header-h is set dynamically via JS (ResizeObserver on the
-    // fixed PageHeader). Falls back to tabs + searchBar static height.
-    padding-top: var(--header-h, #{$mobileNavHeight + 48px});
-  }
+  // Fills the screen above the tab bar so an empty state can sit low, next to the field
+  min-height: calc(100dvh - #{$mobileNavHeight} - env(safe-area-inset-bottom, 0px));
+  padding-top: var(--sat);
+  display: flex;
+  flex-direction: column;
 }
 
 .content {
+  flex: 1;
   min-width: 0;
-  max-width: 900px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
-.aiToggle {
+// AI / people switch inside the search field
+.modes {
+  flex-shrink: 0;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: $radiusFull;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mode {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
   padding: 0;
+  border: none;
+  border-radius: 50%;
   background: transparent;
-  border: $borderWidth solid $glassBorder;
-  border-radius: $radiusFull;
-  color: $textSecondary;
+  color: $textMuted;
   cursor: pointer;
-  transition: all $transitionFast;
-
-  &:hover {
-    color: $accentPurple;
-    border-color: $accentPurple;
-    background: rgba(139, 92, 246, 0.08);
-  }
-
-  &:active {
-    transform: scale($pressScale);
-  }
+  transition: color $transitionFast, background $transitionFast;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.aiToggleActive {
-  background: linear-gradient(135deg, $accentPurple, $accentTeal);
-  border-color: transparent;
-  color: white;
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
-
-  &:hover {
-    color: white;
-    background: linear-gradient(135deg, $accentPurpleLight, $accentTeal);
-    border-color: transparent;
-  }
+.modeActive {
+  background: rgba(255, 132, 55, 0.16);
+  color: $accentPurple;
 }

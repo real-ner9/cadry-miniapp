@@ -89,7 +89,7 @@ test("people tab: keyword search", async ({ page }) => {
   await page.goto("/?tab=people");
   await waitForApp(page);
   await expect(page.locator("[data-user-id]").first()).toBeVisible();
-  const input = page.locator("input[type=text]").first();
+  const input = page.getByPlaceholder(t.search.peoplePlaceholder);
   await input.fill(SEED.searchName);
   await expect(page.getByText(SEED.searchFullName)).toBeVisible();
   await shot(page, "05-people");

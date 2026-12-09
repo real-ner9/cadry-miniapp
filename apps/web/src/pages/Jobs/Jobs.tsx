@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
-import { SearchBar } from "@/components/SearchBar/SearchBar";
+import { SearchDock } from "@/components/SearchDock/SearchDock";
 import { VacancyCard } from "@/components/VacancyCard/VacancyCard";
 import { FilterChips, type FilterChipItem } from "@/components/FilterChips/FilterChips";
 import { useVacancySearch } from "@/hooks/useVacancySearch";
@@ -64,12 +64,7 @@ export function Jobs() {
               <Plus size={22} weight="bold" />
             </PageHeader.IconButton>
           }
-          bottom={<SearchBar value={query} onChange={setQuery} placeholders={[t("jobs.placeholder1"), t("jobs.placeholder2")]} />}
         />
-      </div>
-
-      <div className={styles.filters}>
-        <FilterChips items={typeFilters} activeId={typeFilter} onSelect={setTypeFilter} />
       </div>
 
       {loading && results.length === 0 ? (
@@ -100,6 +95,14 @@ export function Jobs() {
           <span className={styles.spinner} />
         </div>
       )}
+
+      <SearchDock
+        value={query}
+        onChange={setQuery}
+        placeholder={t("jobs.placeholder1")}
+        clearLabel={t("common.clear")}
+        above={<FilterChips items={typeFilters} activeId={typeFilter} onSelect={setTypeFilter} />}
+      />
     </div>
   );
 }

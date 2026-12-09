@@ -1,9 +1,8 @@
-import { memo, useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { memo, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { PersonRow } from "@/components/PersonRow/PersonRow";
-import { VacancyFilterChips } from "@/components/VacancyFilterChips/VacancyFilterChips";
 import { usePeopleSearch } from "@/hooks/usePeopleSearch";
 import { useApplicants } from "@/hooks/useApplicants";
 import { usePlan } from "@/hooks/useBilling";
@@ -121,16 +120,7 @@ function ApplicantsList({ vacancyId }: { vacancyId: string }) {
   );
 }
 
-export const SearchPeopleTab = memo(function SearchPeopleTab({ query }: { query: string }) {
-  const [searchParams] = useSearchParams();
-  const [vacancyId, setVacancyId] = useState<string | null>(() => searchParams.get("vacancy"));
-
-  return (
-    <div className={styles.peopleTab}>
-      <div className={styles.filtersWrap}>
-        <VacancyFilterChips vacancyId={vacancyId} onSelectVacancy={setVacancyId} />
-      </div>
-      {vacancyId ? <ApplicantsList vacancyId={vacancyId} /> : <KeywordContent query={query} />}
-    </div>
-  );
+/** Everyone by keyword, or the applicants of the vacancy picked in the chips above the search field. */
+export const SearchPeopleTab = memo(function SearchPeopleTab({ query, vacancyId }: { query: string; vacancyId: string | null }) {
+  return <div className={styles.peopleTab}>{vacancyId ? <ApplicantsList vacancyId={vacancyId} /> : <KeywordContent query={query} />}</div>;
 });
