@@ -72,7 +72,17 @@ type Message struct {
 	Photo             []PhotoSize        `json:"photo,omitempty"`
 	VideoNote         *VideoNote         `json:"video_note,omitempty"`
 	Video             *Video             `json:"video,omitempty"`
+	Voice             *Attachment        `json:"voice,omitempty"`
+	Audio             *Attachment        `json:"audio,omitempty"`
+	Sticker           *Attachment        `json:"sticker,omitempty"`
+	Animation         *Attachment        `json:"animation,omitempty"`
+	Document          *Attachment        `json:"document,omitempty"`
 	SuccessfulPayment *SuccessfulPayment `json:"successful_payment,omitempty"`
+}
+
+// Attachment is any file the bot only needs to recognise, not read.
+type Attachment struct {
+	FileID string `json:"file_id"`
 }
 
 type CallbackQuery struct {

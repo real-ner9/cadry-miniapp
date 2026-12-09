@@ -21,6 +21,8 @@ type botStrings struct {
 	openApplicants, openSearch, needConsent                                                                          string
 	openVacancy, vacancyGone                                                                                         string
 	noteAsk, noteReplace, noteKeep, noteKept, noteGone, noteReplacing                                                string
+	// Small talk: canned lines for things people send the bot for no reason, one picked at random
+	noteCompliments, voiceReplies, photoReplies, stickerReplies, fileReplies []string
 	vacancyLink                                                                                                      func(title, location string) string
 	legal                                                                                                            func(privacyURL, termsURL string) string
 	accountDeleted                                                                                                   string
@@ -104,6 +106,29 @@ var botEN = &botStrings{
 	noteKept:       "OK, your profile keeps the video note it had.",
 	noteGone:       "I can't find that video note any more. Send it again.",
 	noteReplacing:  "Replacing the video note in your profile.",
+	noteCompliments: []string{
+		"Looking great! But what was that for?",
+		"Nice shot, the camera likes you. Why did you send it, though?",
+		"Ten out of ten. Still, I wasn't expecting a video note.",
+	},
+	voiceReplies: []string{
+		"Great voice, have a like. I can't listen to voice messages yet, though: I take video notes.",
+		"Liked it without listening, honestly. I don't do voice messages yet, send a video note instead.",
+		"A voice like that belongs on the radio. In here I only understand video notes.",
+	},
+	photoReplies: []string{
+		"Nice picture. If it's for your avatar, change it in the app: Profile → Edit.",
+		"Fire. I don't keep photos, though: the avatar is set in the app.",
+	},
+	stickerReplies: []string{
+		"Sticker noted.",
+		"Same to you. Shall we get back to work?",
+		"I'd answer with a sticker, but they only gave me text.",
+	},
+	fileReplies: []string{
+		"Got the file, but there's nothing I can do with it here. A resume is uploaded in the app: Profile → Edit.",
+		"Thanks, but files go into the app. Here I only take video notes.",
+	},
 	vacancyGone:    "This vacancy is no longer available.",
 	vacancyLink: func(title, location string) string {
 		if location != "" {
@@ -234,6 +259,29 @@ var botRU = &botStrings{
 	noteKept:       "Ок, в профиле остался прежний кружок.",
 	noteGone:       "Этот кружок уже не найти. Отправь его ещё раз.",
 	noteReplacing:  "Меняю кружок в профиле.",
+	noteCompliments: []string{
+		"Классно выглядишь! Но зачем это мне?",
+		"Отличный кадр, камера тебя любит. А зачем прислал-то?",
+		"Десять из десяти. Но кружок я сейчас не ждал.",
+	},
+	voiceReplies: []string{
+		"Голос огонь, держи лайк. Но голосовые я пока не слушаю: понимаю только кружки.",
+		"Лайкнул не слушая, честно. Голосовые пока не умею, лучше запиши кружок.",
+		"С таким голосом на радио. А тут я понимаю только кружки.",
+	},
+	photoReplies: []string{
+		"Красивое. Если это на аватарку, она меняется в приложении: Профиль → Редактировать.",
+		"Огонь. Но фото я не храню: аватарку ставят в приложении.",
+	},
+	stickerReplies: []string{
+		"Стикер принят к сведению.",
+		"И тебе того же. Вернёмся к работе?",
+		"Ответил бы стикером, но мне выдали только текст.",
+	},
+	fileReplies: []string{
+		"Файл получил, но тут мне с ним делать нечего. Резюме загружается в приложении: Профиль → Редактировать.",
+		"Спасибо, но файлы — это в приложение. Здесь я принимаю только кружки.",
+	},
 	vacancyGone:    "Эта вакансия больше недоступна.",
 	vacancyLink: func(title, location string) string {
 		if location != "" {

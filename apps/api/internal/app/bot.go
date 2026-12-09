@@ -1,6 +1,7 @@
 package app
 
 import (
+	"math/rand/v2"
 	"context"
 	"crypto/subtle"
 	"fmt"
@@ -278,9 +279,39 @@ func (b *Bot) onMessage(ctx context.Context, m *tg.Message) error {
 		return b.onVideoNote(ctx, m)
 	case m.Video != nil:
 		return b.reply(ctx, m, messagesFor(fromLanguage(m.From)).notVideoNote, nil)
+	case m.Voice != nil || m.Audio != nil:
+		return b.smallTalk(ctx, m, "👍", messagesFor(fromLanguage(m.From)).voiceReplies)
+	case len(m.Photo) > 0:
+		return b.smallTalk(ctx, m, "🔥", messagesFor(fromLanguage(m.From)).photoReplies)
+	case m.Sticker != nil || m.Animation != nil:
+		return b.smallTalk(ctx, m, "😁", messagesFor(fromLanguage(m.From)).stickerReplies)
+	case m.Document != nil:
+		return b.smallTalk(ctx, m, "👌", messagesFor(fromLanguage(m.From)).fileReplies)
 	}
 	language := fromLanguage(m.From)
 	return b.reply(ctx, m, messagesFor(language).fallback, b.app.openAppKeyboard(language, appButton{label: "openApp"}))
+}
+
+// smallTalk answers something sent for no reason: a reaction on the message
+// and one of a few canned lines. No AI behind it, on purpose.
+func (b *Bot) smallTalk(ctx context.Context, m *tg.Message, emoji string, lines []string) error {
+	b.react(ctx, m, emoji)
+	language := fromLanguage(m.From)
+	return b.reply(ctx, m, pick(lines), b.app.openAppKeyboard(language, appButton{label: "openApp"}))
+}
+
+// react puts an emoji on a message; decoration, so a failure is only logged.
+func (b *Bot) react(ctx context.Context, m *tg.Message, emoji string) {
+	if err := b.api.SetMessageReaction(ctx, m.Chat.ID, m.MessageID, emoji); err != nil {
+		slog.Debug("bot: reaction", "err", err)
+	}
+}
+
+func pick(lines []string) string {
+	if len(lines) == 0 {
+		return ""
+	}
+	return lines[rand.IntN(len(lines))]
 }
 
 func (b *Bot) onCallback(ctx context.Context, q *tg.CallbackQuery) error {
@@ -564,7 +595,8 @@ func (b *Bot) onVideoNote(ctx context.Context, m *tg.Message) error {
 	// not a new intro until they say so: people also send notes by mistake
 	if interview == nil && user.VideoNoteURL != nil && !b.expectsNote(m.From.ID) {
 		b.heldNotes.Store(m.From.ID, heldNote{note: note, chatID: m.Chat.ID, messageID: m.MessageID, at: time.Now()})
-		return b.reply(ctx, m, msgs.noteAsk, &tg.InlineKeyboardMarkup{InlineKeyboard: [][]tg.InlineKeyboardButton{{
+		b.react(ctx, m, "😍")
+		return b.reply(ctx, m, pick(msgs.noteCompliments)+"\n\n"+msgs.noteAsk, &tg.InlineKeyboardMarkup{InlineKeyboard: [][]tg.InlineKeyboardButton{{
 			{Text: msgs.noteReplace, CallbackData: noteReplaceData},
 			{Text: msgs.noteKeep, CallbackData: noteKeepData},
 		}}})

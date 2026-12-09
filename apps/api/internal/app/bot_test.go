@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -139,7 +140,7 @@ func TestBotOnboardingMessages(t *testing.T) {
 	fake.reset()
 	a.bot.handle(ctx, videoNote(tgID, "ru", "vn2", true))
 	again, _ := findUser(ctx, a.db, id)
-	if s := fake.sent(); len(s) != 1 || s[0]["text"] != botEN.noteAsk || !strings.Contains(markup(s[0]), noteReplaceData) ||
+	if s := fake.sent(); len(s) != 1 || !strings.HasSuffix(s[0]["text"].(string), "\n\n"+botEN.noteAsk) || len(fake.byMethod("setMessageReaction")) != 1 || !strings.Contains(markup(s[0]), noteReplaceData) ||
 		len(fake.byMethod("getFile")) != 0 || deref(again.VideoNoteURL) != deref(u.VideoNoteURL) {
 		t.Fatalf("unasked note: %v", s)
 	}
@@ -178,6 +179,14 @@ func TestBotOnboardingMessages(t *testing.T) {
 	}
 
 	// anything else gets the hint and the open-app button
+	fake.reset()
+	a.bot.handle(ctx, message(tgID, "ru", tg.Message{Text: "hello"}))
+	// a voice message gets a like and one of the canned lines
+	fake.reset()
+	a.bot.handle(ctx, message(tgID, "ru", tg.Message{Voice: &tg.Attachment{FileID: "voice1"}}))
+	if s, r := fake.sent(), fake.byMethod("setMessageReaction"); len(s) != 1 || !slices.Contains(botRU.voiceReplies, s[0]["text"].(string)) || len(r) != 1 {
+		t.Fatalf("voice: %v %v", s, r)
+	}
 	fake.reset()
 	a.bot.handle(ctx, message(tgID, "ru", tg.Message{Text: "hello"}))
 	if s := fake.sent(); s[0]["text"] != botRU.fallback {
