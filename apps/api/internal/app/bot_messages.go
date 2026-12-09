@@ -19,6 +19,8 @@ type botStrings struct {
 	newApplicantScored                                                                                               func(name, vacancy string, score int, reason string) string
 	savedSearchMatches                                                                                               func(query string, lines []string) string
 	openApplicants, openSearch, needConsent                                                                          string
+	openVacancy, vacancyGone                                                                                         string
+	vacancyLink                                                                                                      func(title, location string) string
 	legal                                                                                                            func(privacyURL, termsURL string) string
 	accountDeleted                                                                                                   string
 	profileHidden                                                                                                    func(contact string) string
@@ -45,6 +47,8 @@ func (m *botStrings) label(key string) string {
 		return m.openApplicants
 	case "openSearch":
 		return m.openSearch
+	case "openVacancy":
+		return m.openVacancy
 	}
 	return m.openApp
 }
@@ -92,6 +96,14 @@ var botEN = &botStrings{
 	},
 	openApplicants: "Open applicants",
 	openSearch:     "Open search",
+	openVacancy:    "Open the vacancy",
+	vacancyGone:    "This vacancy is no longer available.",
+	vacancyLink: func(title, location string) string {
+		if location != "" {
+			return fmt.Sprintf("Vacancy «%s», %s. Open it to read the details and apply.", title, location)
+		}
+		return fmt.Sprintf("Vacancy «%s». Open it to read the details and apply.", title)
+	},
 	needConsent:    "Open Cadry and accept the terms first, then send your video note.",
 	legal: func(privacyURL, termsURL string) string {
 		return fmt.Sprintf("Privacy policy: %s\nTerms of use: %s", privacyURL, termsURL)
@@ -208,6 +220,14 @@ var botRU = &botStrings{
 	},
 	openApplicants: "Открыть отклики",
 	openSearch:     "Открыть поиск",
+	openVacancy:    "Открыть вакансию",
+	vacancyGone:    "Эта вакансия больше недоступна.",
+	vacancyLink: func(title, location string) string {
+		if location != "" {
+			return fmt.Sprintf("Вакансия «%s», %s. Открой, чтобы прочитать подробности и откликнуться.", title, location)
+		}
+		return fmt.Sprintf("Вакансия «%s». Открой, чтобы прочитать подробности и откликнуться.", title)
+	},
 	needConsent:    "Сначала открой Cadry и прими условия, а потом отправь кружок.",
 	legal: func(privacyURL, termsURL string) string {
 		return fmt.Sprintf("Политика конфиденциальности: %s\nПользовательское соглашение: %s", privacyURL, termsURL)

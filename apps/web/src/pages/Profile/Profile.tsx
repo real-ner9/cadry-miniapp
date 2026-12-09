@@ -19,7 +19,8 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { goToBotChat, openTelegramLink } from "@/telegram/init";
+import { goToBotChat } from "@/telegram/init";
+import { useWriteTo } from "@/hooks/useWriteTo";
 import { useAuthStore } from "@/stores/authStore";
 import { ReportButton } from "@/components/ReportButton/ReportButton";
 import styles from "./Profile.module.scss";
@@ -31,6 +32,7 @@ export function Profile() {
   const goBack = useBackNavigation("/");
   const authUser = useAuthStore((s) => s.user);
   const { has } = usePlan();
+  const { write, sheet: writeSheet } = useWriteTo();
 
   const isOwn = !paramId || paramId === authUser?.id;
   const apiUrl = isOwn ? "/me/profile" : `/users/${paramId}`;
@@ -139,7 +141,7 @@ export function Profile() {
               variant="primary"
               size="md"
               disabled={!profile.tgUsername}
-              onClick={() => profile.tgUsername && openTelegramLink(`https://t.me/${profile.tgUsername}`)}
+              onClick={() => profile.tgUsername && write(profile.tgUsername)}
             >
               <PaperPlaneTilt size={16} weight="fill" /> {t("profile.writeInTelegram")}
             </Button>
@@ -191,6 +193,7 @@ export function Profile() {
       )}
 
       {!isOwn && <ReportButton targetType="user" targetId={profile.id} />}
+      {writeSheet}
     </div>
   );
 }

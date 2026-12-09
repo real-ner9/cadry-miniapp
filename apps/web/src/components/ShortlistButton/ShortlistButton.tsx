@@ -31,7 +31,7 @@ export function ShortlistButton({ candidateId, stage, variant = "icon", classNam
         disabled={pending}
       >
         <BookmarkSimple size={18} weight={saved ? "fill" : "regular"} />
-        {saved ? t(`shortlist.stages.${stage}`) : t("shortlist.add")}
+        {saved ? t("shortlist.saved") : t("shortlist.add")}
       </button>
     );
   }
@@ -43,7 +43,7 @@ export function ShortlistButton({ candidateId, stage, variant = "icon", classNam
       onClick={handleClick}
       disabled={pending}
       aria-label={saved ? t("shortlist.remove") : t("shortlist.add")}
-      title={saved ? t(`shortlist.stages.${stage}`) : t("shortlist.add")}
+      title={saved ? t("shortlist.saved") : t("shortlist.add")}
     >
       <BookmarkSimple size={22} weight={saved ? "fill" : "regular"} />
     </button>

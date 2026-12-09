@@ -346,7 +346,9 @@ func (a *App) handleApply(w http.ResponseWriter, r *http.Request) {
 	}
 	// Scoring and the owner's bot message run after the response; applying stays instant
 	aiAllowed := a.aiEnabled(r)
-	background(r, "new application follow-up", func(ctx context.Context) error { return a.onNewApplication(ctx, vacancyID, me, aiAllowed) })
+	background(r, "new application follow-up", func(ctx context.Context) error {
+		return a.onNewApplication(a.quietIfTest(ctx, r), vacancyID, me, aiAllowed)
+	})
 	ok(w, types.ApplyResult{Applied: true, ApplicationCount: count})
 }
 
@@ -432,7 +434,7 @@ func (a *App) handleDevAnswers(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	if err := a.submitInterview(ctx, appID, a.aiEnabled(r)); err != nil {
+	if err := a.submitInterview(a.quietIfTest(ctx, r), appID, a.aiEnabled(r)); err != nil {
 		panic(err)
 	}
 	okNull(w)

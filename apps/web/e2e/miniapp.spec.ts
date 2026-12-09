@@ -107,7 +107,7 @@ test("other user's profile: video intro, telegram button, resume", async ({ page
   await expect(page.getByRole("heading", { name: SEED.candidateName })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(1);
   await expect(page.getByRole("button", { name: new RegExp(t.profile.writeInTelegram) })).toBeEnabled();
-  await expect(page.getByRole("button", { name: /Избранное|В избранное|Интервью|Новый|Оффер|Связались|Отказ/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: new RegExp(`^(${t.shortlist.add}|${t.shortlist.saved})$`) })).toBeVisible();
   await shot(page, "06-profile-other");
 
   await page.getByRole("link", { name: t.profile.resume }).click();
@@ -280,19 +280,26 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
   await cleanup();
 });
 
-test("shortlist: stages and removal", async ({ page, request }) => {
+test("shortlist: a plain list, write about a vacancy, removal", async ({ page, request }) => {
   await ensureShortlist(request, 2);
   await page.goto("/shortlist");
   await waitForApp(page);
   await expect(page.locator("header").getByText(t.shortlist.title)).toBeVisible();
-  const selects = page.locator("select");
-  await expect(selects.first()).toBeVisible();
-  const before = await selects.count();
-  await selects.first().selectOption("offer");
-  await expect(selects.first()).toHaveValue("offer");
+  // no stages to manage: people, a message button and the bookmark
+  await expect(page.locator("select")).toHaveCount(0);
+  const bookmarks = page.getByRole("button", { name: t.shortlist.remove });
+  await expect(bookmarks.first()).toBeVisible();
+  const before = await bookmarks.count();
   await shot(page, "14-shortlist");
-  await page.getByRole("button", { name: t.shortlist.remove }).first().click();
-  await expect(selects).toHaveCount(before - 1);
+  // the dev account owns vacancies, so writing first asks which one it is about
+  await page.getByRole("button", { name: t.shortlist.write }).first().click();
+  const sheet = page.getByRole("dialog", { name: t.write.title });
+  await expect(sheet.getByRole("button", { name: t.write.plain })).toBeVisible();
+  await shot(page, "14-shortlist-write");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await bookmarks.first().click();
+  await expect(bookmarks).toHaveCount(before - 1);
 });
 
 test("report: a profile complaint goes through", async ({ page }) => {

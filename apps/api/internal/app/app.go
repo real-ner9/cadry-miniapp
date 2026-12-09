@@ -117,6 +117,17 @@ func (a *App) aiEnabled(r *http.Request) bool {
 	return true
 }
 
+// quiet marks work started by test traffic (X-Cadry-No-AI in dev): the bot
+// sends no notifications for it, so test runs don't message the dev account.
+type quietKey struct{}
+
+func (a *App) quietIfTest(ctx context.Context, r *http.Request) context.Context {
+	if a.cfg.AllowUnsignedInitData && r.Header.Get("X-Cadry-No-AI") == "1" {
+		return context.WithValue(ctx, quietKey{}, true)
+	}
+	return ctx
+}
+
 func contextWithUser(r *http.Request, id string) context.Context {
 	return context.WithValue(r.Context(), ctxKey{}, id)
 }

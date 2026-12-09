@@ -166,6 +166,7 @@ func (b *Bot) webhook(w http.ResponseWriter, r *http.Request) {
 
 var (
 	webLoginStart = regexp.MustCompile(`^login_([A-Za-z0-9_-]{20,40})$`)
+	vacancyStart  = regexp.MustCompile(`^v_([a-z0-9]{10,40})$`)
 	webLoginData  = regexp.MustCompile(`^wl:([A-Za-z0-9_-]{20,40})$`)
 	modData       = regexp.MustCompile(`^mod:([hk]):([uv]):(.+)$`)
 )
@@ -287,6 +288,19 @@ func (b *Bot) onStart(ctx context.Context, m *tg.Message, arg string) error {
 		return b.reply(ctx, m, msgs.webLoginConfirm, &tg.InlineKeyboardMarkup{InlineKeyboard: [][]tg.InlineKeyboardButton{{
 			{Text: msgs.webLoginButton, CallbackData: "wl:" + match[1]},
 		}}})
+	}
+	// t.me/<bot>?start=v_<id>: a vacancy someone sent in a chat
+	if match := vacancyStart.FindStringSubmatch(arg); match != nil {
+		var title, location string
+		err := b.app.db.QueryRow(ctx, `SELECT v."title", coalesce(v."location", '') FROM "Vacancy" v JOIN "User" u ON u."id" = v."userId"
+			WHERE v."id" = $1 AND `+visibleVacancySQL, match[1]).Scan(&title, &location)
+		if isNoRows(err) {
+			return b.reply(ctx, m, msgs.vacancyGone, b.app.openAppKeyboard(language, appButton{label: "openApp"}))
+		}
+		if err != nil {
+			return err
+		}
+		return b.reply(ctx, m, msgs.vacancyLink(title, location), b.app.openAppKeyboard(language, appButton{label: "openVacancy", path: "/vacancy/" + match[1]}))
 	}
 	// The greeting: the banner, what Cadry is, the app button and "How it works"
 	keyboard := b.app.openAppKeyboard(language, appButton{label: "openApp"})
@@ -606,7 +620,7 @@ func (b *Bot) saveInterviewAnswer(ctx context.Context, userID string, it *active
 // notifyUser messages a user from the bot, with a button into the app. Best
 // effort: people who never started the bot or blocked it just don't get it.
 func (a *App) notifyUser(ctx context.Context, telegramID int64, language string, text func(*botStrings) string, button *appButton) {
-	if a.bot == nil {
+	if a.bot == nil || ctx.Value(quietKey{}) != nil {
 		return
 	}
 	language = lang(language)

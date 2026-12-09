@@ -95,6 +95,9 @@ afterAll(async () => {
   for (const id of createdVacancies)
     await call("DELETE", `/vacancies/${id}`, undefined, ann.token);
   await call("DELETE", `/shortlist/${CANDIDATE_ID}`, undefined, ann.token);
+  // the throwaway accounts go too, so they don't linger in the dev lists
+  await call("DELETE", "/me", undefined, ann.token);
+  await call("DELETE", "/me", undefined, bob.token);
 });
 
 describe("public", () => {

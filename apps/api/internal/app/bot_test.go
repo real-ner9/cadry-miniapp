@@ -78,6 +78,13 @@ func TestBotOnboardingMessages(t *testing.T) {
 		t.Fatalf("start again: %v", s)
 	}
 
+	// a vacancy link from a chat that points at nothing says so instead of greeting
+	fake.reset()
+	a.bot.handle(ctx, command(tgID, "ru", "/start v_nosuchvacancy000"))
+	if s := fake.sent(); len(s) != 1 || s[0]["text"] != botRU.vacancyGone {
+		t.Fatalf("vacancy link: %v", s)
+	}
+
 	// "How it works" (the button and /about) explains the flow with the workspace link
 	fake.reset()
 	a.bot.handle(ctx, callback(tgID, "about"))
