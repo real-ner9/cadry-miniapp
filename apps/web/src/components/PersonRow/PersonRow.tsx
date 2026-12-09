@@ -84,10 +84,13 @@ export function PersonRow({
     }
   };
 
-  const handleViewProfile = (e: React.MouseEvent) => {
+  const handleViewProfile = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     onClick?.();
   };
+
+  // In an expandable row a tap opens the details; the face and the name are the way to the profile
+  const profileLink = expandable && onClick ? { onClick: handleViewProfile, role: "link", tabIndex: 0 } : {};
 
   const topSkills = user.skills?.slice(0, 5) ?? [];
   const resumePreview = fullUser?.resumeText
@@ -102,13 +105,15 @@ export function PersonRow({
       onClick={handleClick}
     >
       <div className={styles.mainContent}>
-        <div className={styles.avatar}>
+        <div className={`${styles.avatar} ${expandable ? styles.link : ""}`} {...profileLink} aria-label={expandable ? displayName : undefined}>
           <Avatar src={user.thumbnailUrl ?? user.videoNoteThumbUrl} name={displayName} size="lg" />
         </div>
 
         <div className={styles.info}>
           <div className={styles.titleRow}>
-            <span className={styles.username}>{displayName}</span>
+            <span className={`${styles.username} ${expandable ? styles.link : ""}`} {...profileLink}>
+              {displayName}
+            </span>
             {user.title && (
               <>
                 <span className={styles.separator}>·</span>
@@ -136,10 +141,11 @@ export function PersonRow({
           {badge && <span className={styles.badge}>{badge}</span>}
         </div>
 
-        {showShortlist && <ShortlistButton candidateId={user.id} stage={user.shortlist?.stage} />}
+        <div className={styles.side}>
+          {showShortlist && <ShortlistButton candidateId={user.id} stage={user.shortlist?.stage} />}
 
-        {expandable && (
-          <motion.div
+          {expandable && (
+            <motion.div
             className={styles.chevron}
             animate={{ rotate: isExpanded ? 180 : 0 }}
             transition={{ duration: 0.2 }}
@@ -147,8 +153,9 @@ export function PersonRow({
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
               <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </motion.div>
-        )}
+            </motion.div>
+          )}
+        </div>
       </div>
 
       <AnimatePresence>

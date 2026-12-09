@@ -83,6 +83,10 @@ test("AI match: results with score, expand, shortlist bookmark", async ({ page }
   } else {
     await expect(row.getByRole("button", { name: t.shortlist.remove })).toBeVisible();
   }
+
+  // The face and the name lead to the profile; the rest of the row only opens the details
+  await row.getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/user\//);
 });
 
 test("people tab: keyword search", async ({ page }) => {

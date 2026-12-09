@@ -40,6 +40,32 @@
     padding: $space3;
     gap: $space2;
   }
+
+  // A tall row (name, title, score, skills): the face and the controls stay at the top
+  .expandable & {
+    align-items: flex-start;
+  }
+}
+
+// Bookmark and chevron, level with the avatar
+.side {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 48px;
+
+  .expandable & {
+    height: 56px;
+  }
+}
+
+.link {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    opacity: 0.7;
+  }
 }
 
 .avatar {
