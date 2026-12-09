@@ -75,6 +75,7 @@ func (a *App) routes(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /api/vacancies", a.handleListVacancies)
 	mux.HandleFunc("POST /api/vacancies", a.auth(a.handleCreateVacancy))
+	mux.HandleFunc("GET /api/vacancies/matching", a.auth(a.handleMatchingVacancies))
 	mux.HandleFunc("GET /api/vacancies/{id}", a.handleGetVacancy)
 	mux.HandleFunc("PATCH /api/vacancies/{id}", a.auth(a.handleUpdateVacancy))
 	mux.HandleFunc("DELETE /api/vacancies/{id}", a.auth(a.handleDeleteVacancy))

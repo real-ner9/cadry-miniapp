@@ -10,6 +10,33 @@
   padding-top: var(--header-h, #{$mobileNavHeight});
 }
 
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  gap: $space2;
+  padding: $space4 $space4 $space1;
+}
+
+.sectionIcon {
+  align-self: center;
+  flex-shrink: 0;
+  color: $accentPurple;
+}
+
+.sectionTitle {
+  flex-shrink: 0;
+  font-size: $fontSize16;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.sectionHint {
+  min-width: 0;
+  font-size: $fontSize12;
+  color: $textMuted;
+  @include truncate(1);
+}
+
 .list {
   display: flex;
   flex-direction: column;

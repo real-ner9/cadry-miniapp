@@ -287,6 +287,17 @@ describe("search", () => {
       ),
     ).toBe(true);
   });
+
+  it("matching vacancies name the viewer's skills and skip their own", async () => {
+    const r = await call("GET", "/vacancies/matching", undefined, dev.token);
+    expect(r.status).toBe(200);
+    expect(r.json.data.vacancies.length).toBeLessThanOrEqual(5);
+    for (const v of r.json.data.vacancies) {
+      expect(v.userId).not.toBe(dev.user.id);
+      expect(Array.isArray(v.matched)).toBe(true);
+      expect(v.author.id).toBeTruthy();
+    }
+  });
 });
 
 describe("shortlist", () => {

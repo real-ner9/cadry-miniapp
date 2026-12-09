@@ -11,7 +11,7 @@
   flex-direction: column;
 }
 
-// Nothing asked yet: a greeting in the middle, examples low, next to the field
+// Nothing asked yet: a greeting in the middle of the screen
 .welcome {
   flex: 1;
   display: flex;
@@ -55,38 +55,6 @@
   font-size: $fontSize14;
   line-height: 1.5;
   color: $textSecondary;
-}
-
-.suggestions {
-  display: flex;
-  flex-direction: column;
-  gap: $space2;
-}
-
-.suggestionsLabel {
-  font-size: $fontSize12;
-  color: $textMuted;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: $space1;
-}
-
-.suggestionChip {
-  background: $bgSurface;
-  border: $borderWidth solid $glassBorder;
-  border-radius: $radiusLg;
-  padding: $space3 $space4;
-  font-size: $fontSize14;
-  font-family: $fontFamily;
-  color: $textSecondary;
-  cursor: pointer;
-  text-align: left;
-  transition: border-color $transitionFast, color $transitionFast;
-
-  &:active {
-    border-color: $glassBorderHover;
-    color: $textPrimary;
-  }
 }
 
 .banner {

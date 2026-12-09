@@ -8,7 +8,7 @@
   z-index: 90;
   padding: $space6 $space3 $space2;
   // The list fades out under the field instead of being cut by a hard edge
-  background: linear-gradient(to top, $bgBase 0%, $bgBase 62%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0, $bgBase #{$space6});
   pointer-events: none;
 }
 

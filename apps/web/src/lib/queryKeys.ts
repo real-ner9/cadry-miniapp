@@ -15,6 +15,7 @@ export const queryKeys = {
     all: ["search"] as const,
     people: (q: string) => ["search", "people", q] as const,
     ai: (q: string) => ["search", "ai", q] as const,
+    matchingVacancies: ["search", "vacancies", "matching"] as const,
     vacancies: (q: string, type?: string | null) =>
       type ? (["search", "vacancies", q, type] as const) : (["search", "vacancies", q] as const),
   },

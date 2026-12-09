@@ -69,6 +69,11 @@ export interface VacancySearchResult extends Vacancy {
   author: VacancyAuthor;
 }
 
+/** A vacancy that fits the viewer's profile, with the skills of theirs it names. */
+export interface VacancyMatch extends VacancySearchResult {
+  matched: string[];
+}
+
 export interface VacancySearchResponse {
   vacancies: VacancySearchResult[];
   total: number;

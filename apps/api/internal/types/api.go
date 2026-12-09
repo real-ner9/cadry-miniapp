@@ -142,6 +142,12 @@ type VacancySearchResult struct {
 	Author VacancyAuthor `json:"author"`
 }
 
+// VacancyMatch is a vacancy that fits the viewer's profile, with the skills of theirs it names.
+type VacancyMatch struct {
+	VacancySearchResult
+	Matched []string `json:"matched"`
+}
+
 // InterviewInfo is set when applying starts an interview in the bot.
 type InterviewInfo struct {
 	BotURL    *string `json:"botUrl"`

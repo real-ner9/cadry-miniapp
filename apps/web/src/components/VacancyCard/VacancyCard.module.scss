@@ -153,3 +153,23 @@
   @include truncate(3);
 }
 
+
+.matched {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space2;
+  margin-bottom: $space3;
+}
+
+.matchedSkill {
+  display: inline-flex;
+  align-items: center;
+  gap: $space1;
+  padding: 2px $space2;
+  border-radius: $radiusFull;
+  background: rgba(255, 132, 55, 0.12);
+  color: $accentPurple;
+  font-size: $fontSize12;
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -11,14 +11,11 @@ import { useSearch } from "@/hooks/useSearch";
 import { useAISearchStore } from "@/stores/aiSearchStore";
 import styles from "./SearchAITab.module.scss";
 
-const SUGGESTION_KEYS = ["suggestion1", "suggestion2", "suggestion3", "suggestion4"] as const;
-
 export const SearchAITab = memo(function SearchAITab() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
   const query = useAISearchStore((s) => s.query);
-  const setText = useAISearchStore((s) => s.setText);
   const expandedId = useAISearchStore((s) => s.expandedUserId);
   const setExpandedId = useAISearchStore((s) => s.setExpandedUserId);
   const searchNonce = useAISearchStore((s) => s.searchNonce);
@@ -49,7 +46,7 @@ export const SearchAITab = memo(function SearchAITab() {
   );
 
   const hasSearched = searchNonce > 0;
-  const showSuggestions = !hasSearched && !query;
+  const showWelcome = !hasSearched && !query;
 
   const handleSave = () => {
     if (!has("savedSearches")) {
@@ -72,7 +69,7 @@ export const SearchAITab = memo(function SearchAITab() {
 
   return (
     <div className={styles.aiTab}>
-      {showSuggestions && (
+      {showWelcome && (
         <div className={styles.welcome}>
           <div className={styles.hero}>
             <span className={styles.heroIcon}>
@@ -80,14 +77,6 @@ export const SearchAITab = memo(function SearchAITab() {
             </span>
             <h1 className={styles.heroTitle}>{t("search.heroTitle")}</h1>
             <p className={styles.heroText}>{t("search.heroText")}</p>
-          </div>
-          <div className={styles.suggestions}>
-            <span className={styles.suggestionsLabel}>{t("search.tryLabel")}</span>
-            {SUGGESTION_KEYS.map((key) => (
-              <button key={key} type="button" className={styles.suggestionChip} onClick={() => setText(t(`search.${key}`))}>
-                {t(`search.${key}`)}
-              </button>
-            ))}
           </div>
         </div>
       )}
