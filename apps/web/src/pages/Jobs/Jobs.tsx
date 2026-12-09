@@ -10,6 +10,8 @@ import { useVacancySearch } from "@/hooks/useVacancySearch";
 import { useApiQuery } from "@/hooks/useApiQuery";
 import { queryKeys } from "@/lib/queryKeys";
 import type { VacancySearchResult } from "@cadry/types";
+import { AiThinking } from "@/components/AiThinking/AiThinking";
+import { VacancyListSkeleton } from "@/components/VacancyCard/VacancyCardSkeleton";
 import styles from "./Jobs.module.scss";
 
 const TYPE_IDS = ["fulltime", "parttime", "contract", "freelance"] as const;
@@ -27,6 +29,13 @@ export function Jobs() {
   const list = [...fitting, ...results.filter((v) => !fittingIds.has(v.id))];
   // The order is not known until the fitting ones arrive; wait instead of reshuffling the list under the finger
   const ordering = matchingLoading && !query.trim() && !typeFilter;
+  // A short wait shows the cards' outlines; a long one (the model is reading vacancies) says what is going on
+  const [slowOrdering, setSlowOrdering] = useState(false);
+  useEffect(() => {
+    if (!ordering) return setSlowOrdering(false);
+    const timer = setTimeout(() => setSlowOrdering(true), 700);
+    return () => clearTimeout(timer);
+  }, [ordering]);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -78,11 +87,14 @@ export function Jobs() {
         />
       </div>
 
-      {ordering || (loading && list.length === 0) ? (
+      {ordering && slowOrdering ? (
+        // Picking what suits the profile takes the model a few seconds the first time
+        <div className={styles.thinking}>
+          <AiThinking fill title={t("jobs.matching")} steps={[t("jobs.matchStep1"), t("jobs.matchStep2"), t("jobs.matchStep3")]} hint={t("jobs.matchHint")} />
+        </div>
+      ) : ordering || (loading && list.length === 0) ? (
         <div className={styles.list}>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className={styles.skeleton} />
-          ))}
+          <VacancyListSkeleton count={4} author />
         </div>
       ) : list.length > 0 ? (
         <div className={styles.list}>

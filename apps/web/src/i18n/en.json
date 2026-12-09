@@ -126,6 +126,11 @@
     "noApplicants": "No applicants yet"
   },
   "jobs": {
+    "matching": "Picking vacancies for you…",
+    "matchStep1": "Looking at your stack…",
+    "matchStep2": "Reading the newest vacancies…",
+    "matchStep3": "Putting the fitting ones first…",
+    "matchHint": "It only takes this long the first time",
     "typeTitle": "Employment type",
     "title": "Jobs",
     "placeholder1": "Search vacancies",

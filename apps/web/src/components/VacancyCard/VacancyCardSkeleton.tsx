@@ -1,30 +1,36 @@
 import { Skeleton } from "@/components/Skeleton/Skeleton";
 import styles from "./VacancyCard.module.scss";
 
-export function VacancyCardSkeleton() {
+/** The card's own outline while it loads; `author` adds the row the jobs feed shows above the title. */
+export function VacancyCardSkeleton({ author = false }: { author?: boolean }) {
   return (
-    <div className={styles.card} aria-hidden="true">
-      <div className={styles.header}>
-        <Skeleton width="55%" height={18} />
-        <Skeleton width={72} height={22} radius="sm" />
-      </div>
+    <div className={`${styles.card} ${styles.skeletonCard}`} aria-hidden="true">
+      {author && (
+        <div className={styles.authorRow}>
+          <Skeleton width={32} height={32} radius="circle" />
+          <div className={styles.authorInfo}>
+            <Skeleton width={120} height={13} radius="full" />
+            <Skeleton width={84} height={11} radius="full" style={{ marginTop: 6 }} />
+          </div>
+        </div>
+      )}
+      <Skeleton width="62%" height={18} radius="full" />
+      <Skeleton width={96} height={22} radius="sm" />
       <div>
-        <Skeleton width="100%" height={12} style={{ marginBottom: 6 }} />
-        <Skeleton width="90%" height={12} style={{ marginBottom: 6 }} />
-        <Skeleton width="70%" height={12} />
+        <Skeleton width="100%" height={12} radius="full" style={{ marginBottom: 8 }} />
+        <Skeleton width="78%" height={12} radius="full" />
       </div>
-      <div className={styles.meta}>
-        <Skeleton width={120} height={13} />
-      </div>
+      <Skeleton width={110} height={12} radius="full" />
     </div>
   );
 }
 
-export function VacancyListSkeleton({ count = 3 }: { count?: number }) {
+/** A few cards that fade out down the list, so it reads as "more is coming", not as a wall of blocks. */
+export function VacancyListSkeleton({ count = 3, author = false }: { count?: number; author?: boolean }) {
   return (
     <>
       {Array.from({ length: count }).map((_, i) => (
-        <VacancyCardSkeleton key={i} />
+        <VacancyCardSkeleton key={i} author={author} />
       ))}
     </>
   );

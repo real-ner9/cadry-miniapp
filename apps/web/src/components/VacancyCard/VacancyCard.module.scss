@@ -153,3 +153,35 @@
   @include truncate(3);
 }
 
+// Loading: each next card is fainter and its shimmer starts a beat later
+.skeletonCard {
+  pointer-events: none;
+
+  > * {
+    flex-shrink: 0;
+  }
+
+  &:nth-child(2) {
+    opacity: 0.7;
+
+    span {
+      animation-delay: 0.15s;
+    }
+  }
+
+  &:nth-child(3) {
+    opacity: 0.45;
+
+    span {
+      animation-delay: 0.3s;
+    }
+  }
+
+  &:nth-child(n + 4) {
+    opacity: 0.22;
+
+    span {
+      animation-delay: 0.45s;
+    }
+  }
+}

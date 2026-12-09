@@ -9,6 +9,9 @@ interface SkeletonProps {
   style?: CSSProperties;
 }
 
+// CSS module class names are camelCase only here, so the radius is mapped, not built from the prop
+const RADIUS = { sm: "radiusSm", md: "radiusMd", lg: "radiusLg", full: "radiusFull", circle: "radiusCircle" } as const;
+
 export function Skeleton({
   width,
   height,
@@ -16,7 +19,7 @@ export function Skeleton({
   className,
   style,
 }: SkeletonProps) {
-  const classes = [styles.skeleton, styles[`radius_${radius}`], className]
+  const classes = [styles.skeleton, styles[RADIUS[radius]], className]
     .filter(Boolean)
     .join(" ");
   return (
