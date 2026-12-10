@@ -231,7 +231,7 @@
     "write": "Message",
     "answer": "Reply to the request",
     "title": "Contact request · {{name}}",
-    "hint": "Telegram usernames stay hidden until the person agrees. They get this message in the bot and decide whether to reply.",
+    "hint": "The message arrives in the bot. If they reply, the Telegram chat opens.",
     "about": "Which vacancy it is about",
     "noVacancy": "No vacancy",
     "placeholder": "A few words: who you are and what you offer",
