@@ -63,13 +63,25 @@ export function SwipeTabs({ tabs, active, onChange, children }: SwipeTabsProps) 
   const live = useRef({ tabs, onChange, active });
   live.current = { tabs, onChange, active };
 
-  const slider = useMemo(
-    () =>
-      createSlider(
+  const slider = useMemo(() => {
+    const made: Slider = createSlider(
         count - 1,
         (pos) => {
           const { bar, strip } = parts.current;
-          if (strip) strip.style.transform = `translate3d(${(-pos * 100) / count}%, 0, 0)`;
+          if (strip) {
+            strip.style.transform = `translate3d(${(-pos * 100) / count}%, 0, 0)`;
+            // The tab it is heading to takes touches from the moment it sets off; React says the same at rest
+            const target = made.target();
+            if (strip.dataset.aimed !== String(target)) {
+              strip.dataset.aimed = String(target);
+              for (let i = 0; i < strip.children.length; i++) {
+                const panel = strip.children[i] as HTMLElement;
+                panel.inert = i !== target;
+                if (i === target) panel.removeAttribute("aria-hidden");
+                else panel.setAttribute("aria-hidden", "true");
+              }
+            }
+          }
           if (!bar) return;
           const within = Math.min(count - 1, Math.max(0, pos));
           // Where the underline is, and how much of the highlight each tab has: the styles do the rest
@@ -84,9 +96,9 @@ export function SwipeTabs({ tabs, active, onChange, children }: SwipeTabsProps) 
           const tab = live.current.tabs[index];
           if (tab && tab.id !== live.current.active) live.current.onChange(tab.id);
         },
-      ),
-    [count],
-  );
+      );
+    return made;
+  }, [count]);
   useEffect(() => () => slider.destroy(), [slider]);
 
   // `active` was changed from outside (a link, a restored state): show it, unless this is the slider's own doing
@@ -172,8 +184,9 @@ function Panels({ className }: { className?: string }) {
   const max = tabs.length - 1;
   useEffect(() => {
     if (!viewport.current) return;
-    // Out of tabs in that direction: the drag belongs to whatever pager this one sits in
-    return attachSwipe(viewport.current, slider, max, (direction) => (direction > 0 ? slider.pos() < max - 0.02 : slider.pos() > 0.02));
+    // Out of tabs in that direction: the drag belongs to whatever pager this one sits in. Judged by the tab it
+    // is heading to, not where it is this instant: a second swipe made while the first is still landing goes on
+    return attachSwipe(viewport.current, slider, max, (direction) => (direction > 0 ? slider.target() < max : slider.target() > 0));
   }, [slider, max]);
   const width = `${100 / tabs.length}%`;
   return (

@@ -14,16 +14,37 @@ const MAX = 3;
 interface PagerState {
   /** A pager is on the screen (the route is one of the tab bar's) */
   mounted: boolean;
-  /** The tab screen shown, as of the last rest */
+  /** The tab screen shown, as of the last rest. Kept when the pager is gone: it is the tab a page inside was opened from */
   pane: number;
+  /** A tab screen has been shown in this session, so `pane` is a real answer */
+  seen: boolean;
 }
-export const usePager = create<PagerState>(() => ({ mounted: false, pane: 0 }));
+export const usePager = create<PagerState>(() => ({ mounted: false, pane: 0, seen: false }));
 
 type Part = "root" | "strip" | "lens" | "bar";
 const el: Partial<Record<Part, HTMLElement | null>> = {};
 let lensHeld = false;
 let lit = -1;
 let rested: ((pane: number) => void) | null = null;
+let aimed = -1;
+
+/**
+ * The screen the pager is heading to is the one that takes touches, from the
+ * moment it sets off, not from when it arrives: a second swipe made while the
+ * first is still landing has to reach what is on that screen (the home
+ * screen's own tabs). React sets the same attributes when it hears of the
+ * rest; in between they are written here.
+ */
+function aim(target: number) {
+  if (target === aimed || !el.strip) return;
+  aimed = target;
+  for (let i = 0; i < el.strip.children.length; i++) {
+    const pane = el.strip.children[i] as HTMLElement;
+    pane.inert = i !== target;
+    if (i === target) pane.removeAttribute("aria-hidden");
+    else pane.setAttribute("aria-hidden", "true");
+  }
+}
 
 /** Which item of the tab bar is lit: an attribute the bar's CSS reads, not React state. */
 function light(index: number) {
@@ -37,6 +58,7 @@ const slider = createSlider(
   (pos) => {
     // In shares of the strip's own width (four screens), so nothing depends on a measured size
     if (el.strip) el.strip.style.transform = `translate3d(${-pos * 25}%, 0, 0)`;
+    aim(slider.target());
     if (lensHeld) return;
     const within = Math.min(MAX, Math.max(0, pos));
     if (el.lens) el.lens.style.transform = `translate3d(${within * 100}%, 0, 0)`;
@@ -57,9 +79,10 @@ export const pager = {
   register(part: Part, node: HTMLElement | null) {
     el[part] = node;
     if (part === "root") {
-      usePager.setState({ mounted: !!node });
+      usePager.setState(node ? { mounted: true, seen: true } : { mounted: false });
       if (!node) slider.destroy();
     }
+    if (part === "strip") aimed = -1;
     if (node) slider.refresh();
   },
   /** Called every time movement comes to rest: the place to change the address. */

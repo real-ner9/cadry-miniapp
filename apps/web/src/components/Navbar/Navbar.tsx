@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { BookmarkSimple, Briefcase, MagnifyingGlass, User } from "@phosphor-icons/react";
 import { hapticFeedback } from "@tma.js/sdk-react";
-import { NAV_PATHS, isTabPath, navIndex } from "@/lib/tabNav";
+import { NAV_PATHS, guessTab, isTabPath } from "@/lib/tabNav";
 import { pager, usePager } from "@/lib/pager";
 import styles from "./Navbar.module.scss";
 
@@ -44,7 +44,9 @@ export function Navbar() {
   const { pathname } = useLocation();
   const paged = usePager((s) => s.mounted);
   const pane = usePager((s) => s.pane);
-  const current = paged ? pane : navIndex(pathname);
+  const seen = usePager((s) => s.seen);
+  // A page inside a tab (a vacancy, someone's profile, settings) keeps the tab it was opened from lit
+  const current = paged || (seen && !isTabPath(pathname)) ? pane : guessTab(pathname);
   const barRef = useRef<HTMLElement>(null);
   const lensRef = useRef<HTMLSpanElement>(null);
   const press = useRef<{ x: number; id: number; dragging: boolean; over: number } | null>(null);
@@ -160,10 +162,9 @@ export function Navbar() {
     >
       <span ref={lensRef} className={styles.lens} aria-hidden="true" />
       {ITEMS.map(({ label, Icon, activeWeight }, i) => (
-        <NavLink
+        <Link
           key={label}
           to={NAV_PATHS[i]}
-          end={i === 0}
           className={styles.item}
           aria-label={t(label)}
           aria-current={i === current ? "page" : undefined}
@@ -177,7 +178,7 @@ export function Navbar() {
           {/* Both faces of the icon are there; which shows is decided by the bar's data-lit */}
           <Icon size={26} weight="regular" className={styles.iconOff} />
           <Icon size={26} weight={activeWeight} className={styles.iconOn} />
-        </NavLink>
+        </Link>
       ))}
     </nav>
   );

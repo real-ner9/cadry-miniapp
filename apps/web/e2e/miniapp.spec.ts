@@ -181,6 +181,9 @@ test("jobs: filter, detail, apply toggle", async ({ page }) => {
 
   await page.getByRole("button").filter({ hasText: "QA-инженер" }).first().click();
   await expect(page).toHaveURL(/\/vacancy\//);
+  // A vacancy is still the jobs tab: the bar keeps it lit
+  await expect(page.getByRole("link", { name: t.nav.jobs })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation")).toHaveAttribute("data-lit", "1");
   const apply = page.getByRole("button", { name: t.jobs.apply, exact: true });
   await apply.click();
   await expect(page.getByRole("button", { name: t.jobs.applied })).toBeVisible();
@@ -412,11 +415,23 @@ test("swipes walk the tab bar's screens, the home tabs included", async ({ page 
     await wait(450);
     await flick(1);
     seen.push(await rest());
+    // From jobs two swipes back in a row: the first lands on the home screen, the second, made while it is
+    // still landing, already belongs to the home screen's own tabs (people search → AI match)
+    await flick(1);
+    await wait(70);
+    await flick(1);
+    await wait(700);
+    seen.push(`${await rest()} ${[...document.querySelectorAll('[role="tab"]')].findIndex((tab) => tab.getAttribute("aria-current") === "true")}`);
+    // And forward twice: the home tabs are out of tabs after the first, so the second goes on to jobs
+    await flick(-1);
+    await wait(70);
+    await flick(-1);
+    seen.push(await rest());
     counting = false;
     frames.shift();
     return { seen, slow: frames.filter((f) => f > 34).length, frames: frames.length };
   });
-  expect(rapid.seen).toEqual(["/profile profile", "/profile profile", "/jobs jobs", "/jobs jobs"]);
+  expect(rapid.seen).toEqual(["/profile profile", "/profile profile", "/jobs jobs", "/jobs jobs", "/ home 0", "/jobs jobs"]);
   expect(rapid.frames).toBeGreaterThan(60);
   // A frame of 34 ms is two missed in a row at 60 a second
   expect(rapid.slow).toBeLessThanOrEqual(2);
