@@ -110,7 +110,7 @@ function ApplicantsList({ vacancyId }: { vacancyId: string }) {
             score={a.aiScored ? a.score || undefined : undefined}
             note={a.aiScored ? a.matchReason : undefined}
             badge={a.answers.length > 0 ? t("interview.answersBadge", { count: a.answers.length }) : undefined}
-            onClick={() => navigate(a.answers.length > 0 ? `/vacancy/${vacancyId}/applicant/${a.userId}` : `/user/${a.userId}`)}
+            onClick={() => navigate(a.answers.length > 0 ? `/vacancy/${vacancyId}/applicant/${a.userId}` : `/user/${a.userId}?vacancy=${vacancyId}`)}
           />
         ))}
       </div>

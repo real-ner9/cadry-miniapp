@@ -84,7 +84,7 @@ export function Compare() {
                     key={r.userId}
                     type="button"
                     className={`${styles.rankRow} ${i === 0 ? styles.first : ""}`}
-                    onClick={() => navigate(`/user/${r.userId}`)}
+                    onClick={() => navigate(`/user/${r.userId}${vacancyId ? `?vacancy=${vacancyId}` : ""}`)}
                   >
                     <span className={styles.rank}>{r.rank}</span>
                     <Avatar src={person?.thumbnailUrl ?? person?.videoNoteThumbUrl ?? null} name={name} size="md" />

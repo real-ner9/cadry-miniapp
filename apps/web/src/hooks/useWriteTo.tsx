@@ -26,9 +26,13 @@ export interface WritePerson {
  *   The person had applied to the sender's vacancy? Then contacts open at once
  *   and the chat follows.
  *
+ * `aboutVacancyId` is the vacancy the person was found through (a search by
+ * that vacancy, its applicants): then nothing is asked, the message is about
+ * it. Pages get it from the `vacancy` parameter of the address.
+ *
  * Render `sheet` once on the page and call `write(person)`.
  */
-export function useWriteTo() {
+export function useWriteTo(aboutVacancyId?: string | null) {
   const { t } = useTranslation();
   const me = useAuthStore((s) => s.user);
   const { data: vacancies } = useApiQuery<Vacancy[]>(queryKeys.vacancies.byUser(me?.id ?? ""), `/vacancies?userId=${me?.id}`, {
@@ -46,6 +50,8 @@ export function useWriteTo() {
 
   const write = (person: WritePerson) => {
     if (!person.tgUsername) return setAsking({ id: person.id, name: person.name });
+    const about = aboutVacancyId ? vacancies?.find((v) => v.id === aboutVacancyId) : undefined;
+    if (about) return openChat(person.tgUsername, about);
     if (vacancies?.length && config?.botUrl) return setChatWith(person.tgUsername);
     openChat(person.tgUsername, undefined);
   };
@@ -66,7 +72,7 @@ export function useWriteTo() {
         }
         onClose={() => setChatWith(null)}
       />
-      <ContactSheet person={asking} vacancies={vacancies ?? []} onOpened={openChat} onClose={() => setAsking(null)} />
+      <ContactSheet person={asking} vacancies={vacancies ?? []} aboutVacancyId={aboutVacancyId} onOpened={openChat} onClose={() => setAsking(null)} />
     </>
   );
 

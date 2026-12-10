@@ -31,6 +31,8 @@ interface CandidatePanelProps {
   reason?: string;
   details?: MatchDetails;
   answers?: InterviewAnswer[];
+  /** The vacancy this candidate is looked at for: "write" is about it without asking */
+  vacancyId?: string;
   onClose?: () => void;
 }
 
@@ -46,6 +48,7 @@ export function CandidatePanel({
   reason,
   details,
   answers = [],
+  vacancyId,
   onClose,
 }: CandidatePanelProps) {
   const { t } = useTranslation();
@@ -54,7 +57,7 @@ export function CandidatePanel({
     `/users/${userId}`,
   );
   const { upsert, remove, pending } = useShortlistMutations();
-  const { write, sheet: writeSheet } = useWriteTo();
+  const { write, sheet: writeSheet } = useWriteTo(vacancyId);
   const [tab, setTab] = useState<Tab>(
     answers.length > 0 ? "answers" : "profile",
   );

@@ -16,6 +16,8 @@ interface ContactSheetProps {
   person: { id: string; name: string } | null;
   /** The sender's own vacancies: the request can be about one of them. */
   vacancies: Vacancy[];
+  /** The vacancy the person was found through: chosen from the start */
+  aboutVacancyId?: string | null;
   /** Contacts opened at once (the person had applied): go to the chat. */
   onOpened: (username: string, vacancy: Vacancy | undefined) => void;
   onClose: () => void;
@@ -25,7 +27,7 @@ interface ContactSheetProps {
  * Asking someone to open contacts. Their Telegram username stays hidden until
  * they agree; the bot shows them this message with "Reply" and "Not interested".
  */
-export function ContactSheet({ person, vacancies, onOpened, onClose }: ContactSheetProps) {
+export function ContactSheet({ person, vacancies, aboutVacancyId, onOpened, onClose }: ContactSheetProps) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const upgradeOnLimit = useUpgradeRedirect();
@@ -39,7 +41,8 @@ export function ContactSheet({ person, vacancies, onOpened, onClose }: ContactSh
   useEffect(() => {
     if (!person) return;
     setShown(person);
-    setVacancyId(vacancies.length === 1 ? vacancies[0].id : null);
+    const about = aboutVacancyId && vacancies.some((v) => v.id === aboutVacancyId) ? aboutVacancyId : null;
+    setVacancyId(about ?? (vacancies.length === 1 ? vacancies[0].id : null));
     setMessage("");
     setSent(false);
     setError(null);

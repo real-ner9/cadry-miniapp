@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, Desktop, PaperPlaneTilt, Plus, ShieldCheck, Sparkle, Clock, ChatsCircle } from "@phosphor-icons/react";
 import type { ApiResponse, ContactRequest, ContactResult, Plan, ProfileViewsSummary, User, Vacancy } from "@cadry/types";
@@ -41,7 +41,9 @@ export function Profile() {
   const goBack = useBackNavigation("/");
   const authUser = useAuthStore((s) => s.user);
   const { has } = usePlan();
-  const { write, sheet: writeSheet } = useWriteTo();
+  // Opened from a search by a vacancy or from its applicants: "write" is about that vacancy
+  const [searchParams] = useSearchParams();
+  const { write, sheet: writeSheet } = useWriteTo(searchParams.get("vacancy"));
 
   const isOwn = !paramId || paramId === authUser?.id;
   const apiUrl = isOwn ? "/me/profile" : `/users/${paramId}`;

@@ -281,7 +281,7 @@ export const SearchAITab = memo(function SearchAITab() {
                   availability: result.user.availability,
                   resumeText: result.user.resumeText,
                 }}
-                onClick={() => navigate(`/user/${result.userId}`)}
+                onClick={() => navigate(`/user/${result.userId}${submittedVacancyId ? `?vacancy=${submittedVacancyId}` : ""}`)}
               />
             ))}
           </div>

@@ -58,7 +58,7 @@ export function ApplicantAnswers() {
           </section>
         ))}
 
-        <Button variant="secondary" onClick={() => navigate(`/user/${applicant.userId}`)}>
+        <Button variant="secondary" onClick={() => navigate(`/user/${applicant.userId}?vacancy=${vacancyId}`)}>
           {t("interview.openProfile")}
         </Button>
       </div>

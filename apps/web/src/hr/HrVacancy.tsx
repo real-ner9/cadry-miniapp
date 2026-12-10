@@ -182,6 +182,7 @@ export function HrVacancy() {
               score={selected.aiScored ? selected.score : undefined}
               reason={selected.aiScored ? selected.matchReason : undefined}
               answers={selected.answers}
+              vacancyId={id}
               onClose={() => setSelectedId(null)}
             />
           ) : (
