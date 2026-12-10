@@ -4,12 +4,23 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
+  bottom: calc($tabBarSpace + env(safe-area-inset-bottom, 0px));
   z-index: 90;
   padding: $space6 $space3 $space2;
   // The list fades out under the field instead of being cut by a hard edge
   background: linear-gradient(to bottom, transparent 0, $bgBase #{$space6});
   pointer-events: none;
+
+  // The tab bar floats under the field: the list must not show again in the gap around it
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: calc($tabBarSpace + env(safe-area-inset-bottom, 0px));
+    background: $bgBase;
+  }
 }
 
 .field {

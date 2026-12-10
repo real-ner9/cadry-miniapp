@@ -79,6 +79,9 @@ $bpWide: 1280px;
 // Layout
 $navbarHeight: 64px;
 $mobileNavHeight: 56px;
+// The floating tab bar: its own height, and the room pages leave for it above the bottom safe area
+$tabBarHeight: 60px;
+$tabBarSpace: 76px;
 $maxWidth: 1200px;
 $sidebarWidth: 280px;
 $sideNavWidth: 72px;

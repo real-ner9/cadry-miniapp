@@ -1,11 +1,11 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { MobileHeader } from "@/components/MobileHeader/MobileHeader";
 import { Search } from "@/pages/Search/Search";
 import { Jobs } from "@/pages/Jobs/Jobs";
 import { Shortlist } from "@/pages/Shortlist/Shortlist";
 import { Profile } from "@/pages/Profile/Profile";
-import { NAV_PATHS, navIndex } from "@/lib/tabNav";
+import { NAV_PATHS, isTabPath, navIndex } from "@/lib/tabNav";
 import { pager, usePager, type Axis } from "@/lib/pager";
 import { useAISearchStore } from "@/stores/aiSearchStore";
 import { ScreenContext, type Screen } from "./scope";
@@ -62,19 +62,16 @@ const PANES = [
  * last tab it moves on to the next screen.
  *
  * This is the element of the routes "/", "/jobs", "/shortlist" and "/profile".
- * The route follows the pager (it changes when a move comes to rest) and the
- * pager follows the route (a link, the back button). Movement itself is in
- * lib/pager and never goes through React.
+ * The address follows the pager (it is rewritten when movement comes to rest)
+ * and the pager follows the router (a link, the back button). Movement itself
+ * is in lib/pager and never goes through React.
  */
 export function TabPager() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { key: routeKey } = useLocation();
   const mode = useAISearchStore((s) => s.mode);
   const rootRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const pane = usePager((s) => s.pane);
-  const live = useRef({ pathname, navigate });
-  live.current = { pathname, navigate };
 
   // The screen asked for is drawn first; the rest follow a moment later so they don't hold up the first paint
   const [all, setAll] = useState(false);
@@ -87,41 +84,51 @@ export function TabPager() {
     pager.jump({ o: Math.max(0, navIndex(window.location.pathname)), h: useAISearchStore.getState().mode === "people" ? 1 : 0 });
     pager.register("strip", stripRef.current);
     pager.register("root", rootRef.current);
-    pager.onSettle((axis, index) => {
-      if (axis === "h") {
-        useAISearchStore.getState().setMode(index === 1 ? "people" : "ai");
-      } else if (live.current.pathname !== NAV_PATHS[index]) {
-        live.current.navigate(NAV_PATHS[index]);
+    pager.onRest((at) => {
+      const search = useAISearchStore.getState();
+      const mode = at.h === 1 ? "people" : "ai";
+      if (search.mode !== mode) search.setMode(mode);
+      // The address follows without going through the router: a navigation re-renders every screen, and
+      // which one is shown is the pager's business anyway. The router hears of it the next time it navigates
+      const path = NAV_PATHS[at.o];
+      if (isTabPath(window.location.pathname) && window.location.pathname !== path) {
+        window.history.replaceState(window.history.state, "", path);
       }
     });
     const onResize = () => pager.resize();
     window.addEventListener("resize", onResize);
     return () => {
       window.removeEventListener("resize", onResize);
-      pager.onSettle(null);
+      pager.onRest(null);
       pager.register("strip", null);
       pager.register("root", null);
     };
   }, []);
 
-  // The route or the home tab changed by something other than the pager: show it
+  // The router went somewhere (a link, the back button): show that screen. The address in the window is the
+  // truth here, the router's own may be behind (see onRest). Never while the pager itself is moving
   useLayoutEffect(() => {
-    const want = { o: Math.max(0, navIndex(pathname)), h: mode === "people" ? 1 : 0 };
-    const heading = pager.target();
-    if (heading.o !== want.o) pager.jump({ o: want.o });
-    if (heading.h !== want.h) pager.jump({ h: want.h });
-  }, [pathname, mode]);
+    if (pager.busy()) return;
+    const want = Math.max(0, navIndex(window.location.pathname));
+    if (pager.target().o !== want) pager.jump({ o: want });
+  }, [routeKey]);
+  // The home tab was set from outside (a link with ?tab=)
+  useLayoutEffect(() => {
+    if (pager.busy()) return;
+    const want = mode === "people" ? 1 : 0;
+    if (pager.target().h !== want) pager.jump({ h: want });
+  }, [mode]);
 
   // The gesture: a finger dragging sideways moves the home tabs or the screens
   useEffect(() => {
     const root = rootRef.current!;
-    let touch: { x: number; y: number; axis: Axis | null; base: number; lastX: number; lastAt: number; speed: number } | null = null;
+    let touch: { x: number; y: number; axis: Axis | null; base: number; from: number; lastX: number; lastAt: number; speed: number } | null = null;
 
     const onStart = (e: TouchEvent) => {
       touch = null;
       if (e.touches.length !== 1 || ownsSwipe(e.target, root)) return;
       const t = e.touches[0];
-      touch = { x: t.clientX, y: t.clientY, axis: null, base: 0, lastX: t.clientX, lastAt: e.timeStamp, speed: 0 };
+      touch = { x: t.clientX, y: t.clientY, axis: null, base: 0, from: 0, lastX: t.clientX, lastAt: e.timeStamp, speed: 0 };
     };
 
     const onMove = (e: TouchEvent) => {
@@ -140,6 +147,8 @@ export function TabPager() {
         const onHome = at.o < 0.02;
         touch.axis = onHome && (dx > 0 || at.h < 0.98) ? "h" : "o";
         touch.base = at[touch.axis];
+        // Caught mid-flight, the screen it was flying to is the one this drag starts from
+        touch.from = pager.target()[touch.axis];
         // The drag counts from where it was recognised, so the screen does not jump by the first few pixels
         touch.x = t.clientX;
         pager.grab(touch.axis);
@@ -160,15 +169,15 @@ export function TabPager() {
       const t = touch;
       touch = null;
       if (!t?.axis) return;
-      const at = pager.position()[t.axis];
+      const at = pager.heldAt();
       // A finger that stopped before lifting is not flicking
       const stale = e ? e.timeStamp - t.lastAt > 90 : true;
       const speed = stale ? 0 : -t.speed / pager.width();
       // A flick turns the page however short, but not a twitch of a few pixels
       const flick = Math.abs(at - t.base) > 0.06 ? speed : 0;
-      const to = flick > FLICK ? Math.floor(at) + 1 : flick < -FLICK ? Math.ceil(at) - 1 : Math.round(at);
-      // No further than the neighbour of where the drag began
-      const next = Math.min(Math.round(t.base) + 1, Math.max(Math.round(t.base) - 1, to));
+      const to = flick > FLICK ? Math.floor(at + 0.5) + 1 : flick < -FLICK ? Math.ceil(at - 0.5) - 1 : Math.round(at);
+      // One screen per swipe: no further than the neighbour of the one the drag began from
+      const next = Math.min(t.from + 1, Math.max(t.from - 1, to));
       pager.release(t.axis, next, speed * 1000);
     };
     const onCancel = () => onEnd();
@@ -189,7 +198,7 @@ export function TabPager() {
     <div ref={rootRef} className={styles.pager} data-tab-pager="">
       <div ref={stripRef} className={styles.strip}>
         {PANES.map((p, i) => (
-          <section key={p.name} className={styles.pane} data-pane={p.name} data-active={i === pane ? "" : undefined} inert={i !== pane}>
+          <section key={p.name} className={styles.pane} data-pane={p.name} data-active={i === pane ? "" : undefined} inert={i !== pane} aria-hidden={i !== pane || undefined}>
             {(all || i === pane) && (
               <Pane name={p.name} scroll={p.scroll}>
                 {p.element}

@@ -24,7 +24,7 @@ $dockSpace: 96px;
 // The last message stops above the field and the tab bar, not under them
 .end {
   height: 1px;
-  scroll-margin-bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px) + #{$dockSpace});
+  scroll-margin-bottom: calc($tabBarSpace + env(safe-area-inset-bottom, 0px) + #{$dockSpace});
 }
 
 .turn {
@@ -314,7 +314,7 @@ $dockSpace: 96px;
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
+  bottom: calc($tabBarSpace + env(safe-area-inset-bottom, 0px));
   z-index: 90;
   padding: $space6 $space3 $space2;
   background: linear-gradient(to bottom, transparent 0, $bgBase #{$space6});

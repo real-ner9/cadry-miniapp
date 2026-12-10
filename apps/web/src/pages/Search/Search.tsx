@@ -24,7 +24,7 @@ function HomeTab({ name, active, children }: { name: string; active: boolean; ch
   const scroller = useRef<HTMLDivElement>(null);
   const screen = useMemo<Screen>(() => ({ header: name, scroller }), [name]);
   return (
-    <div ref={scroller} className={styles.tab} data-active={active ? "" : undefined} data-pane-scroller="" inert={!active}>
+    <div ref={scroller} className={styles.tab} data-active={active ? "" : undefined} data-pane-scroller="" inert={!active} aria-hidden={!active || undefined}>
       <ScreenContext.Provider value={screen}>{children}</ScreenContext.Provider>
     </div>
   );

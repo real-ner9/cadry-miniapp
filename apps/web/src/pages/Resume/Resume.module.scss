@@ -41,7 +41,7 @@
 
 // On a phone the sheet runs almost edge to edge: every pixel of width is letter size.
 .viewer {
-  --pdf-bar-bottom: calc(#{$mobileNavHeight} + env(safe-area-inset-bottom, 0px) + #{$space4});
+  --pdf-bar-bottom: calc(#{$tabBarSpace} + env(safe-area-inset-bottom, 0px) + #{$space4});
 
   @include tablet {
     margin: 0 calc(6px - #{$space4});

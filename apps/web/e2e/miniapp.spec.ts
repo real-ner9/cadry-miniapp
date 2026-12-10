@@ -354,6 +354,74 @@ test("swipes walk the tab bar's screens, the home tabs included", async ({ page 
   await swipe(-25);
   await expect(activeTab(t.search.tabPeople)).toBeVisible();
 
+  // Swipes in quick succession, each begun while the screen is still flying: every one counts, none is
+  // undone when the address catches up. Frames are counted alongside: the pager must not drop any
+  const rapid = await page.evaluate(async () => {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    const root = document.querySelector("[data-tab-pager]")!;
+    const flick = async (dir: 1 | -1) => {
+      const target = document.querySelector("[data-pane][data-active]")!;
+      const from = dir < 0 ? 300 : 20;
+      const touch = (x: number) => new Touch({ identifier: 1, target, clientX: x, clientY: 300 });
+      const fire = (type: string, x: number, down = true) =>
+        root.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down ? [touch(x)] : [], changedTouches: [touch(x)] }));
+      fire("touchstart", from);
+      for (let i = 1; i <= 5; i++) {
+        fire("touchmove", from + dir * 28 * i);
+        await frame();
+      }
+      fire("touchend", from + dir * 140, false);
+    };
+    const rest = async () => {
+      for (let i = 0; i < 200 && root.hasAttribute("data-moving"); i++) await wait(20);
+      await wait(100);
+      return `${location.pathname} ${document.querySelector<HTMLElement>("[data-pane][data-active]")!.dataset.pane}`;
+    };
+    const frames: number[] = [];
+    let last = performance.now();
+    let counting = true;
+    const count = (now: number) => {
+      frames.push(now - last);
+      last = now;
+      if (counting) requestAnimationFrame(count);
+    };
+    requestAnimationFrame(count);
+
+    const seen: string[] = [];
+    // people → jobs → favourites → profile, without a pause
+    await flick(-1);
+    await wait(70);
+    await flick(-1);
+    await wait(70);
+    await flick(-1);
+    seen.push(await rest());
+    // back one and forward again straight away
+    await flick(1);
+    await wait(50);
+    await flick(-1);
+    seen.push(await rest());
+    // forward... there is nothing, then two back in a row
+    await flick(1);
+    await wait(90);
+    await flick(1);
+    seen.push(await rest());
+    // one swipe, a pause long enough for the address to change, and back
+    await flick(-1);
+    await wait(450);
+    await flick(1);
+    seen.push(await rest());
+    counting = false;
+    frames.shift();
+    return { seen, slow: frames.filter((f) => f > 34).length, frames: frames.length };
+  });
+  expect(rapid.seen).toEqual(["/profile profile", "/profile profile", "/jobs jobs", "/jobs jobs"]);
+  expect(rapid.frames).toBeGreaterThan(60);
+  // A frame of 34 ms is two missed in a row at 60 a second
+  expect(rapid.slow).toBeLessThanOrEqual(2);
+  await swipe(200);
+  await expect(activeTab(t.search.tabPeople)).toBeVisible();
+
   // The tab bar: press, drag along it and let go on another item
   const bar = page.getByRole("navigation");
   const box = (await bar.boundingBox())!;

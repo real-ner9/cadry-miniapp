@@ -7,7 +7,7 @@
   margin: 0 auto;
   height: 100%;
   // The tab bar lies over the bottom of the pane
-  padding-bottom: calc(#{$mobileNavHeight} + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(#{$tabBarSpace} + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
 }

@@ -10,7 +10,7 @@
 .body {
   display: flex;
   flex: 1;
-  padding-bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc($tabBarSpace + env(safe-area-inset-bottom, 0px));
 }
 
 .bodyNoNav {

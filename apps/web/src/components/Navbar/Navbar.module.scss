@@ -1,70 +1,105 @@
+@use "sass:math";
 @use "../../styles/variables" as *;
 
-.bottomNav {
-  display: flex;
+// A glass capsule floating over the bottom of the screen, the way iOS 26 tab bars sit
+.bar {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  // Extend down by the safe-area-inset so the frosted glass covers the
-  // home-indicator zone.
-  height: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: rgba(13, 13, 13, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   z-index: 100;
-  // The bar takes sideways drags itself: the highlight follows the finger
+  display: flex;
+  width: min(calc(100% - 44px), 360px);
+  height: $tabBarHeight;
+  margin-left: calc(min(calc(100% - 44px), 360px) / -2);
+  padding: 0;
+  border-radius: math.div($tabBarHeight, 2);
+  background: rgba(34, 34, 36, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  // The bar takes sideways drags itself: the lens follows the finger
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-// The highlight under the current item: a flat, quiet tile the width of an item.
-// lib/pager slides it with the screens; under a dragging finger the bar moves it itself
-.pill {
+// The lens over the current item. This box is an item wide and only moves; the glass is its ::before,
+// which swells when the bar is pressed
+.lens {
   position: absolute;
   top: 0;
   left: 0;
   width: 25%;
-  height: $mobileNavHeight;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 100%;
   pointer-events: none;
   will-change: transform;
-  transition: opacity 0.2s ease;
 
   &::before {
     content: "";
-    width: 58px;
-    height: 38px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.07);
+    position: absolute;
+    inset: 4px;
+    border-radius: math.div($tabBarHeight - 8px, 2);
+    background: rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1.2, 0.36, 1),
+      background 0.2s ease,
+      box-shadow 0.2s ease;
   }
 }
 
-.pillHidden {
+.bar[data-lit="-1"] .lens {
   opacity: 0;
 }
 
-.bottomTab {
-  position: relative;
-  flex: 1;
-  -webkit-tap-highlight-color: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+// Pressed: the lens lifts off the bar, larger and brighter, like a drop of glass under the finger
+.pressed .lens::before {
+  transform: scale(1.16, 1.22);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 22px rgba(0, 0, 0, 0.4);
 }
 
-.bottomTabInner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: $radiusMd;
+.item {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
   color: $textMuted;
-  transition: color $transitionFast;
+  -webkit-tap-highlight-color: transparent;
+
+  svg {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.16s ease,
+      transform 0.2s ease;
+  }
+}
+
+.iconOn {
+  opacity: 0;
+  color: $textPrimary;
+}
+
+// Which item is lit is an attribute lib/pager writes, so lighting one costs no render
+@for $i from 0 through 3 {
+  .bar[data-lit="#{$i}"] .item:nth-of-type(#{$i + 1}) {
+    .iconOn {
+      opacity: 1;
+    }
+    .iconOff {
+      opacity: 0;
+    }
+  }
+
+  .pressed[data-lit="#{$i}"] .item:nth-of-type(#{$i + 1}) svg {
+    transform: scale(1.1);
+  }
 }
