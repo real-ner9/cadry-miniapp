@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Flag } from "@phosphor-icons/react";
 import { REPORT_REASONS, type ReportReason, type ReportTarget } from "@cadry/types";
+import { BottomSheet } from "@/components/BottomSheet/BottomSheet";
 import { Button } from "@/components/Button/Button";
 import { apiFetch } from "@/lib/api";
 import styles from "./ReportButton.module.scss";
 
-/** "Report" link + dialog with reasons; the report goes to moderators in the bot. */
+/** "Report" link + a sheet with reasons; the report goes to moderators in the bot. */
 export function ReportButton({ targetType, targetId }: { targetType: ReportTarget; targetId: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -15,12 +15,14 @@ export function ReportButton({ targetType, targetId }: { targetType: ReportTarge
   const [comment, setComment] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  const close = () => {
-    setOpen(false);
+  // Cleared on opening, not on closing: the sheet still shows its content while it slides away
+  const show = () => {
     setReason(null);
     setComment("");
     setStatus("idle");
+    setOpen(true);
   };
+  const close = () => setOpen(false);
 
   const send = async () => {
     if (!reason) return;
@@ -38,62 +40,44 @@ export function ReportButton({ targetType, targetId }: { targetType: ReportTarge
 
   return (
     <>
-      <button type="button" className={styles.trigger} onClick={() => setOpen(true)}>
+      <button type="button" className={styles.trigger} onClick={show}>
         <Flag size={14} />
         {t(targetType === "user" ? "report.profile" : "report.vacancy")}
       </button>
 
-      {open &&
-        createPortal(
-          <div className={styles.overlay}>
-            <div className={styles.backdrop} onClick={close} />
-            <div className={styles.card} role="dialog" aria-modal="true" aria-labelledby="report-title">
-              {status === "sent" ? (
-                <>
-                  <h3 id="report-title" className={styles.title}>
-                    {t("report.sentTitle")}
-                  </h3>
-                  <p className={styles.text}>{t("report.sentText")}</p>
-                  <Button variant="secondary" onClick={close}>
-                    {t("common.close")}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <h3 id="report-title" className={styles.title}>
-                    {t("report.title")}
-                  </h3>
-                  <div className={styles.reasons} role="radiogroup">
-                    {REPORT_REASONS.map((r) => (
-                      <label key={r} className={`${styles.reason} ${reason === r ? styles.selected : ""}`}>
-                        <input type="radio" name="report-reason" checked={reason === r} onChange={() => setReason(r)} />
-                        {t(`report.reasons.${r}`)}
-                      </label>
-                    ))}
-                  </div>
-                  <textarea
-                    className={styles.comment}
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    placeholder={t("report.comment")}
-                    maxLength={500}
-                    rows={3}
-                  />
-                  {status === "error" && <p className={styles.error}>{t("common.error")}</p>}
-                  <div className={styles.actions}>
-                    <Button variant="secondary" onClick={close}>
-                      {t("common.cancel")}
-                    </Button>
-                    <Button variant="primary" disabled={!reason || status === "sending"} onClick={send}>
-                      {t("report.send")}
-                    </Button>
-                  </div>
-                </>
-              )}
+      <BottomSheet open={open} onClose={close} title={t(status === "sent" ? "report.sentTitle" : "report.title")}>
+        {status === "sent" ? (
+          <div className={styles.form}>
+            <p className={styles.text}>{t("report.sentText")}</p>
+            <Button variant="secondary" onClick={close}>
+              {t("common.close")}
+            </Button>
+          </div>
+        ) : (
+          <div className={styles.form}>
+            <div className={styles.reasons} role="radiogroup">
+              {REPORT_REASONS.map((r) => (
+                <label key={r} className={`${styles.reason} ${reason === r ? styles.selected : ""}`}>
+                  <input type="radio" name="report-reason" checked={reason === r} onChange={() => setReason(r)} />
+                  {t(`report.reasons.${r}`)}
+                </label>
+              ))}
             </div>
-          </div>,
-          document.body,
+            <textarea
+              className={styles.comment}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder={t("report.comment")}
+              maxLength={500}
+              rows={3}
+            />
+            {status === "error" && <p className={styles.error}>{t("common.error")}</p>}
+            <Button variant="primary" disabled={!reason || status === "sending"} onClick={send}>
+              {t("report.send")}
+            </Button>
+          </div>
         )}
+      </BottomSheet>
     </>
   );
 }

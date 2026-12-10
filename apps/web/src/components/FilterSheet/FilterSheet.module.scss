@@ -1,58 +1,12 @@
 @use "../../styles/variables" as *;
 @use "../../styles/mixins" as *;
 
-.wrap {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-}
-
-.sheet {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  max-height: 75dvh;
-  display: flex;
-  flex-direction: column;
-  padding: $space2 $space3 calc($space4 + env(safe-area-inset-bottom, 0px));
-  background: $bgElevated;
-  border: $borderWidth solid $glassBorder;
-  border-bottom: none;
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
-  touch-action: none;
-}
-
-.grabber {
-  align-self: center;
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.title {
-  padding: $space4 $space2 $space3;
-  font-size: $fontSize18;
-  font-weight: 700;
-  color: $textPrimary;
-}
-
+// The sheet's body has side padding of its own; the rows reach a little further out
 .options {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  overflow-y: auto;
-  touch-action: pan-y;
+  margin: 0 (-$space1);
 }
 
 .option {

@@ -1,49 +1,13 @@
 @use "../../styles/variables" as *;
 @use "../../styles/mixins" as *;
 
-.wrap {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-}
-
-.sheet {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  max-height: 88dvh;
-  overflow-y: auto;
+.content {
   display: flex;
   flex-direction: column;
   gap: $space3;
-  padding: $space2 $space4 calc($space4 + env(safe-area-inset-bottom, 0px));
-  background: $bgElevated;
-  border: $borderWidth solid $glassBorder;
-  border-bottom: none;
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
 }
 
-.grabber {
-  align-self: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.title {
-  margin-top: $space2;
+.doneTitle {
   font-size: $fontSize18;
   font-weight: 700;
   line-height: 1.25;

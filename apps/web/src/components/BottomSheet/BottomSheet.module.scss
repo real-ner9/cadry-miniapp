@@ -57,7 +57,7 @@
   justify-content: space-between;
   gap: $space3;
   min-height: 44px;
-  padding: $space1 $space4 $space2 $space5;
+  padding: $space1 $space4 $space2;
   touch-action: none;
 }
 
@@ -65,7 +65,9 @@
   min-width: 0;
   font-size: $fontSize18;
   font-weight: 700;
+  line-height: 1.25;
   color: $textPrimary;
+  text-wrap: balance;
 }
 
 .close {
@@ -99,4 +101,16 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+.bodyWithFooter {
+  padding-bottom: $space4;
+}
+
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  gap: $space2;
+  padding: $space3 $space4 calc(env(safe-area-inset-bottom, 0px) + #{$space4});
+  border-top: $borderWidth solid $glassBorder;
 }

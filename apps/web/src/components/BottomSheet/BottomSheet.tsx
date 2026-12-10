@@ -38,6 +38,8 @@ interface BottomSheetProps {
   title?: string;
   /** Named for screen readers when there is no title */
   ariaLabel?: string;
+  /** Pinned under the scrolling body: the buttons that apply what was chosen */
+  footer?: ReactNode;
 }
 
 /**
@@ -45,7 +47,7 @@ interface BottomSheetProps {
  * changing the route, and is dragged away with a finger. For anything that
  * used to be a page you only pass through: plans, a short form, a choice.
  */
-export function BottomSheet({ open, onClose, children, title, ariaLabel }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, children, title, ariaLabel, footer }: BottomSheetProps) {
   // Stays mounted through the exit animation, then unmounts
   const [mounted, setMounted] = useState(open);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -130,7 +132,13 @@ export function BottomSheet({ open, onClose, children, title, ariaLabel }: Botto
     if (e.pointerType === "mouse" && e.button !== 0) return;
     const d = dragRef.current;
     d.mode = "maybe";
-    d.fromGrabber = !!(e.target as HTMLElement).closest("[data-sheet-grabber]");
+    const target = e.target as HTMLElement;
+    d.fromGrabber = !!target.closest("[data-sheet-grabber]");
+    // A finger in a text field moves the caret or selects, and the pinned buttons are for pressing
+    if (!d.fromGrabber && target.closest("input, textarea, [data-sheet-footer]")) {
+      d.mode = "idle";
+      return;
+    }
     d.startY = e.clientY;
     d.lastY = e.clientY;
     d.lastT = performance.now();
@@ -241,9 +249,14 @@ export function BottomSheet({ open, onClose, children, title, ariaLabel }: Botto
             <X size={16} weight="bold" />
           </button>
         </div>
-        <div ref={bodyRef} className={styles.body}>
+        <div ref={bodyRef} className={`${styles.body} ${footer ? styles.bodyWithFooter : ""}`}>
           {children}
         </div>
+        {footer && (
+          <div className={styles.footer} data-sheet-footer="">
+            {footer}
+          </div>
+        )}
       </div>
     </div>,
     document.body,

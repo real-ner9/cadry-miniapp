@@ -18,41 +18,10 @@
   }
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: $space4;
-}
-
-.backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-}
-
-.card {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 400px;
+.form {
   display: flex;
   flex-direction: column;
   gap: $space4;
-  padding: $space6;
-  background: $bgElevated;
-  border: $borderWidth solid $glassBorder;
-  border-radius: $radiusMd;
-  box-shadow: $shadowLg;
-}
-
-.title {
-  font-size: $fontSize18;
-  font-weight: 700;
-  color: $textPrimary;
 }
 
 .text {
@@ -94,18 +63,13 @@
   border: $borderWidth solid $glassBorder;
   border-radius: $radiusSm;
   font-family: $fontFamily;
-  font-size: $fontSize14;
+  // 16px keeps iOS from zooming the page when the field is focused
+  font-size: $fontSize16;
   color: $textPrimary;
-  resize: vertical;
+  resize: none;
 }
 
 .error {
   font-size: $fontSize13;
   color: $danger;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: $space3;
 }

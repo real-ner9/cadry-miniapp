@@ -1,64 +1,8 @@
 @use "../../styles/variables" as *;
 @use "../../styles/mixins" as *;
 
-.wrap {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-}
-
-.sheet {
-  position: relative;
-  width: 100%;
-  max-width: 560px;
-  max-height: 86dvh;
-  display: flex;
-  flex-direction: column;
-  background: $bgElevated;
-  border: $borderWidth solid $glassBorder;
-  border-bottom: none;
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
-}
-
-.handle {
-  display: flex;
-  flex-direction: column;
-  padding: $space2 $space5 0;
-  touch-action: none;
-  cursor: grab;
-}
-
-.grabber {
-  align-self: center;
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.title {
-  padding: $space4 0 $space2;
-  font-size: $fontSize18;
-  font-weight: 700;
-  color: $textPrimary;
-}
-
 .body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: $space2 $space5 $space4;
+  padding-top: $space2;
   display: flex;
   flex-direction: column;
   gap: $space5;
@@ -125,13 +69,6 @@
     outline: none;
     border-color: $accentPurple;
   }
-}
-
-.footer {
-  display: flex;
-  gap: $space2;
-  padding: $space3 $space5 calc($space4 + env(safe-area-inset-bottom, 0px));
-  border-top: $borderWidth solid $glassBorder;
 }
 
 .reset,
