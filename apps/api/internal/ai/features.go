@@ -64,7 +64,8 @@ func (c *Client) CompareCandidates(ctx context.Context, candidates []*types.User
 	system := `You compare shortlisted candidates for a hiring manager and recommend whom to move forward.
 Rank every candidate (1 = best). For each, a two-sentence summary of how they stack up against the others:
 what they bring and what they lack. Then a recommendation of two or three sentences naming who to pick and why.
-Base everything on the profiles; never invent facts.`
+Base everything on the profiles; never invent facts.
+The ids are for the userId field only: in the summaries and the recommendation call people by name, never by id.`
 	profiles := make([]string, 0, len(candidates))
 	for _, u := range candidates {
 		profiles = append(profiles, DescribeCandidate(u, compareResumeChars))
@@ -99,10 +100,14 @@ Base everything on the profiles; never invent facts.`
 	for _, u := range candidates {
 		known[u.ID] = true
 	}
-	out := &types.CompareResult{Ranking: []types.CompareRank{}, Recommendation: raw.Recommendation}
+	ids := make([]string, 0, len(candidates))
+	for _, u := range candidates {
+		ids = append(ids, u.ID)
+	}
+	out := &types.CompareResult{Ranking: []types.CompareRank{}, Recommendation: withoutIDs(raw.Recommendation, ids)}
 	for _, r := range raw.Ranking {
 		if known[r.UserID] {
-			out.Ranking = append(out.Ranking, types.CompareRank{UserID: r.UserID, Rank: int(r.Rank), Summary: r.Summary})
+			out.Ranking = append(out.Ranking, types.CompareRank{UserID: r.UserID, Rank: int(r.Rank), Summary: withoutIDs(r.Summary, ids)})
 		}
 	}
 	sort.SliceStable(out.Ranking, func(i, j int) bool { return out.Ranking[i].Rank < out.Ranking[j].Rank })

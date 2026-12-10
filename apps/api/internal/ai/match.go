@@ -140,7 +140,7 @@ func (c *Client) Rank(ctx context.Context, query string, candidates []*types.Use
 			continue
 		}
 		known[m.ID] = false // a repeated id keeps its first entry
-		out := Match{ID: m.ID, Score: ClampScore(m.Score), Reason: m.Reason}
+		out := Match{ID: m.ID, Score: ClampScore(m.Score), Reason: withoutIDs(m.Reason, []string{m.ID})}
 		if m.Risks != nil {
 			ask := ""
 			if m.AskAbout != nil {
