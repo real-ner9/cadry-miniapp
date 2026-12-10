@@ -20,6 +20,7 @@ import { usePlan } from "@/hooks/useBilling";
 import { useSavedSearchMutations } from "@/hooks/useSavedSearches";
 import { useSearch } from "@/hooks/useSearch";
 import { useAISearchStore } from "@/stores/aiSearchStore";
+import { useOpenPlans } from "@/hooks/useOpenPlans";
 import styles from "./SearchAITab.module.scss";
 
 const COMPARE_MAX = 4;
@@ -27,6 +28,7 @@ const COMPARE_MAX = 4;
 export const SearchAITab = memo(function SearchAITab() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const openPlans = useOpenPlans();
 
   const query = useAISearchStore((s) => s.query);
   const expandedId = useAISearchStore((s) => s.expandedUserId);
@@ -90,20 +92,20 @@ export const SearchAITab = memo(function SearchAITab() {
 
   const handleSave = () => {
     if (!has("savedSearches")) {
-      navigate("/plans");
+      openPlans();
       return;
     }
     saveSearch.mutate(
       { query, vacancyId: submittedVacancyId },
       {
         onSuccess: () => setSavedKey(searchKey),
-        onError: () => navigate("/plans?limit=1"),
+        onError: () => openPlans({ limit: true }),
       },
     );
   };
 
   const analysisLink = (userId: string) => {
-    if (!has("deepAnalysis")) return "/plans";
+    if (!has("deepAnalysis")) return undefined;
     const params = new URLSearchParams();
     if (submittedVacancyId) params.set("vacancy", submittedVacancyId);
     if (query) params.set("q", query);
@@ -192,7 +194,7 @@ export const SearchAITab = memo(function SearchAITab() {
                 type="button"
                 className={`${styles.toolbarBtn} ${styles.compareBtn}`}
                 onClick={() =>
-                  has("compare") ? setPicked(new Set()) : navigate("/plans")
+                  has("compare") ? setPicked(new Set()) : openPlans()
                 }
               >
                 {has("compare") ? (

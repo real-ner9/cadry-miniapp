@@ -1,8 +1,7 @@
-import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LockSimple } from "@phosphor-icons/react";
 import type { Plan } from "@cadry/types";
-import { usePlansPath } from "@/hooks/usePlansPath";
+import { useOpenPlans } from "@/hooks/useOpenPlans";
 import styles from "./UpgradeCard.module.scss";
 
 interface UpgradeCardProps {
@@ -14,11 +13,10 @@ interface UpgradeCardProps {
   title?: string;
 }
 
-/** Inline lock: names the plan that unlocks a feature and links to /plans. */
+/** Inline lock: names the plan that unlocks a feature and opens the plans. */
 export function UpgradeCard({ plan, text, title }: UpgradeCardProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const plansPath = usePlansPath();
+  const openPlans = useOpenPlans();
   const planName = t(`plans.tiers.${plan}.name`);
 
   return (
@@ -33,7 +31,7 @@ export function UpgradeCard({ plan, text, title }: UpgradeCardProps) {
       <button
         type="button"
         className={styles.cta}
-        onClick={() => navigate(plansPath)}
+        onClick={() => openPlans()}
       >
         {t("upgrade.cta")}
       </button>

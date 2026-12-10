@@ -23,6 +23,7 @@ import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { goToBotChat, openInBrowser, openTelegramLink } from "@/telegram/init";
 import { useAdmin } from "@/stores/adminStore";
+import { useOpenPlans } from "@/hooks/useOpenPlans";
 import { useWriteTo } from "@/hooks/useWriteTo";
 import { useAuthStore } from "@/stores/authStore";
 import { CopyHandle } from "@/components/CopyHandle/CopyHandle";
@@ -36,6 +37,7 @@ export function Profile() {
   const { t } = useTranslation();
   const { id: paramId } = useParams<{ id?: string }>();
   const navigate = useNavigate();
+  const openPlans = useOpenPlans();
   const goBack = useBackNavigation("/");
   const authUser = useAuthStore((s) => s.user);
   const { has } = usePlan();
@@ -186,7 +188,7 @@ export function Profile() {
             <button
               type="button"
               className={styles.secondaryLink}
-              onClick={() => navigate(has("deepAnalysis") ? `/user/${profile.id}/analysis` : "/plans")}
+              onClick={() => (has("deepAnalysis") ? navigate(`/user/${profile.id}/analysis`) : openPlans())}
             >
               {has("deepAnalysis") ? <Sparkle size={16} weight="fill" /> : <LockSimple size={16} />}
               {t("ai.analyze")}
@@ -240,6 +242,7 @@ export function Profile() {
 function ProfileInsights() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const openPlans = useOpenPlans();
   const { data: views } = useApiQuery<ProfileViewsSummary>(queryKeys.profileViews, "/me/views");
   const { data: requests } = useApiQuery<ContactRequest[]>(queryKeys.contacts, "/contacts");
   const waiting = (requests ?? []).filter((r) => r.status === "incoming").length;
@@ -277,7 +280,7 @@ function ProfileInsights() {
             </span>
           </div>
           {views.viewers === null ? (
-            <button type="button" className={styles.insightLock} onClick={() => navigate("/plans")}>
+            <button type="button" className={styles.insightLock} onClick={() => openPlans()}>
               <LockSimple size={14} weight="bold" />
               {t("views.locked")}
             </button>

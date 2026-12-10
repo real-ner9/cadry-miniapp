@@ -1,0 +1,102 @@
+@use "../../styles/variables" as *;
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 560px;
+  max-height: min(90dvh, 820px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  background: $bgElevated;
+  border-radius: 24px 24px 0 0;
+  border-top: $borderWidth solid $glassBorder;
+  box-shadow: 0 -16px 56px rgba(0, 0, 0, 0.55);
+  will-change: transform;
+  touch-action: pan-y;
+}
+
+.grabberZone {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 2px;
+  cursor: grab;
+  // The handle always drags the sheet, never scrolls
+  touch-action: none;
+}
+
+.grabber {
+  width: 40px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space3;
+  min-height: 44px;
+  padding: $space1 $space4 $space2 $space5;
+  touch-action: none;
+}
+
+.title {
+  min-width: 0;
+  font-size: $fontSize18;
+  font-weight: 700;
+  color: $textPrimary;
+}
+
+.close {
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  color: $textSecondary;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 $space4 calc(env(safe-area-inset-bottom, 0px) + #{$space5});
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

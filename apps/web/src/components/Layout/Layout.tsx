@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Navbar } from "@/components/Navbar/Navbar";
 import { MobileHeader } from "@/components/MobileHeader/MobileHeader";
 import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
+import { PlansSheet } from "@/components/PlansSheet/PlansSheet";
 import styles from "./Layout.module.scss";
 
 /**
@@ -36,6 +37,7 @@ export function Layout() {
         </main>
       </div>
       {!isOnboarding && <Navbar />}
+      <PlansSheet />
     </div>
   );
 }

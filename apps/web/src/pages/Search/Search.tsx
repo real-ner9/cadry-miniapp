@@ -87,17 +87,55 @@ export function Search() {
     ...(myVacancies ?? []).map((v) => ({ id: v.id, label: v.title, badge: v.applicationCount })),
   ];
 
-  const isAi = mode === "ai";
   const canSubmit = !!aiText.trim() || !!vacancyId;
+  // The viewer's vacancies as a filter in the field, the same on both tabs
+  const vacancyFilter = myVacancies?.length
+    ? {
+        label: t("search.vacancyTitle"),
+        active: selectedVacancy?.title ?? null,
+        onOpen: () => setFiltersOpen(true),
+        onReset: () => setVacancyId(null),
+        resetLabel: t("common.resetFilter"),
+      }
+    : undefined;
 
+  // Each tab has its own search field, pinned to its bottom: it slides with the tab,
+  // so there is never a moment when the field on screen belongs to the other tab
   const tabs: SwipeTab[] = [
-    { id: "ai", label: t("search.tabAi"), icon: <Sparkle size={18} />, activeIcon: <Sparkle size={18} weight="fill" />, content: <SearchAITab /> },
+    {
+      id: "ai",
+      label: t("search.tabAi"),
+      icon: <Sparkle size={18} />,
+      activeIcon: <Sparkle size={18} weight="fill" />,
+      content: (
+        <div className={styles.tab}>
+          <SearchAITab />
+          <SearchDock
+            value={aiText}
+            onChange={setAiText}
+            onSubmit={() => submitSearch(aiText.trim())}
+            canSubmit={canSubmit}
+            placeholder={t(vacancyId ? "search.aiChipPlaceholder" : "search.aiPlaceholder")}
+            onClear={() => useAISearchStore.getState().clear()}
+            showClear={!!aiText || !!aiQuery}
+            clearLabel={t("common.clear")}
+            submitLabel={t("search.find")}
+            filter={vacancyFilter}
+          />
+        </div>
+      ),
+    },
     {
       id: "people",
       label: t("search.tabPeople"),
       icon: <Users size={18} />,
       activeIcon: <Users size={18} weight="fill" />,
-      content: <SearchPeopleTab query={deferredQuery} vacancyId={vacancyId} />,
+      content: (
+        <div className={styles.tab}>
+          <SearchPeopleTab query={deferredQuery} vacancyId={vacancyId} />
+          <SearchDock value={query} onChange={setQuery} placeholder={t("search.peoplePlaceholder")} clearLabel={t("common.clear")} filter={vacancyFilter} />
+        </div>
+      ),
     },
   ];
 
@@ -108,28 +146,6 @@ export function Search() {
         <PageHeader position="sticky" center={<SwipeTabs.Bar />} />
         <SwipeTabs.Panels />
       </SwipeTabs>
-      <SearchDock
-        value={isAi ? aiText : query}
-        onChange={isAi ? setAiText : setQuery}
-        onSubmit={isAi ? () => submitSearch(aiText.trim()) : undefined}
-        canSubmit={canSubmit}
-        placeholder={isAi ? t(vacancyId ? "search.aiChipPlaceholder" : "search.aiPlaceholder") : t("search.peoplePlaceholder")}
-        onClear={isAi ? () => useAISearchStore.getState().clear() : undefined}
-        showClear={isAi ? !!aiText || !!aiQuery : undefined}
-        clearLabel={t("common.clear")}
-        submitLabel={t("search.find")}
-        filter={
-          myVacancies?.length
-            ? {
-                label: t("search.vacancyTitle"),
-                active: selectedVacancy?.title ?? null,
-                onOpen: () => setFiltersOpen(true),
-                onReset: () => setVacancyId(null),
-                resetLabel: t("common.resetFilter"),
-              }
-            : undefined
-        }
-      />
       <FilterSheet
         open={filtersOpen}
         title={t("search.vacancyTitle")}

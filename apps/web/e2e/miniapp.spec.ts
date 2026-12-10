@@ -557,7 +557,7 @@ test("settings: switch language to English and back", async ({ page }) => {
   await expect(page.getByText(t.settings.language)).toBeVisible();
 });
 
-test("plans: free limits send you to the plans page, upgrade from there", async ({ page, request }) => {
+test("plans: a reached limit opens the plans sheet over the page, upgrade from there", async ({ page, request }) => {
   await setDevPlan(request, "free");
   await page.goto("/vacancy/new");
   await waitForApp(page);
@@ -565,15 +565,22 @@ test("plans: free limits send you to the plans page, upgrade from there", async 
   await page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder).fill("Over the free limit");
   await page.getByPlaceholder(t.jobs.descriptionPlaceholder).fill("Free plan allows a single vacancy.");
   await page.getByRole("button", { name: t.jobs.create }).click();
-  await expect(page).toHaveURL(/\/plans\?limit=1$/);
-  await expect(page.getByText(t.upgrade.limit)).toBeVisible();
-  await expect(page.locator("[data-plan]")).toHaveCount(3);
-  await expect(page.locator('[data-plan="free"]').getByText(t.plans.current)).toBeVisible();
+  // The plans rise as a sheet; the form underneath keeps what was typed
+  const plans = page.getByRole("dialog", { name: t.plans.title });
+  await expect(plans).toBeVisible();
+  await expect(page).toHaveURL(/\/vacancy\/new$/);
+  await expect(plans.getByText(t.upgrade.limit)).toBeVisible();
+  await expect(plans.locator("[data-plan]")).toHaveCount(3);
+  await expect(plans.locator('[data-plan="free"]').getByText(t.plans.current)).toBeVisible();
   await shot(page, "16-plans-free");
 
-  await page.locator('[data-plan="pro"]').getByRole("button", { name: t.plans.devActivate }).click();
-  await expect(page.getByText(/Pro подключён/)).toBeVisible();
-  await expect(page.locator('[data-plan="pro"]').getByText(t.plans.current)).toBeVisible();
+  await plans.locator('[data-plan="pro"]').getByRole("button", { name: t.plans.devActivate }).click();
+  await expect(plans.getByText(/Pro подключён/)).toBeVisible();
+  await expect(plans.locator('[data-plan="pro"]').getByText(t.plans.current)).toBeVisible();
+  // Closed, the form is still there with its text
+  await plans.getByRole("button", { name: "Close" }).click();
+  await expect(plans).toHaveCount(0);
+  await expect(page.getByPlaceholder(t.jobs.vacancyTitlePlaceholder)).toHaveValue("Over the free limit");
 
   await page.goto("/profile/settings");
   await waitForApp(page);
@@ -597,7 +604,8 @@ test("pro: locked Max features point to plans, saved searches list", async ({ pa
   await page.goto(`/user/${SEED.candidateId}`);
   await waitForApp(page);
   await page.getByRole("button", { name: t.ai.analyze }).click();
-  await expect(page).toHaveURL(/\/plans$/);
+  await expect(page.getByRole("dialog", { name: t.plans.title })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/user/${SEED.candidateId}$`));
 });
 
 test("max: analysis, compare and profile review pages", async ({ page, request }) => {

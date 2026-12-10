@@ -6,8 +6,19 @@
   max-width: 900px;
   margin: 0 auto;
   height: 100%;
-  // The tab bar lies over the bottom of the pane
-  padding-bottom: calc(#{$tabBarSpace} + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
+}
+
+// One tab's page: its content, then its own search field (SearchDock adds the room to scroll past itself)
+.tab {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  // The tab bar lies over the bottom of the pane, under the field
+  padding-bottom: calc(#{$tabBarSpace} + env(safe-area-inset-bottom, 0px));
+
+  > :first-child {
+    flex: 1 0 auto;
+  }
 }

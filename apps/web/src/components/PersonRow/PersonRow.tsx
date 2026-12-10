@@ -8,6 +8,7 @@ import { Avatar } from "@/components/Avatar/Avatar";
 import { ScoreBadge } from "@/components/ScoreBadge/ScoreBadge";
 import { ShortlistButton } from "@/components/ShortlistButton/ShortlistButton";
 import { useAuthStore } from "@/stores/authStore";
+import { useOpenPlans } from "@/hooks/useOpenPlans";
 import styles from "./PersonRow.module.scss";
 
 interface PersonRowProps {
@@ -40,7 +41,7 @@ interface PersonRowProps {
   hideShortlist?: boolean;
   /** Risks / what to ask, on plans with detailed reasons */
   details?: MatchDetails;
-  /** Where the "AI analysis" button leads (analysis page, or /plans when locked) */
+  /** Where the "AI analysis" button leads; when it is locked the button opens the plans instead */
   analysisLink?: string;
   analysisLocked?: boolean;
   /** One-line note under the title in non-expandable rows (e.g. applicant's AI reason) */
@@ -67,6 +68,7 @@ export function PersonRow({
 }: PersonRowProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const openPlans = useOpenPlans();
   const viewerId = useAuthStore((s) => s.user?.id);
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   // Skip entry animation only on first mount when restored from session.
@@ -219,12 +221,13 @@ export function PersonRow({
                 <button className={styles.viewProfileBtn} onClick={handleViewProfile}>
                   {t("common.viewProfile")}
                 </button>
-                {analysisLink && (
+                {(analysisLink || analysisLocked) && (
                   <button
                     className={styles.analyzeBtn}
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate(analysisLink);
+                      if (analysisLink && !analysisLocked) navigate(analysisLink);
+                      else openPlans();
                     }}
                   >
                     {analysisLocked ? <LockSimple size={14} weight="bold" /> : <Sparkle size={14} weight="fill" />}

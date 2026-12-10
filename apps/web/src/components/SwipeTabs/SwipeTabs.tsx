@@ -147,22 +147,20 @@ function Bar({ className }: { className?: string }) {
   );
 }
 
-/** One tab's page: it scrolls by itself, and what is inside sees it as its screen. */
+/**
+ * One tab's page: it scrolls by itself, and what is inside sees it as its
+ * screen. The outer box is what `position: fixed` inside holds on to, so a
+ * tab can have its own pinned parts (a search field at the bottom) that slide
+ * with it instead of being shared and switched.
+ */
 function Panel({ name, active, width, children }: { name: string; active: boolean; width: string; children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   const screen = useMemo<Screen>(() => ({ header: name, scroller }), [name]);
   return (
-    <div
-      ref={scroller}
-      className={styles.panel}
-      style={{ flexBasis: width, width }}
-      role="tabpanel"
-      data-active={active ? "" : undefined}
-      data-pane-scroller=""
-      inert={!active}
-      aria-hidden={!active || undefined}
-    >
-      <ScreenContext.Provider value={screen}>{children}</ScreenContext.Provider>
+    <div className={styles.panel} style={{ flexBasis: width, width }} role="tabpanel" data-active={active ? "" : undefined} inert={!active} aria-hidden={!active || undefined}>
+      <div ref={scroller} className={styles.scroller} data-pane-scroller="">
+        <ScreenContext.Provider value={screen}>{children}</ScreenContext.Provider>
+      </div>
     </div>
   );
 }

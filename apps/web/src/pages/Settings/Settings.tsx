@@ -16,11 +16,13 @@ import { apiFetch } from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
 import { useSoundStore } from "@/stores/soundStore";
 import { useAdmin } from "@/stores/adminStore";
+import { useOpenPlans } from "@/hooks/useOpenPlans";
 import styles from "./Settings.module.scss";
 
 export function Settings() {
   const { t } = useTranslation();
   const admin = useAdmin();
+  const openPlans = useOpenPlans();
   const goBack = useBackNavigation("/profile");
   const user = useAuthStore((s) => s.user);
   const soundEnabled = useSoundStore((s) => s.enabled);
@@ -57,7 +59,7 @@ export function Settings() {
     <div className={styles.page}>
       <div className={styles.content}>
         <section className={styles.section}>
-          <button type="button" className={`${styles.row} ${styles.linkRow}`} onClick={() => navigate("/plans")}>
+          <button type="button" className={`${styles.row} ${styles.linkRow}`} onClick={() => openPlans()}>
             <div className={styles.rowLabel}>
               <Crown size={20} />
               <span>{t("settings.plan")}</span>
