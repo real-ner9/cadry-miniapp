@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/ai"
+	"github.com/real-ner9/cadry-miniapp/apps/api/internal/geo"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/search"
 	"github.com/real-ner9/cadry-miniapp/apps/api/internal/types"
 )
@@ -313,7 +314,12 @@ func (a *App) handleSearchVacancies(w http.ResponseWriter, r *http.Request) {
 		add(`v."grade" = ANY($?)`, list)
 	}
 	if loc := strings.TrimSpace(qs.Get("location")); loc != "" {
-		add(`v."location" ILIKE $?`, likePattern(loc))
+		// A city is found however the vacancy spells it: "Москва" also finds "Moscow"
+		patterns := []string{likePattern(loc)}
+		for _, name := range geo.Names(loc) {
+			patterns = append(patterns, likePattern(name))
+		}
+		add(`v."location" ILIKE ANY($?)`, patterns)
 	}
 	withSalary := qs.Get("withSalary") == "1"
 	order := `v."createdAt" DESC`
@@ -389,4 +395,10 @@ func (a *App) handleSearchVacancies(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ok(w, map[string]any{"vacancies": out, "total": total})
+}
+
+// GET /api/geo/cities?q= — city suggestions for the location fields, from the
+// list built into the binary: up to 8, largest first, matched in Russian or English.
+func (a *App) handleCities(w http.ResponseWriter, r *http.Request) {
+	ok(w, map[string]any{"cities": geo.Search(prefix(r.URL.Query().Get("q"), 60), 8)})
 }

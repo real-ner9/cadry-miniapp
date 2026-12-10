@@ -76,6 +76,7 @@
     "intro": "Кружок"
   },
   "edit": {
+    "locationPlaceholder": "Город или страна",
     "title": "Редактировать профиль",
     "name": "Имя",
     "namePlaceholder": "Полное имя",
@@ -130,6 +131,7 @@
     "noApplicants": "Откликов пока нет"
   },
   "jobs": {
+    "locationPlaceholder": "Город",
     "salaryFromValue": "от {{value}}",
     "salaryToValue": "до {{value}}",
     "format": {

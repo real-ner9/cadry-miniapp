@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useDragControls } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { VACANCY_FORMATS, VACANCY_GRADES } from "@cadry/types";
 import type { VacancyType } from "@cadry/types";
+import { LocationInput } from "@/components/LocationInput/LocationInput";
 import { ToggleSwitch } from "@/components/ToggleSwitch/ToggleSwitch";
 import { money } from "@/lib/salary";
 import { NO_FILTERS, countFilters, type VacancyFilters } from "@/hooks/useVacancySearch";
@@ -130,12 +131,14 @@ export function JobsFilterSheet({ open, value, onApply, onClose }: JobsFilterShe
 
               <section className={styles.group}>
                 <h3 className={styles.groupTitle}>{t("jobs.filter.city")}</h3>
-                <input
-                  className={styles.input}
+                <LocationInput
                   value={draft.location}
-                  onChange={(e) => set({ location: e.target.value })}
+                  onChange={(location) => set({ location })}
                   placeholder={t("jobs.filter.cityPlaceholder")}
-                  enterKeyHint="done"
+                  aria-label={t("jobs.filter.city")}
+                  inputClassName={styles.input}
+                  fill="city"
+                  dropUp
                   maxLength={60}
                 />
               </section>

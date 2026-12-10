@@ -30,30 +30,62 @@
   left: 0;
   right: 0;
   margin-top: 4px;
-  background: $glassBg;
+  // Opaque: the list lies over other fields and their text must not show through
+  background: $bgElevated;
   border: $borderWidth solid $glassBorder;
-  border-radius: $radiusSm;
-  max-height: 200px;
+  border-radius: $radiusLg;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  max-height: 232px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 100;
   list-style: none;
-  padding: $space1 0;
+  padding: $space1;
+}
+
+.dropUp {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 4px;
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.45);
 }
 
 .option {
-  padding: $space2 $space4;
-  font-size: $fontSize13;
-  color: $textSecondary;
+  display: flex;
+  align-items: baseline;
+  gap: $space2;
+  min-height: 40px;
+  padding: $space2 $space3;
+  border-radius: $radiusSm;
+  font-size: $fontSize14;
+  color: $textPrimary;
   cursor: pointer;
-  transition: background $transitionFast, color $transitionFast;
+  -webkit-tap-highlight-color: transparent;
 
-  &:hover {
+  &:active {
     background: $glassBgHover;
-    color: $textPrimary;
   }
+}
+
+.optionTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.optionNote {
+  flex-shrink: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: $fontSize13;
+  color: $textMuted;
 }
 
 .optionHighlight {
   background: $glassBgHover;
-  color: $textPrimary;
 }

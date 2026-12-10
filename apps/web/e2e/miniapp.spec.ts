@@ -46,7 +46,11 @@ test("onboarding: consent → video note gate → mini form → home", async ({ 
   // prefilled with the account's name
   await expect(name).toHaveValue((await whoAmI(request, await apiLogin(request))).name);
   await page.getByPlaceholder(t.edit.jobTitlePlaceholder).fill("Frontend Developer");
-  await page.getByPlaceholder("San Francisco, CA").fill("Bangkok");
+  // The location field suggests cities of the world in the interface language
+  const city = page.getByPlaceholder(t.edit.locationPlaceholder);
+  await city.pressSequentially("банг");
+  await page.getByRole("option").filter({ hasText: /^Бангкок\s*Таиланд$/ }).click();
+  await expect(city).toHaveValue("Бангкок, Таиланд");
   await page.getByPlaceholder("3").fill("3");
   const skills = page.getByPlaceholder(t.edit.skillPlaceholder);
   await skills.fill("React");

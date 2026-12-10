@@ -72,6 +72,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/search", a.handleSearch)
 	mux.HandleFunc("GET /api/search/people", a.handleSearchPeople)
 	mux.HandleFunc("GET /api/search/vacancies", a.handleSearchVacancies)
+	mux.HandleFunc("GET /api/geo/cities", a.handleCities)
 
 	mux.HandleFunc("GET /api/vacancies", a.handleListVacancies)
 	mux.HandleFunc("POST /api/vacancies", a.auth(a.handleCreateVacancy))

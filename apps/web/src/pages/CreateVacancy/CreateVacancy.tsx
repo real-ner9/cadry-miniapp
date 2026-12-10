@@ -206,7 +206,7 @@ export function CreateVacancy({
             <LocationInput
               value={location}
               onChange={setLocation}
-              placeholder="Remote"
+              placeholder={t("jobs.locationPlaceholder")}
             />
           </div>
         </div>

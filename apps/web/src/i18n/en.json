@@ -72,6 +72,7 @@
     "intro": "Video intro"
   },
   "edit": {
+    "locationPlaceholder": "City or country",
     "title": "Edit profile",
     "name": "Name",
     "namePlaceholder": "Your full name",
@@ -126,6 +127,7 @@
     "noApplicants": "No applicants yet"
   },
   "jobs": {
+    "locationPlaceholder": "City",
     "salaryFromValue": "from {{value}}",
     "salaryToValue": "up to {{value}}",
     "format": {

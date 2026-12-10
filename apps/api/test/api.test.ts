@@ -281,6 +281,19 @@ describe("search", () => {
     expect(bySkill.json.data.total).toBeGreaterThan(0);
   });
 
+  it("suggests cities in Russian and English; a city filter reads both spellings", async () => {
+    const cities = async (q: string) =>
+      (await call("GET", `/geo/cities?q=${encodeURIComponent(q)}`)).json.data
+        .cities as { name: string; nameRu: string; country: string }[];
+    expect((await cities("моск"))[0]).toEqual({ name: "Moscow", nameRu: "Москва", country: "RU" });
+    expect((await cities("berl"))[0].name).toBe("Berlin");
+    expect((await cities("петербург"))[0].nameRu).toBe("Санкт-Петербург");
+    expect(await cities("")).toEqual([]);
+    // The seeded vacancy says "Москва"
+    const r = await call("GET", "/search/vacancies?location=Moscow");
+    expect(r.json.data.vacancies.map((v: any) => v.location)).toContain("Москва");
+  });
+
   it("vacancy search filters by type and keyword", async () => {
     const r = await call("GET", "/search/vacancies?q=node&type=contract");
     expect(r.json.data.vacancies.every((v: any) => v.type === "contract")).toBe(

@@ -155,7 +155,8 @@ test("edit the vacancy, then the plans page", async ({ page }) => {
   await expect(
     page.getByPlaceholder(t.interview.questionPlaceholder2),
   ).toHaveValue("How do you train a newcomer?");
-  await page.getByPlaceholder("Remote").fill("Kreuzberg");
+  // Something that is no city can still be typed in by hand
+  await page.getByPlaceholder(t.jobs.locationPlaceholder, { exact: true }).fill("Kreuzberg");
   await page
     .getByPlaceholder(t.interview.questionPlaceholder2)
     .fill("How do you train a newcomer in a week?");
