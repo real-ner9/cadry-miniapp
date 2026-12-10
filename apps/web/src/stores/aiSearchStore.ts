@@ -1,6 +1,9 @@
 import { create } from "zustand";
 
 interface AISearchState {
+  /** Which tab of the home screen is open; here rather than in the page so a swipe can change it */
+  mode: "ai" | "people";
+  setMode: (mode: "ai" | "people") => void;
   query: string;
   text: string;
   expandedUserId: string | null;
@@ -16,6 +19,8 @@ interface AISearchState {
 }
 
 export const useAISearchStore = create<AISearchState>((set) => ({
+  mode: "ai",
+  setMode: (mode) => set({ mode }),
   query: "",
   text: "",
   expandedUserId: null,

@@ -45,3 +45,38 @@
     font-weight: 600;
   }
 }
+
+// After a swipe: the new screen fades in while a soft light sweeps across from the side it came from
+.swiped {
+  animation: swipeIn 0.22s ease-out;
+
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    animation: swipeSweep 0.26s ease-out forwards;
+  }
+}
+
+@keyframes swipeIn {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes swipeSweep {
+  from {
+    transform: translateX(var(--swipe-from, 100%));
+    opacity: 1;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 0;
+  }
+}

@@ -178,6 +178,7 @@ export function VideoNoteCircle({ src, poster, size = "lg", autoPlay = true, cla
       role="button"
       tabIndex={0}
       className={[styles.circle, styles[size], active ? styles.active : "", className].filter(Boolean).join(" ")}
+      data-no-swipe=""
       aria-label={t(active ? (paused ? "videoNote.play" : "videoNote.pause") : "videoNote.sound")}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

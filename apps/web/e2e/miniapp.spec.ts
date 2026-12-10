@@ -296,6 +296,56 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
   await cleanup();
 });
 
+test("swipes walk the tab bar's screens, the home tabs included", async ({ page }) => {
+  // A finger dragged across the middle of the screen, or from a given element
+  const swipe = (dx: number, selector = "main") =>
+    page.evaluate(
+      ([dx, selector]) => {
+        const target = document.querySelector(selector as string)!;
+        const y = 300;
+        const from = dx < 0 ? 280 : 40;
+        const touch = (x: number) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
+        target.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [touch(from)], changedTouches: [touch(from)] }));
+        target.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [touch(from + (dx as number))] }));
+      },
+      [dx, selector] as const,
+    );
+  const activeTab = (name: string) => page.locator('button[aria-current="true"]', { hasText: name });
+
+  await page.goto("/");
+  await waitForApp(page);
+  await expect(activeTab(t.search.tabAi)).toBeVisible();
+  // Nothing before the first screen
+  await swipe(200);
+  await expect(activeTab(t.search.tabAi)).toBeVisible();
+  await swipe(-200);
+  await expect(activeTab(t.search.tabPeople)).toBeVisible();
+  await swipe(-200);
+  await expect(page).toHaveURL(/\/jobs$/);
+  await swipe(-200);
+  await expect(page).toHaveURL(/\/shortlist$/);
+  await swipe(-200);
+  await expect(page).toHaveURL(/\/profile$/);
+  // Nothing after the last one
+  await swipe(-200);
+  await expect(page).toHaveURL(/\/profile$/);
+  await swipe(200);
+  await swipe(200);
+  await expect(page).toHaveURL(/\/jobs$/);
+  // A drag that starts in a text field is the caret's, not a swipe
+  await page.locator("textarea").waitFor();
+  await swipe(200, "textarea");
+  await expect(page).toHaveURL(/\/jobs$/);
+  await swipe(200);
+  await expect(page).toHaveURL(/\/(\?.*)?$/);
+  await expect(activeTab(t.search.tabPeople)).toBeVisible();
+  // Inside a page the swipe is left to the phone
+  await page.goto("/profile/settings");
+  await waitForApp(page);
+  await swipe(-200);
+  await expect(page).toHaveURL(/\/settings$/);
+});
+
 test("shortlist: a plain list, write about a vacancy, removal", async ({ page, request }) => {
   await ensureShortlist(request, 2);
   await page.goto("/shortlist");

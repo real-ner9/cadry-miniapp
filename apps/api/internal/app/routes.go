@@ -52,6 +52,8 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/onboarding/complete", a.auth(a.handleOnboardingComplete))
 	mux.HandleFunc("POST /api/onboarding/dev-verify", a.auth(a.handleDevVerify))
 	mux.HandleFunc("POST /api/onboarding/dev-reset", a.auth(a.handleDevReset))
+	mux.HandleFunc("POST /api/onboarding/dev-snapshot", a.auth(a.handleDevSnapshot))
+	mux.HandleFunc("POST /api/onboarding/dev-restore", a.auth(a.handleDevRestore))
 
 	mux.HandleFunc("POST /api/telegram/webhook", a.handleWebhook)
 

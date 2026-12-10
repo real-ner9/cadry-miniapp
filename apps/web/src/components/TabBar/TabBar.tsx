@@ -28,6 +28,7 @@ export function TabBar({ tabs, activeTab, onTabChange, layoutId, className }: Ta
             className={`${styles.tab} ${isActive ? styles.active : ""}`}
             onClick={() => onTabChange(tab.id)}
             aria-label={tab.label}
+            aria-current={isActive ? "true" : undefined}
           >
             {tab.icon && (isActive && tab.activeIcon ? tab.activeIcon : tab.icon)}
             <span>{tab.label}</span>

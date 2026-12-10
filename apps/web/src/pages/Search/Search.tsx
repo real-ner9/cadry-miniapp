@@ -21,7 +21,8 @@ type Mode = "ai" | "people";
 export function Search() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [mode, setMode] = useState<Mode>(() => (searchParams.get("tab") === "people" ? "people" : "ai"));
+  const mode: Mode = useAISearchStore((s) => s.mode);
+  const setMode = useAISearchStore((s) => s.setMode);
   const [query, setQuery] = useState(() => (searchParams.get("tab") === "people" ? (searchParams.get("q") ?? "") : ""));
 
   const aiText = useAISearchStore((s) => s.text);
@@ -39,6 +40,9 @@ export function Search() {
       setAiText(q);
       setAiQuery(q);
     }
+    // A link names its tab; without one the tab is where a swipe or the last visit left it
+    const urlTab = searchParams.get("tab");
+    if (urlTab === "people" || urlTab === "ai") setMode(urlTab);
     const urlVacancy = searchParams.get("vacancy");
     if (urlVacancy) setVacancyId(urlVacancy);
     // eslint-disable-next-line react-hooks/exhaustive-deps

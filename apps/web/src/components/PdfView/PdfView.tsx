@@ -175,7 +175,7 @@ export function PdfView({ url, fallback = null }: PdfViewProps) {
   return (
     <div className={styles.pdf}>
       {state === "loading" && <PdfLoader label={t("resume.opening")} />}
-      <div ref={scroller} className={styles.scroller} hidden={state === "loading"}>
+      <div ref={scroller} className={styles.scroller} hidden={state === "loading"} data-no-swipe="">
         <div ref={pages} className={styles.pages} data-testid="pdf-pages" />
       </div>
       {state === "ready" && (
