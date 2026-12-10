@@ -106,7 +106,8 @@ function ApplicantsList({ vacancyId }: { vacancyId: string }) {
           <PersonRow
             key={a.userId}
             user={a.user}
-            score={a.score || undefined}
+            // A number is shown only when AI read the application: a keyword overlap of "7%" explains nothing
+            score={a.aiScored ? a.score || undefined : undefined}
             note={a.aiScored ? a.matchReason : undefined}
             badge={a.answers.length > 0 ? t("interview.answersBadge", { count: a.answers.length }) : undefined}
             onClick={() => navigate(a.answers.length > 0 ? `/vacancy/${vacancyId}/applicant/${a.userId}` : `/user/${a.userId}`)}

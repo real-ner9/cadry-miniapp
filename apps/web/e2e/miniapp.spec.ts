@@ -297,19 +297,33 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
 });
 
 test("swipes walk the tab bar's screens, the home tabs included", async ({ page }) => {
-  // A finger dragged across the middle of the screen, or from a given element
-  const swipe = (dx: number, selector = "main") =>
-    page.evaluate(
-      ([dx, selector]) => {
+  // A slide is over when the leaving screen's copy is gone and the page is a plain block again
+  const settled = async () => {
+    await expect(page.locator("[data-slide-inner]")).toHaveCount(1);
+    await expect(page.locator("[data-slide-inner]")).not.toHaveAttribute("style", /overflow/);
+  };
+  // A finger dragged across the middle of the screen, or from a given element; waits for the slide to finish
+  const swipe = async (dx: number, selector = "main") => {
+    await page.evaluate(
+      async ([dx, selector]) => {
         const target = document.querySelector(selector as string)!;
         const y = 300;
-        const from = dx < 0 ? 280 : 40;
+        const from = (dx as number) < 0 ? 280 : 40;
         const touch = (x: number) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
-        target.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [touch(from)], changedTouches: [touch(from)] }));
-        target.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [touch(from + (dx as number))] }));
+        const fire = (type: string, x: number, down = true) =>
+          target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down ? [touch(x)] : [], changedTouches: [touch(x)] }));
+        fire("touchstart", from);
+        for (let step = 1; step <= 5; step++) {
+          fire("touchmove", from + ((dx as number) * step) / 5);
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+        fire("touchend", from + (dx as number), false);
       },
       [dx, selector] as const,
     );
+    // The screen is a plain block again once the slide is over
+    await settled();
+  };
   const activeTab = (name: string) => page.locator('button[aria-current="true"]', { hasText: name });
 
   await page.goto("/");
@@ -339,6 +353,26 @@ test("swipes walk the tab bar's screens, the home tabs included", async ({ page 
   await swipe(200);
   await expect(page).toHaveURL(/\/(\?.*)?$/);
   await expect(activeTab(t.search.tabPeople)).toBeVisible();
+  // A short drag is not enough: the screen springs back
+  await swipe(-25);
+  await expect(activeTab(t.search.tabPeople)).toBeVisible();
+
+  // The tab bar: press, drag along it and let go on another item
+  const bar = page.getByRole("navigation");
+  const box = (await bar.boundingBox())!;
+  const item = (i: number) => box.x + (box.width * (i + 0.5)) / 4;
+  await page.mouse.move(item(0), box.y + 24);
+  await page.mouse.down();
+  await page.mouse.move(item(1), box.y + 24, { steps: 4 });
+  await page.mouse.move(item(2), box.y + 24, { steps: 4 });
+  await shot(page, "24-tabbar-drag");
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/shortlist$/);
+  // A plain tap on an item
+  await page.getByRole("link", { name: t.nav.profile }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await settled();
+
   // Inside a page the swipe is left to the phone
   await page.goto("/profile/settings");
   await waitForApp(page);

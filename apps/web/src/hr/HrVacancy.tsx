@@ -161,7 +161,7 @@ export function HrVacancy() {
                     avatar={a.user.thumbnailUrl ?? a.user.videoNoteThumbUrl}
                     title={a.user.title}
                     reason={a.aiScored ? a.matchReason : null}
-                    score={a.score}
+                    score={a.aiScored ? a.score : 0}
                     answers={a.answers.length}
                     stage={a.user.shortlist?.stage}
                     meta={timeAgo(a.appliedAt)}
@@ -179,7 +179,7 @@ export function HrVacancy() {
             <CandidatePanel
               key={selected.userId}
               userId={selected.userId}
-              score={selected.score}
+              score={selected.aiScored ? selected.score : undefined}
               reason={selected.aiScored ? selected.matchReason : undefined}
               answers={selected.answers}
               onClose={() => setSelectedId(null)}
