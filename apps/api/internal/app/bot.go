@@ -531,7 +531,7 @@ func (b *Bot) onPreCheckout(ctx context.Context, q *tg.PreCheckoutQuery) error {
 	if ok {
 		var telegramID int64
 		err := b.app.db.QueryRow(ctx, `SELECT "telegramId" FROM "User" WHERE "id" = $1`, userID).Scan(&telegramID)
-		ok = err == nil && telegramID == q.From.ID && isValidCharge(plan, q.Currency, q.TotalAmount)
+		ok = err == nil && telegramID == q.From.ID && isValidCharge(plan, q.Currency, q.TotalAmount, b.app.cfg.IsAdmin(telegramID))
 	}
 	return b.api.AnswerPreCheckoutQuery(ctx, q.ID, ok, "This invoice is no longer valid, please open the plans page again.")
 }
@@ -764,12 +764,13 @@ func (a *App) sendVideoNoteRequest(ctx context.Context, telegramID int64, langua
 }
 
 // createPlanInvoice is a Stars invoice link for a 30-day auto-renewing plan.
-func (a *App) createPlanInvoice(ctx context.Context, userID, language, plan string) (string, error) {
+// `admin` sells it at the admin price (see adminPriceStars).
+func (a *App) createPlanInvoice(ctx context.Context, userID, language, plan string, admin bool) (string, error) {
 	if a.bot == nil {
 		return "", fmt.Errorf("bot_unavailable")
 	}
 	m := messagesFor(lang(language))
-	stars := types.Limits[types.Plan(plan)].PriceStars
+	stars := planPrice(plan, admin)
 	return a.bot.api.CreateInvoiceLink(ctx, m.invoiceTitle[plan], m.invoiceDescription[plan], encodeInvoicePayload(userID, plan), "XTR",
 		[]tg.LabeledPrice{{Label: m.invoiceTitle[plan], Amount: stars}}, subscriptionPeriodSeconds)
 }

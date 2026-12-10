@@ -307,6 +307,12 @@ describe("search", () => {
     const plan = async () =>
       (await call("GET", "/billing", undefined, dev.token)).json.data.plan;
     const before = await plan();
+    // Any plan costs an admin one Star, and only an admin is told so
+    const adminPrice = (await call("GET", "/billing", undefined, dev.token)).json.data.adminPriceStars;
+    expect(adminPrice).toBe(me.isAdmin ? 1 : undefined);
+    expect(
+      (await call("GET", "/billing", undefined, ann.token)).json.data.adminPriceStars,
+    ).toBeUndefined();
     if (!me.isAdmin) {
       expect(
         (await call("POST", "/admin/plan", { plan: "max" }, dev.token)).status,

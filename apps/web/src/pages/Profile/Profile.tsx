@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, PaperPlaneTilt, Plus, ShieldCheck, Sparkle, Clock, ChatsCircle } from "@phosphor-icons/react";
+import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, Desktop, PaperPlaneTilt, Plus, ShieldCheck, Sparkle, Clock, ChatsCircle } from "@phosphor-icons/react";
 import type { ApiResponse, ContactRequest, ContactResult, Plan, ProfileViewsSummary, User, Vacancy } from "@cadry/types";
 import { PLANS } from "@cadry/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -21,7 +21,8 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useHeader } from "@/hooks/useHeader";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
-import { goToBotChat, openTelegramLink } from "@/telegram/init";
+import { goToBotChat, openInBrowser, openTelegramLink } from "@/telegram/init";
+import { useAdmin } from "@/stores/adminStore";
 import { useWriteTo } from "@/hooks/useWriteTo";
 import { useAuthStore } from "@/stores/authStore";
 import { CopyHandle } from "@/components/CopyHandle/CopyHandle";
@@ -242,7 +243,7 @@ function ProfileInsights() {
   const { data: views } = useApiQuery<ProfileViewsSummary>(queryKeys.profileViews, "/me/views");
   const { data: requests } = useApiQuery<ContactRequest[]>(queryKeys.contacts, "/contacts");
   const waiting = (requests ?? []).filter((r) => r.status === "incoming").length;
-  const isAdmin = useAuthStore((s) => !!s.user?.isAdmin);
+  const isAdmin = useAdmin().active;
 
   return (
     <section className={styles.insights}>
@@ -356,6 +357,7 @@ function AdminPlan() {
   const queryClient = useQueryClient();
   const { plan } = usePlan();
   const [busy, setBusy] = useState<Plan | null>(null);
+  const { setViewAs } = useAdmin();
 
   const choose = async (next: Plan) => {
     if (next === plan || busy) return;
@@ -374,8 +376,9 @@ function AdminPlan() {
       <div className={styles.adminHead}>
         <ShieldCheck size={18} weight="fill" className={styles.insightIcon} />
         <strong>{t("admin.title")}</strong>
-        <span>{t("admin.planHint")}</span>
       </div>
+
+      <span className={styles.adminLabel}>{t("admin.plan")}</span>
       <div className={styles.adminPlans} role="group" aria-label={t("admin.plan")}>
         {PLANS.map((p) => (
           <button key={p} type="button" className={`${styles.adminPlan} ${p === plan ? styles.adminPlanOn : ""}`} aria-pressed={p === plan} disabled={!!busy} onClick={() => choose(p)}>
@@ -383,6 +386,24 @@ function AdminPlan() {
           </button>
         ))}
       </div>
+      <span className={styles.adminHint}>{t("admin.planHint")}</span>
+
+      <span className={styles.adminLabel}>{t("admin.viewAs")}</span>
+      <div className={`${styles.adminPlans} ${styles.adminTwo}`} role="group" aria-label={t("admin.viewAs")}>
+        <button type="button" className={`${styles.adminPlan} ${styles.adminPlanOn}`} aria-pressed>
+          {t("admin.asAdmin")}
+        </button>
+        <button type="button" className={styles.adminPlan} aria-pressed={false} onClick={() => setViewAs("user")}>
+          {t("admin.asUser")}
+        </button>
+      </div>
+      <span className={styles.adminHint}>{t("admin.viewAsHint")}</span>
+
+      <button type="button" className={styles.adminLink} onClick={() => openInBrowser(`${window.location.origin}/hr`)}>
+        <Desktop size={18} />
+        <span>{t("admin.openHr")}</span>
+        <CaretRight size={14} />
+      </button>
     </div>
   );
 }

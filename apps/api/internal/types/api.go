@@ -293,6 +293,8 @@ type BillingStatus struct {
 	Limits          PlanLimits          `json:"limits"`
 	Counts          BillingCounts       `json:"counts"`
 	PaymentsEnabled bool                `json:"paymentsEnabled"`
+	// Only for an admin: what any plan costs them, in Stars
+	AdminPriceStars int `json:"adminPriceStars,omitzero"`
 }
 
 // SavedSearch is a recruiter's saved AI search.

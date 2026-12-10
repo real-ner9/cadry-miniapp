@@ -323,9 +323,26 @@ func decodeInvoicePayload(payload string) (userID, plan string, ok bool) {
 	return u, pl, true
 }
 
-// isValidCharge: the amount must match the plan we sell today, in Stars.
-func isValidCharge(plan, currency string, amount int) bool {
-	return currency == "XTR" && amount == types.Limits[types.Plan(plan)].PriceStars
+// adminPriceStars is what any plan costs an admin: the least Telegram takes, so
+// that the whole purchase (invoice, payment, renewal, cancelling) can be gone
+// through on production for next to nothing.
+const adminPriceStars = 1
+
+// planPrice is what a plan costs this buyer, in Stars.
+func planPrice(plan string, admin bool) int {
+	if admin {
+		return adminPriceStars
+	}
+	return types.Limits[types.Plan(plan)].PriceStars
+}
+
+// isValidCharge: the amount must match the plan we sell today, in Stars. An
+// admin may also have paid the admin price, and only an admin.
+func isValidCharge(plan, currency string, amount int, admin bool) bool {
+	if currency != "XTR" {
+		return false
+	}
+	return amount == planPrice(plan, false) || (admin && amount == adminPriceStars)
 }
 
 type paymentResult struct {

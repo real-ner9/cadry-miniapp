@@ -379,3 +379,47 @@
   background: $accentPurple;
   color: #fff;
 }
+
+.adminLabel {
+  font-size: $fontSize12;
+  font-weight: 600;
+  color: $textMuted;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.adminHint {
+  margin-top: -$space1;
+  font-size: $fontSize12;
+  line-height: 1.4;
+  color: $textMuted;
+}
+
+.adminTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.adminLink {
+  display: flex;
+  align-items: center;
+  gap: $space2;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: $textPrimary;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+
+  span {
+    flex: 1;
+  }
+
+  svg {
+    flex-shrink: 0;
+    color: $textMuted;
+  }
+}

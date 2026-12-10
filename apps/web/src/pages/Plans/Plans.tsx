@@ -12,6 +12,7 @@ import { useHeader } from "@/hooks/useHeader";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { isInTelegram, openInvoice } from "@/telegram/init";
+import { useAdmin } from "@/stores/adminStore";
 import styles from "./Plans.module.scss";
 import { testMode } from "@/lib/testMode";
 
@@ -87,6 +88,12 @@ export function Plans() {
     }, WATCH_EVERY_MS);
   };
 
+  const admin = useAdmin();
+
+  // What any plan costs an admin, when they are looking at the app as one
+
+  const adminPrice = admin.active ? billing?.adminPriceStars : undefined;
+
   const buy = async (plan: Exclude<Plan, "free">) => {
     const planName = t(`plans.tiers.${plan}.name`);
     setBusy(plan);
@@ -105,7 +112,8 @@ export function Plans() {
         "/billing/invoice",
         {
           method: "POST",
-          body: JSON.stringify({ plan }),
+          // An admin looking at the app as a user pays what a user pays
+          body: JSON.stringify({ plan, fullPrice: admin.isAdmin && !admin.active }),
         },
       );
       if (web) {
@@ -175,8 +183,9 @@ export function Plans() {
                 </span>
                 <span className={styles.price}>
                   {limits.priceStars
-                    ? t("plans.perMonth", { stars: limits.priceStars })
+                    ? t("plans.perMonth", { stars: adminPrice ?? limits.priceStars })
                     : t("plans.free")}
+                  {!!limits.priceStars && !!adminPrice && <span className={styles.adminPrice}>{t("admin.price", { stars: limits.priceStars })}</span>}
                 </span>
                 {isCurrent && untilDate && (
                   <span className={styles.until}>

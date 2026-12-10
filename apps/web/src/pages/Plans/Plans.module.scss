@@ -153,3 +153,11 @@
   text-align: center;
   line-height: 1.5;
 }
+
+// Next to an admin's price: what everybody else pays
+.adminPrice {
+  margin-left: $space2;
+  font-size: $fontSize12;
+  font-weight: 500;
+  color: $textMuted;
+}

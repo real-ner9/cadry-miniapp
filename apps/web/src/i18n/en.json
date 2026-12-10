@@ -127,10 +127,16 @@
     "noApplicants": "No applicants yet"
   },
   "admin": {
-
     "title": "Admin",
     "plan": "My plan",
-    "planHint": "Any plan for your own account, no payment"
+    "planHint": "Set at once, no payment. To buy for real, use the plans page: any plan costs you 1 Star.",
+    "viewAs": "View as",
+    "asAdmin": "Admin",
+    "asUser": "User",
+    "viewAsHint": "\"User\" hides this block and brings back the regular prices. The way back is in settings.",
+    "openHr": "Employer workspace in the browser",
+    "back": "Back to admin mode",
+    "price": "{{stars}} ⭐ for everyone"
   },
   "jobs": {
     "locationPlaceholder": "City",

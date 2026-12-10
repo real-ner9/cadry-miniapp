@@ -208,7 +208,8 @@ func (a *App) handleBilling(w http.ResponseWriter, r *http.Request) {
 	me := userID(r)
 	var planName string
 	var until *time.Time
-	err := a.db.QueryRow(ctx, `SELECT "plan", "planUntil" FROM "User" WHERE "id" = $1`, me).Scan(&planName, &until)
+	var telegramID int64
+	err := a.db.QueryRow(ctx, `SELECT "plan", "planUntil", "telegramId" FROM "User" WHERE "id" = $1`, me).Scan(&planName, &until, &telegramID)
 	if isNoRows(err) {
 		fail(w, http.StatusNotFound, "User not found")
 		return
@@ -233,6 +234,9 @@ func (a *App) handleBilling(w http.ResponseWriter, r *http.Request) {
 	if plan != types.PlanFree {
 		status.PlanUntil = types.ISOPtr(until)
 	}
+	if a.cfg.IsAdmin(telegramID) {
+		status.AdminPriceStars = adminPriceStars
+	}
 	ok(w, status)
 }
 
@@ -249,7 +253,8 @@ func (a *App) handleInvoice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var language string
-	err := a.db.QueryRow(r.Context(), `SELECT "language" FROM "User" WHERE "id" = $1`, userID(r)).Scan(&language)
+	var telegramID int64
+	err := a.db.QueryRow(r.Context(), `SELECT "language", "telegramId" FROM "User" WHERE "id" = $1`, userID(r)).Scan(&language, &telegramID)
 	if isNoRows(err) {
 		fail(w, http.StatusNotFound, "User not found")
 		return
@@ -257,7 +262,9 @@ func (a *App) handleInvoice(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		panic(err)
 	}
-	url, err := a.createPlanInvoice(r.Context(), userID(r), language, plan)
+	// An admin pays the admin price, unless they ask for the real one (looking at the app as an ordinary user)
+	full, _ := body["fullPrice"].(bool)
+	url, err := a.createPlanInvoice(r.Context(), userID(r), language, plan, a.cfg.IsAdmin(telegramID) && !full)
 	if err != nil {
 		panic(err)
 	}

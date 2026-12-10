@@ -10,6 +10,7 @@ import {
   postEvent,
   retrieveRawInitData,
   swipeBehavior,
+  openLink,
   viewport,
 } from "@tma.js/sdk-react";
 import type { Language } from "@cadry/types";
@@ -227,6 +228,21 @@ export function openTelegramLink(url: string): void {
  * so after a best-effort link open we close the mini app: the bot chat —
  * with the instructions already delivered — is what sits underneath.
  */
+/** Opens a page in the phone's browser, outside Telegram (the mini app stays open). */
+export function openInBrowser(url: string): void {
+  if (isInTelegram()) {
+    try {
+      if (openLink.isAvailable()) {
+        openLink(url);
+        return;
+      }
+    } catch {
+      // fall through to a plain new tab
+    }
+  }
+  window.open(url, "_blank", "noopener");
+}
+
 export function goToBotChat(botUrl: string): void {
   if (!isInTelegram()) {
     window.open(botUrl, "_blank", "noopener");

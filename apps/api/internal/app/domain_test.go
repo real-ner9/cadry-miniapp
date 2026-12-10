@@ -339,7 +339,9 @@ func TestInvoicePayload(t *testing.T) {
 			t.Fatalf("accepted %s", bad)
 		}
 	}
-	if !isValidCharge("max", "XTR", types.Limits[types.PlanMax].PriceStars) || isValidCharge("max", "USD", 2000) || isValidCharge("pro", "XTR", 1) {
+	if !isValidCharge("max", "XTR", types.Limits[types.PlanMax].PriceStars, false) || isValidCharge("max", "USD", 2000, false) || isValidCharge("pro", "XTR", 1, false) ||
+		// One Star buys a plan only for an admin, who may still pay the full price too
+		!isValidCharge("pro", "XTR", 1, true) || !isValidCharge("pro", "XTR", types.Limits[types.PlanPro].PriceStars, true) || isValidCharge("pro", "XTR", 2, true) {
 		t.Fatal("charge check")
 	}
 }

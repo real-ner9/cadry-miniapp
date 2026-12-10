@@ -15,10 +15,12 @@ import { setLanguage } from "@/i18n";
 import { apiFetch } from "@/lib/api";
 import { useAuthStore } from "@/stores/authStore";
 import { useSoundStore } from "@/stores/soundStore";
+import { useAdmin } from "@/stores/adminStore";
 import styles from "./Settings.module.scss";
 
 export function Settings() {
   const { t } = useTranslation();
+  const admin = useAdmin();
   const goBack = useBackNavigation("/profile");
   const user = useAuthStore((s) => s.user);
   const soundEnabled = useSoundStore((s) => s.enabled);
@@ -116,6 +118,19 @@ export function Settings() {
             <CaretRight size={16} className={styles.rowCaret} />
           </button>
         </section>
+
+        {/* An admin who is looking at the app as a user gets back to the admin tools from here */}
+        {admin.isAdmin && !admin.active && (
+          <section className={styles.section}>
+            <button type="button" className={`${styles.row} ${styles.linkRow}`} onClick={() => admin.setViewAs("admin")}>
+              <div className={styles.rowLabel}>
+                <ShieldCheck size={20} />
+                <span>{t("admin.back")}</span>
+              </div>
+              <CaretRight size={16} className={styles.rowCaret} />
+            </button>
+          </section>
+        )}
 
         <section className={styles.section}>
           <button

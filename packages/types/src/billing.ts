@@ -79,6 +79,8 @@ export interface BillingStatus {
   counts: { vacancies: number; shortlist: number; savedSearches: number };
   /** Payments are only possible when the bot is running */
   paymentsEnabled: boolean;
+  /** Only for an admin: what any plan costs them, in Stars (to go through a real purchase for next to nothing) */
+  adminPriceStars?: number;
 }
 
 /** Error code the API returns (403) when an action needs a higher plan or a limit is reached */
