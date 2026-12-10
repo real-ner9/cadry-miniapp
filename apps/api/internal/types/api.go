@@ -72,6 +72,8 @@ type User struct {
 	Name              *string       `json:"name"`
 	Email             Opt[string]   `json:"email,omitzero"`
 	ConsentVersion    Opt[string]   `json:"consentVersion,omitzero"`
+	// Set, and only for the owner, when the account runs the service (ADMIN_TELEGRAM_IDS)
+	IsAdmin bool `json:"isAdmin,omitzero"`
 	Title             string        `json:"title"`
 	Bio               string        `json:"bio"`
 	Location          string        `json:"location"`

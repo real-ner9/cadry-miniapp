@@ -63,6 +63,7 @@ func New(d Deps) *App {
 		fitCache:     newTTLCache(12*time.Hour, 2000),
 		fitRunning:   map[string]chan struct{}{},
 	}
+	isAdmin = a.cfg.IsAdmin
 	if d.Telegram != nil {
 		a.bot = newBot(a, d.Telegram)
 	}

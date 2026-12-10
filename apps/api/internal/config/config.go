@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -36,6 +37,8 @@ type Config struct {
 	SupportContact string
 	// Telegram ids that receive reports and may hide profiles and vacancies
 	ModeratorIDs []string
+	// AdminIDs are the Telegram ids of the people who run the service (ADMIN_TELEGRAM_IDS)
+	AdminIDs []string
 	// AlertIDs are the Telegram ids that get error alerts from the bot
 	AlertIDs []string
 
@@ -115,6 +118,14 @@ func Load() (*Config, error) {
 		}
 	}
 
+	var admins []string
+	for _, id := range strings.Split(get("ADMIN_TELEGRAM_IDS"), ",") {
+		id = strings.TrimSpace(id)
+		if digits.MatchString(id) {
+			admins = append(admins, id)
+		}
+	}
+
 	// Error alerts go to ALERT_TELEGRAM_IDS; production falls back to the
 	// moderators so a fresh deployment isn't silent. Dev stays quiet unless asked.
 	var alerts []string
@@ -151,6 +162,7 @@ func Load() (*Config, error) {
 		WebhookSecret:         get("TELEGRAM_WEBHOOK_SECRET"),
 		SupportContact:        or(get("SUPPORT_CONTACT"), "@real_ner9"),
 		ModeratorIDs:          moderators,
+		AdminIDs:              admins,
 		AlertIDs:              alerts,
 		AllowUnsignedInitData: allowUnsigned,
 		AnthropicAPIKey:       get("ANTHROPIC_API_KEY"),
@@ -169,6 +181,11 @@ func or(v, fallback string) string {
 		return fallback
 	}
 	return v
+}
+
+// IsAdmin reports whether a Telegram id belongs to someone who runs the service.
+func (c *Config) IsAdmin(telegramID int64) bool {
+	return slices.Contains(c.AdminIDs, strconv.FormatInt(telegramID, 10))
 }
 
 // IsModerator reports whether a Telegram id may moderate.

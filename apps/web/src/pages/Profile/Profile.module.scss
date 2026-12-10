@@ -319,3 +319,63 @@
     white-space: nowrap;
   }
 }
+
+// Only the people who run the service see this: their own plan, switched by hand
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: $space3;
+  padding: $space3 $space4;
+  background: $glassBg;
+  border: $borderWidth dashed rgba(255, 132, 55, 0.45);
+  border-radius: $radiusLg;
+}
+
+.adminHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px $space2;
+  font-size: $fontSize13;
+  color: $textMuted;
+
+  strong {
+    font-size: $fontSize14;
+    color: $textPrimary;
+  }
+
+  span {
+    flex-basis: 100%;
+  }
+}
+
+.adminPlans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: $radiusLg;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.adminPlan {
+  min-height: 38px;
+  border: none;
+  border-radius: $radiusMd;
+  background: transparent;
+  color: $textSecondary;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.adminPlanOn {
+  background: $accentPurple;
+  color: #fff;
+}

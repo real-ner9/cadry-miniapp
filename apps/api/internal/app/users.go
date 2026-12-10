@@ -130,6 +130,9 @@ func normalizeLanguage(code string) string {
 	return "en"
 }
 
+// isAdmin says whether a Telegram id runs the service; New points it at the configuration.
+var isAdmin = func(int64) bool { return false }
+
 type userOpts struct {
 	// private includes fields only the owner sees (email, consent)
 	private bool
@@ -178,6 +181,7 @@ func toUser(u *userRow, o userOpts) types.User {
 		out.TgUsername = u.TgUsername
 		out.Email = types.OptPtr(u.Email)
 		out.ConsentVersion = types.OptPtr(u.ConsentVersion)
+		out.IsAdmin = isAdmin(u.TelegramID)
 	}
 	if o.stageSet {
 		out.Shortlist = stageRef(o.stage)

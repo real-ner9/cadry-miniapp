@@ -99,6 +99,7 @@ func (a *App) routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/billing", a.auth(a.handleBilling))
 	mux.HandleFunc("POST /api/billing/invoice", a.auth(a.handleInvoice))
 	mux.HandleFunc("POST /api/billing/dev-activate", a.auth(a.handleDevActivate))
+	mux.HandleFunc("POST /api/admin/plan", a.auth(a.handleAdminPlan))
 
 	mux.HandleFunc("POST /api/ai/analysis", a.auth(a.handleAnalysis))
 	mux.HandleFunc("POST /api/ai/compare", a.auth(a.handleCompare))

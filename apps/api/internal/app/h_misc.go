@@ -292,6 +292,46 @@ func (a *App) handleDevActivate(w http.ResponseWriter, r *http.Request) {
 	ok(w, map[string]string{"plan": plan})
 }
 
+// adminPlanDays: a plan an admin gives themselves runs for a year, long enough not to think about.
+const adminPlanDays = 365
+
+// POST /api/admin/plan { plan } — an admin (ADMIN_TELEGRAM_IDS) puts their own account on any plan,
+// without paying, to see the service the way each plan sees it. Production too; nobody else may.
+func (a *App) handleAdminPlan(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	user, err := findUser(ctx, a.db, userID(r))
+	if err != nil {
+		panic(err)
+	}
+	if user == nil || !a.cfg.IsAdmin(user.TelegramID) {
+		fail(w, http.StatusForbidden, "Forbidden")
+		return
+	}
+	body, _ := readObject(r)
+	plan, _ := strField(body, "plan")
+	if plan != "free" && !types.IsPaidPlan(plan) {
+		fail(w, http.StatusBadRequest, "Unknown plan")
+		return
+	}
+	var until *time.Time
+	if plan != "free" {
+		t := now().Add(adminPlanDays * 24 * time.Hour)
+		until = &t
+	}
+	s := &setter{}
+	s.set("plan", plan)
+	s.set("planUntil", until)
+	if _, err := updateUser(ctx, a.db, user.ID, s); err != nil {
+		panic(err)
+	}
+	// A fresh day of limits with the new plan
+	if _, err := a.db.Exec(ctx, `DELETE FROM "AiUsage" WHERE "userId" = $1`, user.ID); err != nil {
+		panic(err)
+	}
+	slog.Info("admin switched own plan", "user", user.ID, "plan", plan)
+	ok(w, map[string]string{"plan": plan})
+}
+
 // ── AI features ─────────────────────────────────────────────────────────────
 
 // metered is the shared flow for metered AI actions: serve from cache, else

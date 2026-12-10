@@ -130,6 +130,12 @@
     "noUsers": "Никого не найдено",
     "noApplicants": "Откликов пока нет"
   },
+  "admin": {
+
+    "title": "Админ",
+    "plan": "Мой тариф",
+    "planHint": "Любой тариф для своего аккаунта, без оплаты"
+  },
   "jobs": {
     "locationPlaceholder": "Город",
     "salaryFromValue": "от {{value}}",

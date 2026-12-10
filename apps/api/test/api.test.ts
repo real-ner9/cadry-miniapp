@@ -294,6 +294,41 @@ describe("search", () => {
     expect(r.json.data.vacancies.map((v: any) => v.location)).toContain("Москва");
   });
 
+  it("only an admin may put their own account on a plan", async () => {
+    // Nobody else: not even told that such a thing exists on their account
+    expect(ann.user.isAdmin).toBeUndefined();
+    expect(
+      (await call("POST", "/admin/plan", { plan: "max" }, ann.token)).status,
+    ).toBe(403);
+    expect((await call("GET", "/billing", undefined, ann.token)).json.data.plan).toBe("free");
+
+    // The dev account is an admin when ADMIN_TELEGRAM_IDS names it (apps/api/.env)
+    const me = (await call("GET", "/auth/me", undefined, dev.token)).json.data;
+    const plan = async () =>
+      (await call("GET", "/billing", undefined, dev.token)).json.data.plan;
+    const before = await plan();
+    if (!me.isAdmin) {
+      expect(
+        (await call("POST", "/admin/plan", { plan: "max" }, dev.token)).status,
+      ).toBe(403);
+      return;
+    }
+    try {
+      expect(
+        (await call("POST", "/admin/plan", { plan: "nonsense" }, dev.token)).status,
+      ).toBe(400);
+      for (const next of ["max", "pro", "free"]) {
+        expect(
+          (await call("POST", "/admin/plan", { plan: next }, dev.token)).json.data,
+        ).toEqual({ plan: next });
+        expect(await plan()).toBe(next);
+      }
+    } finally {
+      await call("POST", "/admin/plan", { plan: before }, dev.token);
+    }
+    expect(await plan()).toBe(before);
+  });
+
   it("vacancy search filters by type and keyword", async () => {
     const r = await call("GET", "/search/vacancies?q=node&type=contract");
     expect(r.json.data.vacancies.every((v: any) => v.type === "contract")).toBe(

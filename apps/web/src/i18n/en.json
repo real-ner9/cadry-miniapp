@@ -126,6 +126,12 @@
     "noUsers": "No users found",
     "noApplicants": "No applicants yet"
   },
+  "admin": {
+
+    "title": "Admin",
+    "plan": "My plan",
+    "planHint": "Any plan for your own account, no payment"
+  },
   "jobs": {
     "locationPlaceholder": "City",
     "salaryFromValue": "from {{value}}",

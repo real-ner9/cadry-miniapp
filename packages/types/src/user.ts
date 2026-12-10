@@ -26,6 +26,8 @@ export interface User {
   email?: string | null;
   /** Own profile only: accepted LEGAL_VERSION, null until the user accepts */
   consentVersion?: string | null;
+  /** Only on one's own account, when it runs the service (ADMIN_TELEGRAM_IDS) */
+  isAdmin?: boolean;
   title: string;
   bio: string;
   location: string;

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, PaperPlaneTilt, Plus, Sparkle, Clock, ChatsCircle } from "@phosphor-icons/react";
-import type { ApiResponse, ContactRequest, ContactResult, ProfileViewsSummary, User, Vacancy } from "@cadry/types";
+import { ArrowsClockwise, CaretRight, Eye, FileText, GearSix, LockSimple, PaperPlaneTilt, Plus, ShieldCheck, Sparkle, Clock, ChatsCircle } from "@phosphor-icons/react";
+import type { ApiResponse, ContactRequest, ContactResult, Plan, ProfileViewsSummary, User, Vacancy } from "@cadry/types";
+import { PLANS } from "@cadry/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { Avatar } from "@/components/Avatar/Avatar";
@@ -241,9 +242,11 @@ function ProfileInsights() {
   const { data: views } = useApiQuery<ProfileViewsSummary>(queryKeys.profileViews, "/me/views");
   const { data: requests } = useApiQuery<ContactRequest[]>(queryKeys.contacts, "/contacts");
   const waiting = (requests ?? []).filter((r) => r.status === "incoming").length;
+  const isAdmin = useAuthStore((s) => !!s.user?.isAdmin);
 
   return (
     <section className={styles.insights}>
+      {isAdmin && <AdminPlan />}
       <button type="button" className={styles.insightRow} onClick={() => navigate("/profile/review")}>
         <Sparkle size={20} weight="fill" className={styles.insightIcon} />
         <span className={styles.insightText}>
@@ -339,6 +342,46 @@ function ProfileSkeleton() {
       <div className={styles.actions}>
         <Skeleton width={140} height={40} radius="md" />
         <Skeleton width={100} height={40} radius="md" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * For the people who run the service: put your own account on any plan, without paying, to see the app
+ * the way each plan sees it. The API lets only ADMIN_TELEGRAM_IDS do this.
+ */
+function AdminPlan() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const { plan } = usePlan();
+  const [busy, setBusy] = useState<Plan | null>(null);
+
+  const choose = async (next: Plan) => {
+    if (next === plan || busy) return;
+    setBusy(next);
+    try {
+      await apiFetch("/admin/plan", { method: "POST", body: JSON.stringify({ plan: next }) });
+      // Limits, locks and the plans page all read the billing status
+      await queryClient.invalidateQueries({ queryKey: queryKeys.billing });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className={styles.admin}>
+      <div className={styles.adminHead}>
+        <ShieldCheck size={18} weight="fill" className={styles.insightIcon} />
+        <strong>{t("admin.title")}</strong>
+        <span>{t("admin.planHint")}</span>
+      </div>
+      <div className={styles.adminPlans} role="group" aria-label={t("admin.plan")}>
+        {PLANS.map((p) => (
+          <button key={p} type="button" className={`${styles.adminPlan} ${p === plan ? styles.adminPlanOn : ""}`} aria-pressed={p === plan} disabled={!!busy} onClick={() => choose(p)}>
+            {t(`plans.tiers.${p}.name`)}
+          </button>
+        ))}
       </div>
     </div>
   );
