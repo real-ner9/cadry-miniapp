@@ -248,7 +248,8 @@ function ProfileInsights() {
   const { data: views } = useApiQuery<ProfileViewsSummary>(queryKeys.profileViews, "/me/views");
   const { data: requests } = useApiQuery<ContactRequest[]>(queryKeys.contacts, "/contacts");
   const waiting = (requests ?? []).filter((r) => r.status === "incoming").length;
-  const isAdmin = useAdmin().active;
+  // The real answer, not how the app is looked at: the block holds the switch back
+  const isAdmin = useAdmin().isAdmin;
 
   return (
     <section className={styles.insights}>
@@ -362,7 +363,7 @@ function AdminPlan() {
   const queryClient = useQueryClient();
   const { plan } = usePlan();
   const [busy, setBusy] = useState<Plan | null>(null);
-  const { setViewAs } = useAdmin();
+  const { active, setViewAs } = useAdmin();
 
   const choose = async (next: Plan) => {
     if (next === plan || busy) return;
@@ -383,6 +384,18 @@ function AdminPlan() {
         <strong>{t("admin.title")}</strong>
       </div>
 
+      {/* The switch is always here, whichever way the app is looked at: it is the way back */}
+      <span className={styles.adminLabel}>{t("admin.viewAs")}</span>
+      <div className={`${styles.adminPlans} ${styles.adminTwo}`} role="group" aria-label={t("admin.viewAs")}>
+        <button type="button" className={`${styles.adminPlan} ${active ? styles.adminPlanOn : ""}`} aria-pressed={active} onClick={() => setViewAs("admin")}>
+          {t("admin.asAdmin")}
+        </button>
+        <button type="button" className={`${styles.adminPlan} ${active ? "" : styles.adminPlanOn}`} aria-pressed={!active} onClick={() => setViewAs("user")}>
+          {t("admin.asUser")}
+        </button>
+      </div>
+      <span className={styles.adminHint}>{t(active ? "admin.viewAsHint" : "admin.asUserHint")}</span>
+
       <span className={styles.adminLabel}>{t("admin.plan")}</span>
       <div className={styles.adminPlans} role="group" aria-label={t("admin.plan")}>
         {PLANS.map((p) => (
@@ -391,18 +404,7 @@ function AdminPlan() {
           </button>
         ))}
       </div>
-      <span className={styles.adminHint}>{t("admin.planHint")}</span>
-
-      <span className={styles.adminLabel}>{t("admin.viewAs")}</span>
-      <div className={`${styles.adminPlans} ${styles.adminTwo}`} role="group" aria-label={t("admin.viewAs")}>
-        <button type="button" className={`${styles.adminPlan} ${styles.adminPlanOn}`} aria-pressed>
-          {t("admin.asAdmin")}
-        </button>
-        <button type="button" className={styles.adminPlan} aria-pressed={false} onClick={() => setViewAs("user")}>
-          {t("admin.asUser")}
-        </button>
-      </div>
-      <span className={styles.adminHint}>{t("admin.viewAsHint")}</span>
+      <span className={styles.adminHint}>{t(active ? "admin.planHint" : "admin.planHintUser")}</span>
 
       <button type="button" className={styles.adminLink} onClick={() => openInBrowser(`${window.location.origin}/hr`)}>
         <Desktop size={18} />

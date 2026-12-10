@@ -133,10 +133,12 @@
     "viewAs": "View as",
     "asAdmin": "Admin",
     "asUser": "User",
-    "viewAsHint": "\"User\" hides this block and brings back the regular prices. The way back is in settings.",
+    "viewAsHint": "“User” brings back the regular prices and everything else an ordinary account gets. This block stays so you can switch back.",
     "openHr": "Employer workspace in the browser",
     "back": "Back to admin mode",
-    "price": "{{stars}} ⭐ for everyone"
+    "price": "{{stars}} ⭐ for everyone",
+    "asUserHint": "The app is now what an ordinary user sees: real prices and limits. Only you see this block.",
+    "planHintUser": "The plan is set at once, without paying, to see the app as a user on any plan."
   },
   "jobs": {
     "locationPlaceholder": "City",
