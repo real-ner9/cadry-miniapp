@@ -62,7 +62,7 @@ test("onboarding: consent → video note gate → mini form → home", async ({ 
 
   await page.getByRole("button", { name: t.onboarding.finish }).click();
   await expect(page).toHaveURL(/\/\?tab=ai|\/$/);
-  await expect(page.getByRole("button", { name: t.search.tabAi })).toBeVisible();
+  await expect(page.getByRole("tab", { name: t.search.tabAi })).toBeVisible();
   await shot(page, "03-home-ai");
 });
 
@@ -300,12 +300,13 @@ test("swipes walk the tab bar's screens, the home tabs included", async ({ page 
   // A move is over when the pager has come to rest
   const settled = () => expect(page.locator("[data-tab-pager][data-moving]")).toHaveCount(0);
   // A finger dragged across the middle of the screen, or from a given element; waits for the slide to finish
-  const swipe = async (dx: number, selector = "[data-pane][data-active]") => {
+  // (a real touch lands on whatever is under the finger, so that is where the events go)
+  const swipe = async (dx: number, selector?: string) => {
     await page.evaluate(
       async ([dx, selector]) => {
-        const target = document.querySelector(selector as string)!;
         const y = 300;
         const from = (dx as number) < 0 ? 280 : 40;
+        const target = selector ? document.querySelector(selector as string)! : document.elementFromPoint(from, y)!;
         const touch = (x: number) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
         const fire = (type: string, x: number, down = true) =>
           target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down ? [touch(x)] : [], changedTouches: [touch(x)] }));
@@ -361,11 +362,11 @@ test("swipes walk the tab bar's screens, the home tabs included", async ({ page 
     const frame = () => new Promise((r) => requestAnimationFrame(r));
     const root = document.querySelector("[data-tab-pager]")!;
     const flick = async (dir: 1 | -1) => {
-      const target = document.querySelector("[data-pane][data-active]")!;
       const from = dir < 0 ? 300 : 20;
+      const target = document.elementFromPoint(from, 300)!;
       const touch = (x: number) => new Touch({ identifier: 1, target, clientX: x, clientY: 300 });
       const fire = (type: string, x: number, down = true) =>
-        root.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down ? [touch(x)] : [], changedTouches: [touch(x)] }));
+        target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down ? [touch(x)] : [], changedTouches: [touch(x)] }));
       fire("touchstart", from);
       for (let i = 1; i <= 5; i++) {
         fire("touchmove", from + dir * 28 * i);

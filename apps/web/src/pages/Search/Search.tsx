@@ -1,11 +1,9 @@
-import { useState, useEffect, useDeferredValue, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
-import { pager, usePager } from "@/lib/pager";
-import { ScreenContext, type Screen } from "@/components/TabPager/scope";
+import { useState, useEffect, useDeferredValue } from "react";
+import { SwipeTabs, type SwipeTab } from "@/components/SwipeTabs/SwipeTabs";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Users, Sparkle } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
-import { TabBar } from "@/components/TabBar/TabBar";
 import { SearchDock } from "@/components/SearchDock/SearchDock";
 import { FilterSheet } from "@/components/FilterSheet/FilterSheet";
 import { useAuthStore } from "@/stores/authStore";
@@ -18,17 +16,6 @@ import { useAISearchStore } from "@/stores/aiSearchStore";
 import styles from "./Search.module.scss";
 
 type Mode = "ai" | "people";
-
-/** One of the home screen's two tabs: a page of its own that scrolls by itself. */
-function HomeTab({ name, active, children }: { name: string; active: boolean; children: ReactNode }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  const screen = useMemo<Screen>(() => ({ header: name, scroller }), [name]);
-  return (
-    <div ref={scroller} className={styles.tab} data-active={active ? "" : undefined} data-pane-scroller="" inert={!active} aria-hidden={!active || undefined}>
-      <ScreenContext.Provider value={screen}>{children}</ScreenContext.Provider>
-    </div>
-  );
-}
 
 /** Home screen: AI candidate match + keyword people search, two tabs on top, one field docked at the bottom. */
 export function Search() {
@@ -101,50 +88,26 @@ export function Search() {
   ];
 
   const isAi = mode === "ai";
-  // The tab nearest to what is on display, which mid-swipe is ahead of `mode`
-  const shownTab = usePager((s) => s.home);
-  const stripRef = useRef<HTMLDivElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    pager.register("home", stripRef.current);
-    pager.register("line", lineRef.current);
-    return () => {
-      pager.register("home", null);
-      pager.register("line", null);
-    };
-  }, []);
   const canSubmit = !!aiText.trim() || !!vacancyId;
 
-  const tabs = [
-    { id: "ai", label: t("search.tabAi"), icon: <Sparkle size={18} />, activeIcon: <Sparkle size={18} weight="fill" /> },
-    { id: "people", label: t("search.tabPeople"), icon: <Users size={18} />, activeIcon: <Users size={18} weight="fill" /> },
+  const tabs: SwipeTab[] = [
+    { id: "ai", label: t("search.tabAi"), icon: <Sparkle size={18} />, activeIcon: <Sparkle size={18} weight="fill" />, content: <SearchAITab /> },
+    {
+      id: "people",
+      label: t("search.tabPeople"),
+      icon: <Users size={18} />,
+      activeIcon: <Users size={18} weight="fill" />,
+      content: <SearchPeopleTab query={deferredQuery} vacancyId={vacancyId} />,
+    },
   ];
 
   return (
     <div className={styles.search}>
-      <PageHeader
-        position="sticky"
-        center={
-          <TabBar
-            tabs={tabs}
-            activeTab={shownTab === 1 ? "people" : "ai"}
-            onTabChange={(id) => pager.go("h", id === "people" ? 1 : 0)}
-            layoutId="searchTabs"
-            lineRef={lineRef}
-          />
-        }
-      />
-      {/* Both tabs side by side: a sideways drag slides one in place of the other under the tab bar (lib/pager) */}
-      <div className={styles.viewport}>
-        <div ref={stripRef} className={styles.tabs}>
-          <HomeTab name="home-ai" active={shownTab === 0}>
-            <SearchAITab />
-          </HomeTab>
-          <HomeTab name="home-people" active={shownTab === 1}>
-            <SearchPeopleTab query={deferredQuery} vacancyId={vacancyId} />
-          </HomeTab>
-        </div>
-      </div>
+      {/* Both tabs side by side: a sideways drag slides one in place of the other under the bar */}
+      <SwipeTabs tabs={tabs} active={mode} onChange={(id) => setMode(id as Mode)}>
+        <PageHeader position="sticky" center={<SwipeTabs.Bar />} />
+        <SwipeTabs.Panels />
+      </SwipeTabs>
       <SearchDock
         value={isAi ? aiText : query}
         onChange={isAi ? setAiText : setQuery}

@@ -30,7 +30,7 @@ interface PageHeaderProps {
   title?: string;
   /** Left slot — typically a back or action icon button. */
   left?: ReactNode;
-  /** Center slot — title text, logo, or a full-width TabBar. */
+  /** Center slot — title text, logo, or a full-width tab bar (SwipeTabs.Bar). */
   center?: ReactNode;
   /** Right slot — typically a menu, notifications, or save button. */
   right?: ReactNode;
@@ -71,7 +71,7 @@ export function PageHeader({
 
   // If neither side slot is used, render the center at full width (no
   // 40px spacers, no horizontal padding) — lets pages like Search use
-  // the header as a plain TabBar container.
+  // the header as a plain tab bar container.
   const hasSlots = left !== undefined || right !== undefined;
 
   const classes = [

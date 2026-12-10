@@ -67,14 +67,14 @@ export function Navbar() {
   const go = (index: number) => {
     const path = NAV_PATHS[index];
     if (paged && isTabPath(window.location.pathname)) {
-      if (index === pager.target().o && !pager.busy()) {
+      if (index === pager.target() && !pager.busy()) {
         // Already here: back to the top of whatever this screen scrolls
         document.querySelectorAll<HTMLElement>("[data-pane][data-active] [data-pane-scroller]").forEach((el) => {
           if (!el.closest("[data-pane-scroller][inert]")) el.scrollTo({ top: 0, behavior: "smooth" });
         });
         return;
       }
-      pager.go("o", index);
+      pager.go(index);
       return;
     }
     if (pathname === path) window.scrollTo({ top: 0, behavior: "smooth" });

@@ -1,0 +1,101 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// lib/slider writes two numbers here as the pages move: --at on the bar (which tab the underline is at,
+// with fractions) and --on on each tab (0..1, how much of the highlight it has). Everything below reads them,
+// so the underline and the highlight travel with the finger and nothing waits for a re-render.
+.bar {
+  --at: 0;
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+.tab {
+  --on: 0;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space2;
+  padding: $space3 $space4;
+  border: none;
+  background: none;
+  font-family: $fontFamily;
+  font-size: $fontSize14;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  color: $textSecondary;
+  // The highlight flows in as the tab arrives
+  color: color-mix(in srgb, $textPrimary calc(var(--on) * 100%), $textSecondary);
+
+  &:focus-visible {
+    @include focusRing;
+  }
+}
+
+// Both faces of the icon, one over the other, cross-fading
+.icon {
+  display: grid;
+  flex-shrink: 0;
+
+  > * {
+    grid-area: 1 / 1;
+    display: flex;
+  }
+}
+
+.iconOff {
+  opacity: calc(1 - var(--on));
+}
+
+.iconOn {
+  opacity: var(--on);
+}
+
+.line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--count));
+  height: 2px;
+  background: $accentPurple;
+  transform: translate3d(calc(var(--at) * 100%), 0, 0);
+  pointer-events: none;
+}
+
+.viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  // Up and down is the browser's (scrolling a page), sideways is ours
+  touch-action: pan-y;
+}
+
+// The pages in a row, each the width of the viewport; lib/slider slides the row
+.strip {
+  display: flex;
+  height: 100%;
+  will-change: transform;
+}
+
+.panel {
+  flex-grow: 0;
+  flex-shrink: 0;
+  min-width: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  // A column, so an empty state can sit low on the page
+  display: flex;
+  flex-direction: column;
+
+  > * {
+    flex: 1 0 auto;
+  }
+}
