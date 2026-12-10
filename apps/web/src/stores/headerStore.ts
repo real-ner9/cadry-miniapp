@@ -13,17 +13,14 @@ export interface PageHeaderConfig {
 }
 
 interface HeaderStore {
-  title: string | null;
-  setTitle: (title: string | null) => void;
-  pageHeader: PageHeaderConfig | null;
-  setPageHeader: (config: PageHeaderConfig) => void;
-  clearPageHeader: () => void;
+  /** One header per screen: "page" for an ordinary page, the pane's name for a tab screen (see TabPager/scope) */
+  headers: Record<string, PageHeaderConfig | null>;
+  setPageHeader: (screen: string, config: PageHeaderConfig) => void;
+  clearPageHeader: (screen: string) => void;
 }
 
 export const useHeaderStore = create<HeaderStore>((set) => ({
-  title: null,
-  setTitle: (title) => set({ title }),
-  pageHeader: null,
-  setPageHeader: (config) => set({ pageHeader: config }),
-  clearPageHeader: () => set({ pageHeader: null }),
+  headers: {},
+  setPageHeader: (screen, config) => set((s) => ({ headers: { ...s.headers, [screen]: config } })),
+  clearPageHeader: (screen) => set((s) => ({ headers: { ...s.headers, [screen]: null } })),
 }));

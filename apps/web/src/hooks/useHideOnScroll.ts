@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useScreen } from "@/components/TabPager/scope";
 
 /**
  * Returns `true` when the header should be hidden.
@@ -18,13 +19,15 @@ export function useHideOnScroll(minScroll = 80, delta = 6, topOnly = false) {
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
   const ticking = useRef(false);
+  // A tab screen scrolls inside its own pane, any other page scrolls the window
+  const scroller = useScreen().scroller;
 
   useEffect(() => {
     const onScroll = () => {
       if (ticking.current) return;
       ticking.current = true;
       requestAnimationFrame(() => {
-        const y = window.scrollY;
+        const y = scroller ? (scroller.current?.scrollTop ?? 0) : window.scrollY;
 
         if (topOnly) {
           // Only show when scrolled to the very top
@@ -42,9 +45,10 @@ export function useHideOnScroll(minScroll = 80, delta = 6, topOnly = false) {
         ticking.current = false;
       });
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [minScroll, delta, topOnly]);
+    const source: HTMLElement | Window = scroller?.current ?? window;
+    source.addEventListener("scroll", onScroll, { passive: true });
+    return () => source.removeEventListener("scroll", onScroll);
+  }, [minScroll, delta, topOnly, scroller]);
 
   return hidden;
 }

@@ -297,13 +297,10 @@ test("interview: questions on a vacancy, answers by video note, owner reads tran
 });
 
 test("swipes walk the tab bar's screens, the home tabs included", async ({ page }) => {
-  // A slide is over when the leaving screen's copy is gone and the page is a plain block again
-  const settled = async () => {
-    await expect(page.locator("[data-slide-inner]")).toHaveCount(1);
-    await expect(page.locator("[data-slide-inner]")).not.toHaveAttribute("style", /overflow/);
-  };
+  // A move is over when the pager has come to rest
+  const settled = () => expect(page.locator("[data-tab-pager][data-moving]")).toHaveCount(0);
   // A finger dragged across the middle of the screen, or from a given element; waits for the slide to finish
-  const swipe = async (dx: number, selector = "main") => {
+  const swipe = async (dx: number, selector = "[data-pane][data-active]") => {
     await page.evaluate(
       async ([dx, selector]) => {
         const target = document.querySelector(selector as string)!;
@@ -347,8 +344,8 @@ test("swipes walk the tab bar's screens, the home tabs included", async ({ page 
   await swipe(200);
   await expect(page).toHaveURL(/\/jobs$/);
   // A drag that starts in a text field is the caret's, not a swipe
-  await page.locator("textarea").waitFor();
-  await swipe(200, "textarea");
+  await page.locator("[data-pane][data-active] textarea").waitFor();
+  await swipe(200, "[data-pane][data-active] textarea");
   await expect(page).toHaveURL(/\/jobs$/);
   await swipe(200);
   await expect(page).toHaveURL(/\/(\?.*)?$/);
@@ -376,7 +373,7 @@ test("swipes walk the tab bar's screens, the home tabs included", async ({ page 
   // Inside a page the swipe is left to the phone
   await page.goto("/profile/settings");
   await waitForApp(page);
-  await swipe(-200);
+  await swipe(-200, "main");
   await expect(page).toHaveURL(/\/settings$/);
 });
 

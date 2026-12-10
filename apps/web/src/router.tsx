@@ -6,9 +6,7 @@ import {
   RequireOnboarded,
 } from "@/components/RequireAuth/RequireAuth";
 
-import { Search } from "@/pages/Search/Search";
-import { Jobs } from "@/pages/Jobs/Jobs";
-import { Shortlist } from "@/pages/Shortlist/Shortlist";
+import { TabPager } from "@/components/TabPager/TabPager";
 import { Requests } from "@/pages/Requests/Requests";
 import { Profile } from "@/pages/Profile/Profile";
 import { EditProfile } from "@/pages/EditProfile/EditProfile";
@@ -57,11 +55,14 @@ export function AppRoutes() {
           <Route element={<RequireConsent />}>
             <Route path="/onboarding" element={<Onboarding />} />
             <Route element={<RequireOnboarded />}>
-              <Route path="/" element={<Search />} />
-              <Route path="/jobs" element={<Jobs />} />
-              <Route path="/shortlist" element={<Shortlist />} />
+              {/* The tab bar's screens are one element, a pager that keeps all four mounted; the path says which is shown */}
+              <Route element={<TabPager />}>
+                <Route path="/" element={null} />
+                <Route path="/jobs" element={null} />
+                <Route path="/shortlist" element={null} />
+                <Route path="/profile" element={null} />
+              </Route>
               <Route path="/requests" element={<Requests />} />
-              <Route path="/profile" element={<Profile />} />
               <Route path="/profile/edit" element={<EditProfile />} />
               <Route path="/profile/settings" element={<Settings />} />
               <Route path="/profile/review" element={<ProfileReview />} />

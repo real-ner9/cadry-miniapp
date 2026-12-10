@@ -1,18 +1,45 @@
 @use "../../styles/variables" as *;
 @use "../../styles/mixins" as *;
 
+// The home screen fills its pane: the tab bar on top, the two tabs under it, the search field over the bottom
 .search {
   max-width: 900px;
   margin: 0 auto;
-  // Fills the screen above the tab bar so an empty state can sit low, next to the field
-  min-height: calc(100dvh - #{$mobileNavHeight} - env(safe-area-inset-bottom, 0px));
+  height: 100%;
+  // The tab bar lies over the bottom of the pane
+  padding-bottom: calc(#{$mobileNavHeight} + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
 }
 
-.content {
+.viewport {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+// Both tabs in a row, each the width of the screen; lib/pager slides the row
+.tabs {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.tab {
+  flex: 0 0 50%;
+  width: 50%;
   min-width: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  // A column, so an empty state can sit low, next to the field
   display: flex;
   flex-direction: column;
+
+  > * {
+    flex: 1 0 auto;
+  }
 }

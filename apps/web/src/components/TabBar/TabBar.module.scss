@@ -2,7 +2,19 @@
 @use "../../styles/mixins" as *;
 
 .tabBar {
+  position: relative;
   display: flex;
+}
+
+// One underline for the whole bar, moved from outside (see lineRef)
+.line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: $accentPurple;
+  will-change: transform;
+  pointer-events: none;
 }
 
 .tab {

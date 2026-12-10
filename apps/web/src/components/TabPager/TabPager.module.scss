@@ -1,0 +1,50 @@
+@use "../../styles/variables" as *;
+
+// The pager fills the screen; the tab bar lies over its bottom edge
+.pager {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  // Up and down is the browser's (scrolling a pane), sideways is ours
+  touch-action: pan-y;
+  overscroll-behavior: none;
+}
+
+.strip {
+  display: flex;
+  width: 400%;
+  height: 100%;
+  will-change: transform;
+}
+
+.pane {
+  position: relative;
+  flex: 0 0 25%;
+  width: 25%;
+  height: 100%;
+  overflow: hidden;
+  // Its own layer, and the box that the page's pinned parts (header, search field) hold on to
+  // instead of the viewport, so they travel with their screen
+  transform: translateZ(0);
+  contain: layout paint;
+  background: $bgBase;
+
+  // At rest only the screen on display is drawn and reachable; while anything moves, all are
+  &:not([data-active]) {
+    visibility: hidden;
+  }
+}
+
+.pager[data-moving] .pane {
+  visibility: visible;
+}
+
+.scroller {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  // Room to scroll the last rows out from under the tab bar
+  padding-bottom: calc($mobileNavHeight + env(safe-area-inset-bottom, 0px));
+}

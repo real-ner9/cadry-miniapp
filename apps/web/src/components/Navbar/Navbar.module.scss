@@ -21,31 +21,32 @@
   -webkit-touch-callout: none;
 }
 
-// The highlight under the current item. It glides between items, and under a
-// dragging finger it swells a little and keeps up with it
+// The highlight under the current item: a flat, quiet tile the width of an item.
+// lib/pager slides it with the screens; under a dragging finger the bar moves it itself
 .pill {
   position: absolute;
-  top: calc(($mobileNavHeight - 44px) / 2);
-  width: 64px;
-  height: 44px;
-  margin-left: -32px;
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: $mobileNavHeight;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
-  transition:
-    left 0.32s cubic-bezier(0.32, 0.72, 0, 1),
-    transform 0.2s ease,
-    background 0.2s ease;
+  will-change: transform;
+  transition: opacity 0.2s ease;
+
+  &::before {
+    content: "";
+    width: 58px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.07);
+  }
 }
 
-.dragging .pill {
-  transform: scale(1.18, 1.1);
-  background: rgba(255, 255, 255, 0.14);
-  transition:
-    left 0.06s linear,
-    transform 0.2s ease,
-    background 0.2s ease;
+.pillHidden {
+  opacity: 0;
 }
 
 .bottomTab {
@@ -65,16 +66,5 @@
   height: 44px;
   border-radius: $radiusMd;
   color: $textMuted;
-  transition:
-    color $transitionFast,
-    transform 0.2s ease;
+  transition: color $transitionFast;
 }
-
-.dragging .bottomActive {
-  transform: scale(1.12);
-}
-
-.bottomActive {
-  color: $textPrimary;
-}
-
