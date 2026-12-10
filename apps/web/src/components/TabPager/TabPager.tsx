@@ -8,12 +8,15 @@ import { Profile } from "@/pages/Profile/Profile";
 import { NAV_PATHS, isTabPath, navIndex } from "@/lib/tabNav";
 import { pager, usePager } from "@/lib/pager";
 import { attachSwipe } from "@/lib/swipe";
+import { useKeepScroll } from "@/hooks/useKeepScroll";
 import { ScreenContext, type Screen } from "./scope";
 import styles from "./TabPager.module.scss";
 
 /** One tab screen: its own header, its own scroll. The home screen lays out its two tabs itself. */
 const Pane = memo(function Pane({ name, scroll, children }: { name: string; scroll: boolean; children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
+  // Back from a vacancy or a profile, the list is where it was left
+  useKeepScroll(`pane-${name}`, scroll ? scroller : null);
   const screen = useMemo<Screen>(() => ({ header: name, scroller: scroll ? scroller : null }), [name, scroll]);
   return (
     <ScreenContext.Provider value={screen}>

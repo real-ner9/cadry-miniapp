@@ -1,8 +1,9 @@
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { queryKeys } from "@/lib/queryKeys";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useJobsSearch } from "@/stores/jobsSearchStore";
 import type { VacancyFormat, VacancyGrade, VacancySearchResult, VacancySearchResponse, VacancyType } from "@cadry/types";
 
 const PAGE_SIZE = 20;
@@ -48,7 +49,8 @@ function filterParams(f: VacancyFilters): Record<string, string> {
 }
 
 export function useVacancySearch(query: string) {
-  const [filters, setFilters] = useState<VacancyFilters>(NO_FILTERS);
+  const filters = useJobsSearch((s) => s.filters);
+  const setFilters = useJobsSearch((s) => s.setFilters);
   const debouncedQuery = useDebouncedValue(query, 300);
   const params = filterParams(filters);
 

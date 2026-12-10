@@ -67,6 +67,11 @@ test("onboarding: consent → video note gate → mini form → home", async ({ 
 });
 
 test("AI match: results with score, expand, shortlist bookmark", async ({ page }) => {
+  // Every AI search that reaches the server is counted: an answer is asked for once
+  let searches = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST" && new URL(r.url()).pathname === "/api/search") searches++;
+  });
   await page.goto("/");
   await waitForApp(page);
   const box = page.getByPlaceholder(t.search.aiPlaceholder);
@@ -91,6 +96,18 @@ test("AI match: results with score, expand, shortlist bookmark", async ({ page }
   // The face and the name lead to the profile; the rest of the row only opens the details
   await row.getByRole("link").first().click();
   await expect(page).toHaveURL(/\/user\//);
+
+  // Back from the profile the results are as they were, and nothing was searched again (the bookmark
+  // above refreshes the lists, which must not re-run the search either)
+  await page.goBack();
+  await expect(page.locator("[data-user-id]").first()).toBeVisible();
+  await expect(box).toHaveValue("senior react typescript");
+  // Closed and opened again: the last search is still there, from the device
+  await page.goto("/");
+  await waitForApp(page);
+  await expect(page.locator("[data-user-id]").first()).toBeVisible();
+  await expect(page.getByPlaceholder(t.search.aiPlaceholder)).toHaveValue("senior react typescript");
+  expect(searches).toBe(1);
 });
 
 test("people tab: keyword search", async ({ page }) => {

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { forgetAiSearch } from "@/lib/aiSearchMemory";
 
 interface AISearchState {
   /** Which tab of the home screen is open; here rather than in the page so a swipe can change it */
@@ -6,6 +7,9 @@ interface AISearchState {
   setMode: (mode: "ai" | "people") => void;
   query: string;
   text: string;
+  /** What is typed on the people tab */
+  peopleQuery: string;
+  setPeopleQuery: (q: string) => void;
   expandedUserId: string | null;
   vacancyId: string | null;
   submittedVacancyId: string | null;
@@ -23,6 +27,8 @@ export const useAISearchStore = create<AISearchState>((set) => ({
   setMode: (mode) => set({ mode }),
   query: "",
   text: "",
+  peopleQuery: "",
+  setPeopleQuery: (peopleQuery) => set({ peopleQuery }),
   expandedUserId: null,
   vacancyId: null,
   submittedVacancyId: null,
@@ -36,5 +42,8 @@ export const useAISearchStore = create<AISearchState>((set) => ({
   setText: (text) => set({ text }),
   setExpandedUserId: (expandedUserId) => set({ expandedUserId }),
   setVacancyId: (vacancyId) => set({ vacancyId }),
-  clear: () => set({ query: "", text: "", expandedUserId: null, vacancyId: null, submittedVacancyId: null, searchNonce: 0 }),
+  clear: () => {
+    forgetAiSearch();
+    set({ query: "", text: "", expandedUserId: null, vacancyId: null, submittedVacancyId: null, searchNonce: 0 });
+  },
 }));

@@ -14,7 +14,8 @@ export const queryKeys = {
   search: {
     all: ["search"] as const,
     people: (q: string) => ["search", "people", q] as const,
-    ai: (q: string) => ["search", "ai", q] as const,
+    // Not under "search": invalidating the lists (a bookmark, an application) must never re-run a metered AI search
+    ai: (q: string) => ["ai-search", q] as const,
     matchingVacancies: ["search", "vacancies", "matching"] as const,
     vacancies: (q: string, filters?: string | null) =>
       filters ? (["search", "vacancies", q, filters] as const) : (["search", "vacancies", q] as const),

@@ -5,6 +5,7 @@ import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { SearchDock } from "@/components/SearchDock/SearchDock";
 import { VacancyCard } from "@/components/VacancyCard/VacancyCard";
+import { useJobsSearch } from "@/stores/jobsSearchStore";
 import { NO_FILTERS, useVacancySearch, type VacancyFilters } from "@/hooks/useVacancySearch";
 import { money } from "@/lib/salary";
 import { JobsFilterSheet } from "./JobsFilterSheet";
@@ -19,7 +20,8 @@ import styles from "./Jobs.module.scss";
 export function Jobs() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
+  const query = useJobsSearch((s) => s.query);
+  const setQuery = useJobsSearch((s) => s.setQuery);
   const deferredQuery = useDeferredValue(query);
   const { filters, setFilters, filterCount, results, loading, hasMore, loadMore } = useVacancySearch(deferredQuery);
   const filtered = filterCount > 0;

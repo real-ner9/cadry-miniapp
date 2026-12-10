@@ -1,6 +1,8 @@
 import { useState, useEffect, useDeferredValue } from "react";
 import { SwipeTabs, type SwipeTab } from "@/components/SwipeTabs/SwipeTabs";
 import { useSearchParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { loadAiSearch } from "@/lib/aiSearchMemory";
 import { useTranslation } from "react-i18next";
 import { Users, Sparkle } from "@phosphor-icons/react";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
@@ -23,7 +25,9 @@ export function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
   const mode: Mode = useAISearchStore((s) => s.mode);
   const setMode = useAISearchStore((s) => s.setMode);
-  const [query, setQuery] = useState(() => (searchParams.get("tab") === "people" ? (searchParams.get("q") ?? "") : ""));
+  const query = useAISearchStore((s) => s.peopleQuery);
+  const setQuery = useAISearchStore((s) => s.setPeopleQuery);
+  const qc = useQueryClient();
 
   const aiText = useAISearchStore((s) => s.text);
   const setAiText = useAISearchStore((s) => s.setText);
@@ -36,14 +40,23 @@ export function Search() {
   // Hydrate from the URL: a refresh, or a link from a vacancy ("AI match", "Applicants")
   useEffect(() => {
     const q = searchParams.get("q");
-    if (searchParams.get("tab") !== "people" && q && !aiQuery) {
+    if (searchParams.get("tab") === "people" && q && !query) setQuery(q);
+    // The last AI search comes back with its answer (kept on the device), unless the link asks for another
+    const state = useAISearchStore.getState();
+    const me = useAuthStore.getState().user?.id;
+    const saved = me && state.searchNonce === 0 && !state.query ? loadAiSearch(me) : null;
+    const urlVacancy = searchParams.get("vacancy");
+    const aiQ = searchParams.get("tab") !== "people" ? q : null;
+    if (saved && (!aiQ || aiQ === saved.query) && (!urlVacancy || urlVacancy === saved.vacancyId)) {
+      qc.setQueryData([...queryKeys.search.ai(saved.query), saved.vacancyId, 1], saved.data);
+      useAISearchStore.setState({ query: saved.query, text: saved.query, vacancyId: saved.vacancyId, submittedVacancyId: saved.vacancyId, searchNonce: 1 });
+    } else if (searchParams.get("tab") !== "people" && q && !aiQuery) {
       setAiText(q);
       setAiQuery(q);
     }
     // A link names its tab; without one the tab is where a swipe or the last visit left it
     const urlTab = searchParams.get("tab");
     if (urlTab === "people" || urlTab === "ai") setMode(urlTab);
-    const urlVacancy = searchParams.get("vacancy");
     if (urlVacancy) setVacancyId(urlVacancy);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

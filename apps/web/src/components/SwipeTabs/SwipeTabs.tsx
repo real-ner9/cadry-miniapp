@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createSlider, type Slider } from "@/lib/slider";
 import { attachSwipe } from "@/lib/swipe";
+import { useKeepScroll } from "@/hooks/useKeepScroll";
 import { ScreenContext, type Screen } from "@/components/TabPager/scope";
 import styles from "./SwipeTabs.module.scss";
 
@@ -167,6 +168,7 @@ function Bar({ className }: { className?: string }) {
  */
 function Panel({ name, active, width, children }: { name: string; active: boolean; width: string; children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
+  useKeepScroll(name, scroller);
   const screen = useMemo<Screen>(() => ({ header: name, scroller }), [name]);
   return (
     <div className={styles.panel} style={{ flexBasis: width, width }} role="tabpanel" data-active={active ? "" : undefined} inert={!active} aria-hidden={!active || undefined}>
